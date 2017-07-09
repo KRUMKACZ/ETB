@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+
+<html>
+
+<head>
+	<title>EnTeleBot</title>
+
+	<!-- Latest compiled and minified CSS -->
+	<link rel="stylesheet" href="../css/bootstrap.min.css">
+
+	<!-- Optional theme -->
+	<link rel="stylesheet" href="../css/news_style.css">
+
+	<!-- Новый стиль -->
+	<link rel="stylesheet" href="../css/bootstrap-theme.min.css">
+
+	<!-- Latest compiled and minified JavaScript -->
+	<script src="../js/bootstrap.min.js"></script>
+
+</head>
+
+<body>
+	<?php
+	include_once ('../script/parser_alt.php');
+	?>
+	<div class="line_top">
+		<div class="text_logo"><b>En</b>TeleBot <br>
+			<div class="mouse_style">[летучие мыши]</div>
+		</div>
+	</div>
+
+	<div class="container">
+		<div class="row content_one">
+			<div class="col-xs-3">
+				Уровень движка
+			</div>
+			<div class="col-xs-3">
+				<?php 
+				echo $level;
+				?>
+			</div>
+			<div class="col-xs-3">
+				Номер уровня в БД
+			</div>
+			<div class="col-xs-3">
+				<?php 
+				echo $level;
+				?>
+			</div>	
+		</div>
+
+		<div class="row content_two">
+			<div class="col-xs-3">
+				ID формы ввода
+			</div>
+			<div class="col-xs-3">
+				<?php 
+				echo $levelid;
+				?>
+			</div>
+
+			<div class="col-xs-3">
+				ID формы ввода в БД
+			</div>
+			<div class="col-xs-3">
+				<?php 
+				echo $levelid_db;
+				?>
+			</div>
+		</div>
+
+		<div class="row content_three">
+			<div class="col-xs-3">
+				Текущий
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $level_en_as;
+				?>
+				
+			</div>
+		</div>
+
+		<div class="row content_three_point_one">
+			<div class="col-xs-3">
+				Кол-во секторов
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $sector_en_as;
+				?>
+			</div>
+		</div>
+
+		<div class="row content_four">
+			<div class="col-xs-3">
+				Основной верный код
+			</div>
+			<div class="col-xs-3">
+				<?php 
+				echo $code_val;
+				?>
+			</div>
+
+			<div class="col-xs-3">
+				Бонусный верный код
+			</div>
+			<div class="col-xs-3">
+				<?php 
+				echo $code_val_bonus;
+				?>
+			</div>
+		</div>
+
+		<div class="row content_five">
+			<div class="col-xs-3">
+				Задание
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $task_result;
+				?>
+			</div>
+		</div>
+
+
+	</div>
+
+</body>
+</html>

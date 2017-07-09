@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 $login =  ($_POST['login']);               // Логин
 $password =  ($_POST['password']);         // Пароль
@@ -12,7 +12,7 @@ $link_game = $server_game.$game.$nomber_game ;
 $date = array($login, $password, $link_game, $server_game, $id_chat);
 
 
-$file = 'files/data.txt';
+$file = '../files/data.txt';
 $fp = fopen ($file, "w+");
 foreach ($date as $output)
 {
@@ -22,7 +22,7 @@ fclose($fp);
 
 // НОМЕР УРОВНЯ
 // Открываем файл
-$db = 'files/level.txt';
+$db = '../files/level.txt';
 // Записать уровня в файл
 $fh = fopen($db, "w+");
 $success = fwrite($fh, $nomber_level);

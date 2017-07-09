@@ -1,0 +1,65 @@
+﻿
+body {
+    font-family: Century Gothic;
+    background-color: #33363d;
+    margin: 0;
+}
+
+.line_top {
+    position: relative;
+    background-color: #2b2e33;
+    border-bottom: 1px  #4F545F solid;
+    width: 100%;
+    height: 100px;
+}
+.text_logo {
+     color: #EEEEEE;
+     font-size: 24px;
+     width: 600px;
+     height: 30px;
+     margin: auto;
+     position: absolute;
+     top: -15px; left: 0; bottom: 0; right: 0;
+}
+.mouse_style {
+    font-size: 16px;
+    color: #fff;
+    background-color: #cf003f;
+    width: 140px;
+    text-align: center;
+    margin-left: 45px;
+    padding: 1px 0px 3px 0px;
+}
+      
+.content {
+    color: #000;
+    font-size: 14px;
+    background-color: #EEEEEE;
+    border: 1px solid #FFFFFF;
+    border-radius: 5px;
+    width: 600px;
+    height: 500px;
+    margin: 50px auto;
+    position: relative;
+}
+
+.codesend {
+    position: absolute;
+    top: 175px; left: 15px; bottom: 0; right: 0;
+}
+
+.vers {
+    color: #000;
+    font-size: 12px;
+    padding: 5px 10px 5px 10px;
+}
+
+
+
+
+.autor {
+    font-size: 12px;
+    position: absolute;
+    top: 480px; left: 0; bottom: 0; right: 0;
+    text-align: center;
+}

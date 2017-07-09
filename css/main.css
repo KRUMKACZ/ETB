@@ -1,0 +1,117 @@
+﻿
+body {
+    font-family: Century Gothic;
+    background-color: #33363d;
+    margin: 0;
+}
+
+.line_top {
+    position: relative;
+    background-color: #2b2e33;
+    border-bottom: 1px  #4F545F solid;
+    width: 100%;
+    height: 100px;
+}
+.text_logo {
+     color: #EEEEEE;
+     font-size: 24px;
+     width: 600px;
+     height: 30px;
+     margin: auto;
+     position: absolute;
+     top: -15px; left: 0; bottom: 0; right: 0;
+}
+.mouse_style {
+    font-size: 16px;
+    color: #fff;
+    background-color: #cf003f;
+    width: 140px;
+    text-align: center;
+    margin-left: 45px;
+    padding: 1px 0px 3px 0px;
+}
+
+.content {
+    color: #000;
+    font-size: 14px;
+    background-color: #EEEEEE;
+    border: 1px solid #FFFFFF;
+    border-radius: 5px;
+    width: 600px;
+    height: 500px;
+    margin: 50px auto;
+    position: relative;
+}
+
+
+.myform input {
+    color:  #777777;
+    height: 24px;
+    border:1px solid #BBBBBB;
+    border-radius:2px;
+    padding:1px 20px 1px 5px;
+    outline:none;
+}
+input:focus {
+    border: 1px solid #CF003F;
+    outline:none;
+}
+.myform input:focus:invalid, .myform textarea:focus:invalid {
+    background: #fff url(../image/invalid.png) no-repeat 98% center;
+    border: 1px solid #CF003F;
+    outline:none;
+}
+.myform input:focus:valid, .myform textarea:focus:valid {
+    background: #fff url(../image/valid.png) no-repeat 98% center;
+    border: 1px solid  #5CD053;
+    outline:none;
+}
+button.submit {
+    color:  #777777;
+    height: 24px;
+    width: 100px;
+    border:1px solid #BBBBBB;
+    border-radius:2px;
+    outline:none;
+}
+.submit_rob {
+    color:  #777777;
+    height: 24px;
+    width: 150px;
+    border:1px solid #BBBBBB;
+    border-radius:2px;
+    outline:none;
+}
+
+.submit_cookes{
+    color:  #777777;
+    height: 24px;
+    width: 130px;
+    border:1px solid #BBBBBB;
+    border-radius:2px;
+    outline:none;
+}
+
+button.submit:hover, button.submit_cookes:hover, button.submit_rob:hover {
+    border: 1px solid #777777;
+    cursor: pointer;
+    outline:none;
+}
+button.submit:active, button.submit_cookes:active, button.submit_rob:active {
+    border: 1px solid #777777;
+    box-shadow: 0 0 5px 20px  #BBBBBB inset;
+    -webkit-box-shadow:0 0 20px 5px #BBBBBB inset ;
+    -moz-box-shadow: 0 0 10px 5px #BBBBBB inset;
+    -ms-box-shadow: 0 0 10px 5px #BBBBBB inset;
+    -o-box-shadow: 0 0 10px 5px #BBBBBB inset;
+    outline:none;
+}
+
+input[type=number] {
+    -moz-appearance:textfield;
+}
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {
+    -webkit-appearance: none; margin: 0px;
+}
+
+
