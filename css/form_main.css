@@ -23,12 +23,13 @@ input:focus {
     outline:none;
 }
 button.submit {
-    color:  #777777;
-    height: 24px;
-    width: 100px;
-    border:1px solid #BBBBBB;
-    border-radius:2px;
-    outline:none;
+    background-color: yellow;
+    border: 0px;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+    width: 100px; 
+    height: 30px;
 }
 .submit_rob {
     color:  #777777;
@@ -74,8 +75,8 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {
     padding: 10px 0px 0px 0px;
 }
 
-.inpit_mainForm {
-
+ .inpit_mainForm {
+padding: 0px 0px 0px 50px;
 }
 
 

@@ -1,14 +1,10 @@
-<?php
-include_once $_SERVER['DOCUMENT_ROOT'].'/config/db_config.php'; 
-include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php'; 
-?>
-
 <!DOCTYPE html>
 
 <html>
 <head>
   <title>Настройка робота</title>
   <link rel="icon" type="image/png" href="image/ico.png" />
+
   <link rel="stylesheet" type="text/css" href="../css/form_main.css">
 
   <!-- Latest compiled and minified CSS -->
@@ -30,7 +26,6 @@ include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php';
 
 <body>
   <div class="line_top">
-    <?php  echo "$dbConnectTrue"; ?>
     <div class="text_logo"><b>En</b>TeleBot <br>
       <div class="mouse_style">[летучие мыши]</div>
     </div>
@@ -38,8 +33,7 @@ include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php';
 
   <div class="container">
     <div class="row">
-      <form class="myform" name="selectConfig" method="post" action="../script/form_handler.php">
-
+      <form class="myform" name="selectConfig" method="post" action="../script/test_file.php">
         <div class="row padding_input">
           <div class="col-md-5">
             <div class="col-xs-12">Логин</div>
@@ -116,7 +110,7 @@ include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php';
 
      <div class="row padding_input">
        <div class="col-md-6">
-         <button class="submit" name="submit" type="submit" value="">Сохранить</button>
+         <button class="submit" name="selectConfig" type="submit" value="">Сохранить</button>
          <button class="submit" name="reset" type="reset" value="">Очистить</button>
        </div>
      </div>
