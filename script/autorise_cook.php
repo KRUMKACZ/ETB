@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 $link_db = '../files/data.txt'; // Открываем файл
 // Чтение из файла
@@ -7,7 +7,6 @@ $login = $array[0];
 $password = $array[1];
 $aut = "Login.aspx";
 $url = $array[3].$aut;
-
 
 $curl = curl_init(); // инициализируем cURL
 //Дальше устанавливаем опции запроса в любом порядке

@@ -1,13 +1,4 @@
-﻿
-<script type='text/javascript'>
-    function obnovit_stranicu() {
-        location.reload();
-    }
-    setInterval("obnovit_stranicu()", 1000);
-</script>
-
 <?php
-
 include_once ('simple_html_dom.php');
 include_once ('autorise.php');
 
@@ -165,8 +156,6 @@ if (!empty($hint_1_final)) {
 }
 
 */
-
-echo '</br>';
 
 //////////////////////////////////////////////////////////////////////////////////////////
 

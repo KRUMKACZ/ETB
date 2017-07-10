@@ -1,11 +1,9 @@
-﻿<?php
-
+<?php
 $link_db = $_SERVER['DOCUMENT_ROOT'].'/files/data.txt'; // Открываем файл
 // Чтение из файла
 $array = file($link_db, FILE_IGNORE_NEW_LINES);
 $login = $array[0];
 $password = $array[1];
-
 
 function curl_get($url, $referer='http://nightcity.en.cx/Default.aspx') {
 $curl = curl_init(); // инициализируем cURL

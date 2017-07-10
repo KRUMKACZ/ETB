@@ -25,11 +25,9 @@
 </head>
 
 <body>
-  <div class="line_top">
-    <div class="text_logo"><b>En</b>TeleBot <br>
-      <div class="mouse_style">[летучие мыши]</div>
-    </div>
-  </div>
+  <?php  
+  include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/header.php';
+  ?>
 
   <div class="container">
     <div class="row">
@@ -120,23 +118,20 @@
 
    <div class="row padding_input">
      <div class="col-md-6">
-      <a href="../template/tmp_ngrok.php">Установить NgRok</a>
+          <button class="submit submit_NgRok" name="submit" onclick="location.href='../template/tmp_ngrok.php'" type="submit" value="">Установить NgRok</button>
     </div>
   </div>
 
   <div class="row padding_input">
    <div class="col-md-6">
-     <button class="submit_cookes" name="submit" onclick="location.href='../script/autorise_cook.php'" type="submit" value="">Создать cookes</button>
-     <button class="submit_rob" name="submit" onclick="location.href='../template/tmp_parser.php'" type="submit" value="">Запустить робота</button>
+     <button class="submit submit_rob" name="submit" onclick="location.href='../script/autorise_cook.php'" type="submit" value="">Создать cookes</button>
+     <button class="submit submit_rob" name="submit" onclick="location.href='../template/tmp_parser.php'" type="submit" value="">Запустить робота</button>
    </div>
  </div>
 
- <div class="row padding_input">
-   <div class="col-md-6 col-md-offset-3">
-     © 2016 - 2017 Marmysh Siarhei / NightCity <b>En</b>TeleBot <a href="news.php">v17.7 09 demo</a>
-   </div>
- </div>
-
+  <?php  
+  include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/footer.php';
+  ?>
 
 </div>
 </div>

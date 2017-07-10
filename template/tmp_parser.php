@@ -17,11 +17,14 @@
 	<!-- Latest compiled and minified JavaScript -->
 	<script src="../js/bootstrap.min.js"></script>
 
+	<!-- Timer -->
+	<script src="../js/timer.js"></script>
+
 </head>
 
 <body>
 	<?php
-	include_once ('../script/parser_alt.php');
+	include_once $_SERVER['DOCUMENT_ROOT'].'/script/parser_alt.php';
 	?>
 	<div class="line_top">
 		<div class="text_logo"><b>En</b>TeleBot <br>

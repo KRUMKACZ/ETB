@@ -2,9 +2,11 @@
     color:  #777777;
     height: 24px;
     border: 1px solid #BBBBBB;
-    padding: 1px 20px 1px 5px;
+    padding: 1px 20px 1px 10px;
+    font-weight: bold;
+    font-size: 16px; 
     outline:none;
-    width: 350px;
+    width: 359px;
     height: 35px;
     margin-top: 1px;
 }
@@ -23,30 +25,23 @@ input:focus {
     outline:none;
 }
 button.submit {
-    background-color: yellow;
-    border: 0px;
-    font-size: 18px;
-    font-weight: bold;
-    color: black;
-    width: 100px; 
-    height: 30px;
-}
-.submit_rob {
-    color:  #777777;
-    height: 24px;
-    width: 150px;
-    border:1px solid #BBBBBB;
-    border-radius:2px;
-    outline:none;
+    background-color: #20B2AA;
+    border:1px solid #20B2AA;
+    font-size: 16px;
+    color: #000;
+    width: 170px; 
+    height: 35px;
+    margin: 0px 0px 0px 15px;
 }
 
-.submit_cookes{
-    color:  #777777;
-    height: 24px;
-    width: 130px;
-    border:1px solid #BBBBBB;
-    border-radius:2px;
-    outline:none;
+button.submit_rob {
+    width: 170px;
+    height: 35px;
+}
+
+button.submit_NgRok {
+    width: 359px;
+    height: 35px;   
 }
 
 button.submit:hover, button.submit_cookes:hover, button.submit_rob:hover {
@@ -75,10 +70,8 @@ input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {
     padding: 10px 0px 0px 0px;
 }
 
- .inpit_mainForm {
-padding: 0px 0px 0px 50px;
+.inpit_mainForm {
+    padding: 0px 0px 0px 50px;
 }
-
-
 
 
