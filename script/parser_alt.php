@@ -8,8 +8,8 @@
 
 <?php
 
-include_once('../script/simple_html_dom.php');
-include_once('../script/autorise.php');
+include_once ('simple_html_dom.php');
+include_once ('autorise.php');
 
 $link_game = '../files/data.txt';
 

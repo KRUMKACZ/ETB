@@ -1,50 +1,33 @@
-body {
-background-color: #33363D;
-color: #fff;
-}
-
-.line_top {
-    position: relative;
-    background-color: #2b2e33;
-    border-bottom: 1px  #4F545F solid;
-    width: 100%;
-    height: 100px;
-    padding: 1px 0px 3px 20px;
-}
-.text_logo {
-     color: #EEEEEE;
-     font-size: 24px;
-     width: 600px;
-     height: 30px;
-     margin: auto;
-     position: absolute;
-     top: -15px; left: 20px; bottom: 0; right: 0;
-}
-.mouse_style {
-    font-size: 16px;
-    color: #fff;
-    background-color: #cf003f;
-    width: 140px;
-    text-align: center;
-    margin-left: 45px;
-    padding: 1px 0px 3px 0px;
-}
-.content_one {
+.content_one_ngrok {
 	padding: 20px 0px 0px 0px;
 }
 
-.content_two {
-	padding: 50% 0px 0px 0px;
-}
-
-.send {
-    color: black;
-    width: 150px; 
-    height: 30px;
+.content_two_ngrok {
+	padding: 30% 0px 0px 0px;
 }
 
 .input {
-   width: 250px; 
-   height: 30px; 
-   margin-top: 2px;
-   padding: 3px 2px 2px 5px;
+    font-size: 16px;
+    color: #33363d;
+    width: 350px; 
+    height: 40px; 
+    margin-top: 2px;
+    padding: 3px 2px 2px 5px;
+    border-radius: 2px;
+    outline:none;
+}
+
+input:focus {
+    border: 1px solid yellow;
+    outline:none; 
+}
+
+.send_buttom {
+    background-color: yellow;
+    border: 0px;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+    width: 350px; 
+    height: 40px;
+}

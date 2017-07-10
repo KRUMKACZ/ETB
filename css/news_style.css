@@ -1,6 +1,8 @@
 body {
-background-color: #33363D;
-color: #fff;
+    font-family: Century Gothic;
+    background-color: #33363d;
+    color: white;
+    margin: 0;
 }
 
 .line_top {
