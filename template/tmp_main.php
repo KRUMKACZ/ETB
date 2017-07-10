@@ -44,7 +44,7 @@ include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php';
           <div class="col-md-5">
             <div class="col-xs-12">Логин</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="login" type="text" maxlength="20" value="Viruss_bot"  required />
+              <input class="inpit_mainForm" name="login" type="text" maxlength="20" value="Viruss_demo"  required />
             </div>
           </div>
           <div class="col-md-7">
@@ -56,7 +56,7 @@ include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php';
           <div class="col-md-5">
             <div class="col-xs-12">Пароль</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="password" type="password" maxlength="20" value="Viruss1850" required />
+              <input class="inpit_mainForm" name="password" type="password" maxlength="20" value="Virus1850" required />
             </div>
           </div>
           <div class="col-md-7">
@@ -80,7 +80,7 @@ include_once $_SERVER['DOCUMENT_ROOT'].'/config/database.php';
           <div class="col-md-5">
             <div class="col-xs-12">Номер игры</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="nomber_game" type="number" maxlength="10" required />
+              <input class="inpit_mainForm" name="nomber_game" type="number" maxlength="10" value="25438" required />
             </div>
           </div>
           <div class="col-md-7">

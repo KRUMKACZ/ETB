@@ -1,6 +1,6 @@
 ﻿<?php
 
-$link_db = '../files/data.txt'; // Открываем файл
+$link_db = $_SERVER['DOCUMENT_ROOT'].'/files/data.txt'; // Открываем файл
 // Чтение из файла
 $array = file($link_db, FILE_IGNORE_NEW_LINES);
 $login = $array[0];
@@ -14,7 +14,7 @@ $curl = curl_init(); // инициализируем cURL
 curl_setopt($curl, CURLOPT_URL, $url);
 //Настойка опций cookie
 
-curl_setopt($curl, CURLOPT_COOKIEFILE, realpath('../files/cookies.txt'));//считать куки из файла
+curl_setopt($curl, CURLOPT_COOKIEFILE, realpath($_SERVER['DOCUMENT_ROOT'].'/files/cookies.txt'));//считать куки из файла
 //устанавливаем наш вариат клиента (браузера) и вид ОС
 //шлем заголовки
 $headers = array();
