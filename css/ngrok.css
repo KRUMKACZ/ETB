@@ -9,7 +9,7 @@
 .input {
     font-size: 16px;
     color: #33363d;
-    width: 350px; 
+    width: 359px; 
     height: 40px; 
     margin-top: 2px;
     padding: 3px 2px 2px 5px;
@@ -28,6 +28,6 @@ input:focus {
     font-size: 18px;
     font-weight: bold;
     color: black;
-    width: 350px; 
+    width: 359px; 
     height: 40px;
 }

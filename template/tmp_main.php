@@ -31,7 +31,7 @@
 
   <div class="container">
     <div class="row">
-      <form class="myform" name="selectConfig" method="post" action="../script/test_file.php">
+      <form class="myform" name="selectConfig" method="post" action="../script/form_handler.php">
         <div class="row padding_input">
           <div class="col-md-5">
             <div class="col-xs-12">Логин</div>
