@@ -25,16 +25,14 @@ foreach ($content as $levels_en) {
 } // Уровень * из * - Название уровня.
 
 foreach ($content as $sectors_en) {
-    $sector_en_as = $sectors_en->find('h3', 1)->plaintext;
+    $sector_en_as = $sectors_en->find('h3', 0)->plaintext;
 } // Кол-во секторов
 
 //////////////////////////////////////////////////////////////////////////////////////////
 foreach ($code_valide as $code_en) {
-    $code_val = $code_en->find('ul.history span.color_correct', 0);
-    $code_val_bonus = $code_en->find('ul.history li.correct span.color_bonus', 0);
+    $code_val = $code_en->find('ul.history span.color_correct', 0)->plaintext;
+    $code_val_bon = $code_en->find('ul.history li.correct span.color_bonus', 0)->plaintext;
 }
-
-//////////////////////////////////////////////////////////////////////////////////////////
 
 //////////////////////////////////////////////////////////////////////////////////////////
 $cont = implode(" ", $content);
@@ -48,20 +46,18 @@ $hint_en_t_straf = strip_tags($hint_en_straf[0]); // Проверка на по�
 //////////////////////////////////////////////////////////////////////////////////////////
 $cont_levelid = implode(" ", $content_levelid);
 preg_match('|name="LevelId"\svalue="(\d+)"|', $cont_levelid, $levelid_1);
-$levelid = strip_tags($levelid_1[1]); 
+$levelid = strip_tags($levelid_1[1]);
+
+$levelid_file = '../files/levelid.txt';
+$rli = fopen($levelid_file, "r+");
+$levelid_db = fgets($rli);
+fclose($rli);
 
 if ($levelid !== $levelid_db) {
-
-    $levelid_file = '../files/levelid.txt';
-
-    $rli = fopen($levelid_file, 'r+');
-    $levelid_db=fread($rli,filesize($levelid_file));
-    fclose($rli);
-
     $level_file = $levelid;
-    $fh_level = fopen($levelid_file, "r+");
+    $fh_level = fopen($levelid_file, "w+");
     $success = fwrite($fh_level, $level_file);
-
+    fclose($fh_level);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////

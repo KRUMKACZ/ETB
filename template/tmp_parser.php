@@ -110,7 +110,7 @@
 			</div>
 			<div class="col-xs-3">
 				<?php 
-				echo $code_val_bonus;
+				echo $code_val_bon;
 				?>
 			</div>
 		</div>
