@@ -5,7 +5,7 @@
 #HttpOnly_demo.en.cx	FALSE	/	FALSE	1813140849	GUID	7a0f7035%2D0cff%2D45f2%2D91af%2D799cfcedfbf3
 .demo.en.cx	TRUE	/	FALSE	0	stoken	ltjkxp4xg1a2je4eupni1l1i
 demo.en.cx	FALSE	/	FALSE	1529144049	lang	ru
-demo.en.cx	FALSE	/	FALSE	1532388463	check	1
+demo.en.cx	FALSE	/	FALSE	1532552959	check	1
 #HttpOnly_nn.en.cx	FALSE	/	FALSE	1813847204	GUID	c33a8184%2Daed4%2D4cc7%2Da847%2D1c45626f5913
 .nn.en.cx	TRUE	/	FALSE	0	stoken	2idufj2rvkxm5jume5cyn1kg
 nn.en.cx	FALSE	/	FALSE	1529850404	lang	ru
@@ -23,4 +23,4 @@ stavropol.en.cx	FALSE	/	FALSE	1531073240	check	1
 .pnz.en.cx	TRUE	/	FALSE	0	stoken	vl4sm3pjg1tp0xgs4dk44lhc
 pnz.en.cx	FALSE	/	FALSE	1532164256	lang	ru
 pnz.en.cx	FALSE	/	FALSE	1532164256	check	1
-#HttpOnly_.demo.en.cx	TRUE	/	FALSE	1532388464	atoken	uid%3d158602%26iss%3d0%26iscd%3d0%26tkn%3dff606a3320b3bb583709650e302be0e483b88f85
+#HttpOnly_.demo.en.cx	TRUE	/	FALSE	1532552959	atoken	uid%3d158602%26iss%3d0%26iscd%3d0%26tkn%3dff606a3320b3bb583709650e302be0e483b88f85

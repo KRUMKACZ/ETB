@@ -90,7 +90,7 @@
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				echo $sector_en_as;
+				echo $numSectorsText;
 				?>
 			</div>
 		</div>
@@ -121,7 +121,7 @@
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				echo $task_result;
+				echo $task;
 				?>
 			</div>
 		</div>

@@ -7,6 +7,9 @@
     $alphabetNumbers = array();
     $alphabetNumbers[] = 'http://fotohost.by/images/2017/06/16/abc_rus2bc0c.jpg';
     $alphabetNumbers[] = 'http://fotohost.by/images/2017/06/16/abc.jpg';
+    $alphabetNumbers[] = 'http://fotohost.by/images/2017/07/27/morze_code.jpg';
+    $alphabetNumbers[] = 'http://fotohost.by/images/2017/07/27/braille.jpg';
+    $alphabetNumbers[] = 'http://fotohost.by/images/2017/07/27/tableMendeleev.jpg';
 
 
     switch ($text) {
@@ -41,6 +44,9 @@
         /gdoc - гуглдок 
         /abc - En - алфавит с нумерацией
         /абв - Rus - алфавит с нумерацией
+        /morse - азбука Мозре
+        /braille - азбука Брайля
+        /mendeleev - таблица Менделеева
         /codesend_on - включить отправку кодов из чата
         /codesend_off - выключить отправку кодов из чата
         /codesend_bonus - отправка в бонусный сектор
@@ -99,6 +105,30 @@
         $data = array(
             'chat_id' => $chat_id,
             'photo' => $alphabetNumbers[1],
+            );
+        requestToTelegramSendPhoto($data);
+        break;
+
+        case '/morse':
+        $data = array(
+            'chat_id' => $chat_id,
+            'photo' => $alphabetNumbers[2],
+            );
+        requestToTelegramSendPhoto($data);
+        break;
+
+        case '/braille':
+        $data = array(
+            'chat_id' => $chat_id,
+            'photo' => $alphabetNumbers[3],
+            );
+        requestToTelegramSendPhoto($data);
+        break;
+
+        case '/mendeleev':
+        $data = array(
+            'chat_id' => $chat_id,
+            'photo' => $alphabetNumbers[4],
             );
         requestToTelegramSendPhoto($data);
         break;

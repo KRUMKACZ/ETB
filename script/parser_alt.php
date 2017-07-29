@@ -1,187 +1,173 @@
 <?php
-include_once ('simple_html_dom.php');
-include_once ('autorise.php');
+        set_time_limit(0);
+        // Установка токена
+        define('BOT_TOKEN', '337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE'); //меняете на свой
+        define('API_URL', 'https://api.telegram.org/bot' . BOT_TOKEN . '/');
 
-$link_game = '../files/data.txt';
+        // Получаем обработчик с функциями
+        include_once('../function/functionParser.php');
+        include_once ('simple_html_dom.php');
+        include_once ('autorise.php');
 
-$array = file($link_game, FILE_IGNORE_NEW_LINES);
-// Чтение из файла
-$html = curl_get($array[2]);
-$dom = str_get_html($html);
+        $linkGame = '../files/data.txt';
 
-//-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
-$content = $dom->find('.content');
-$content_levelid = $dom->find('.aside');
-$code_valide = $dom->find('.pane');
-//-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
+        $arrayFileData = file($linkGame, FILE_IGNORE_NEW_LINES); // Чтение из файла
+        $html = curl_get($arrayFileData[2]);
+        $dom = str_get_html($html);
 
-foreach ($content as $levels){
-    $level = $levels->find('span', 0);
-    $level = strip_tags($level);
-} // Уровень движака
-
-foreach ($content as $levels_en) {
-    $level_en_as = $levels_en->find('h2', 0)->plaintext;
-} // Уровень * из * - Название уровня.
-
-foreach ($content as $sectors_en) {
-    $sector_en_as = $sectors_en->find('h3', 0)->plaintext;
-} // Кол-во секторов
-
-//////////////////////////////////////////////////////////////////////////////////////////
-foreach ($code_valide as $code_en) {
-    $code_val = $code_en->find('ul.history span.color_correct', 0)->plaintext;
-    $code_val_bon = $code_en->find('ul.history li.correct span.color_bonus', 0)->plaintext;
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////
-$cont = implode(" ", $content);
-preg_match("|Подсказка|", $cont, $hint_en);
-preg_match("|Бонус|", $cont, $bonus_en);
-preg_match("|Штрафная подсказка|", $cont, $hint_en_straf);
-$hint_en_t = strip_tags($hint_en[0]); // Проверка на подсказки
-$bonus_en = strip_tags($bonus[0]); // Проверка на бонусы
-$hint_en_t_straf = strip_tags($hint_en_straf[0]); // Проверка на подсказки
-
-//////////////////////////////////////////////////////////////////////////////////////////
-$cont_levelid = implode(" ", $content_levelid);
-preg_match('|name="LevelId"\svalue="(\d+)"|', $cont_levelid, $levelid_1);
-$levelid = strip_tags($levelid_1[1]);
-
-$levelid_file = '../files/levelid.txt';
-$rli = fopen($levelid_file, "r+");
-$levelid_db = fgets($rli);
-fclose($rli);
-
-if ($levelid !== $levelid_db) {
-    $level_file = $levelid;
-    $fh_level = fopen($levelid_file, "w+");
-    $success = fwrite($fh_level, $level_file);
-    fclose($fh_level);
-}
-
-//////////////////////////////////////////////////////////////////////////////////////////
-
-if ($hint_en_t == "Подсказка"){
-    $filter_1 = "|(?<=Задание)[\w\W]*?(?=Подсказка)|";
-    preg_match($filter_1, $cont, $task_en_1);
-    $task_en_t_1 = strip_tags($task_en_1[0]);  // Текст задания когда есть подсказка
-}
-elseif ($bonus_en == "Бонус"){
-    $filter_1 = "|(?<=Задание)[\w\W]*?(?=Бонус)|";
-    preg_match($filter_1, $cont, $task_en_1);
-    $bonus_en_1 = strip_tags($task_en_1[0]);  // Текст задания когда есть подсказка
-} 
-
-elseif ($hint_en_t_straf == "Штрафная подсказка"){
-    $filter_1 = "|(?<=Задание)[\w\W]*?(?=Штрафная подсказка)|";
-    preg_match($filter_1, $cont, $task_en_1);
-    $hint_en_t_straf_1 = strip_tags($task_en_1[0]);  // Текст задания когда есть подсказка
-} 
-
-else {
-    $filter = "|(?<=Задание)[\w\W]*|";
-    preg_match($filter, $cont, $task_en);
-    $task_en_t = strip_tags($task_en[0]); // Текст задания когда нет подсказки
-}
-
-$image_task = $cont; // объявляем массив
-$filtr_image = '#<img.*?src=["\']*([\S]+)["\'].*?>#si';
-preg_match_all($filtr_image, $image_task, $image); // Парсим ссылку на картинку
-foreach($image[1] as $image_t) {
-
-}
-
-$task_result = $task_en_t.$bonus_en_1.$task_en_t_1.$hint_en_t_straf_1.$image_t;
-
-$task_result = trim($task_result);
-
-//////////////////////////////////////////////////////////////////////////////////////////
+        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
+        $content = $dom->find('.content');
+        $content_levelid = $dom->find('.aside');
+        $code_valide = $dom->find('.pane');
+        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
 
 
-//////////////////////////////////////////////////////////////////////////////////////////
-/*
-$cont = implode(" ", $content);
-$hint_1_filter = "|(?<=Подсказка)[\w\W]*?(?=Подсказка)|";
-preg_match($hint_1_filter, $cont, $hint_1);
 
-$hint_12_filter = "|(?<=Подсказка)[\w\W]*?(?=Бонус)|";
-preg_match($hint_12_filter, $cont, $hint_12);
+        foreach ($content as $sectorsEn) // Кол-во секторов (цифра)
+        {
+            $timer = $sectorsEn->find('strong', 0)->plaintext;
+            $h3one = $sectorsEn->find('h3', 0)->plaintext;
+            $h3two = $sectorsEn->find('h3', 1)->plaintext;
+            $h3three = $sectorsEn->find('h3', 2)->plaintext;
 
-$hint_11_filter = "|(?<=Подсказка)[\w\W]*|";
-preg_match($hint_11_filter, $cont, $hint_11);
+            if ($h3one == 'Задание') 
+            { 
+                $numSectors = 0;
+            } 
 
-$hint_1_final = $hint_1[0].$hint_11[0].$hint_12[0];
-$hint_1_final = strip_tags($hint_1_final);
-echo "Подсказка 1: $hint_1_final";  // Текст хинта
-echo '</br>';
+            if ($timer == 'Автопереход' and $h3two == 'Задание') 
+            { 
+               $numSectors = 0;
+            } 
 
-$cont = implode(" ", $content);
-$hint_2_filter = "|(?<=Подсказка\ 2)[\w\W]*?(?=Подсказка)|";
-preg_match($hint_2_filter, $cont, $hint_2);
+            if ($h3three == 'Задание') 
+            { 
+                $numSectors = $sectorsEn->find('h3', 1)->plaintext;
 
-$hint_22_filter = "|(?<=Подсказка\ 2)[\w\W]*|";
-preg_match($hint_22_filter, $cont, $hint_22);
+                $numSectors = substr($numSectors, 20);
 
-$hint_2_final = $hint_2[0].$hint_22[0];
-$hint_2_final = strip_tags($hint_2_final);
-echo "Подсказка 2: $hint_2_final";  // Текст хинта
-echo '</br>';
+                $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
+                $numSectorsText = 1;
+            } 
 
-$cont = implode(" ", $content);
-$hint_3_filter = "|(?<=Подсказка\ 3)[\w\W]*|";
-preg_match($hint_3_filter, $cont, $hint_3);
-$hint_3_final = $hint_3[0];
-$hint_3_final = strip_tags($hint_3_final);
-echo "Подсказка 3: $hint_3_final";  // Текст хинта
-//////////////////////////////////////////////////////////////////////////////////////////
+            if (!isset($timer) and $h3two == 'Задание') 
+            { 
+                $numSectors = $sectorsEn->find('h3', 0)->plaintext;
+                $numSectors = trim($numSectors);
+                $numSectors = substr($numSectors, 0, -36);
+                $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
+                $numSectorsText = 0;
+            } 
+        } 
+
+        echo  $numSectors;
 
 
-if (!empty($hint_1_final)) {
 
-    $botToken = "337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE";
-    $website = "https://api.telegram.org/bot".$botToken;
-    $chatid = $array[4];
+        foreach ($content as $taskFiltr) // Кол-во секторов (цифра)
+        {
+            $taskImage = $taskFiltr->find('p', $numSectors)->innertext; // Задание с изображениями
+            $task = $taskFiltr->find('p', $numSectors)->plaintext; // Задание без тегов
+        } 
 
-    $hint = "❗️ <b>Подсказка 1</b> $level_en_as";
-    file_get_contents($website."/sendmessage?chat_id=".$chatid."&parse_mode=HTML&text=".$hint);
+        preg_match_all('#<img.*src="(.*)".*>#isU', $taskImage, $match);
 
-    $text = $hint_1_final;
-    file_get_contents($website."/sendmessage?chat_id=".$chatid."&text=".$text);
+        //Проверка и получение только ссылки
+        if (strlen($imgosn)<1)
+        {
+            preg_match_all('#<img.*src="(.*)".*>#isU', $taskImage, $match); 
+            $imgosn = $match[1][0]; // Изображение задания
+        } 
+        $imgosn = trim($imgosn);
 
-}
+        // echo  $imgosn;
+        /*echo "<pre>" ;
+        print_r($match);
+        echo "<pre>" ;*/
 
-*/
 
-//////////////////////////////////////////////////////////////////////////////////////////
+        foreach ($content as $levels) // Уровень движака
+        {
+            $level = $levels->find('span', 0);
+            $level = strip_tags($level);
+        } 
 
-// Открываем файл
-$db = '../files/level.txt';
+        foreach ($content as $levels_en) // Уровень * из * - Название уровня.
+        {
+            $level_en_as = $levels_en->find('h2', 0)->plaintext;
+        } 
 
-$r = fopen($db, 'r+');
-$level_db=fread($r,filesize($db));
-fclose($r);
-// Чтение из файла
+        foreach ($content as $sectors_en) // Кол-во секторов
+        {
+            $numSectorsText = $sectors_en->find('h3', $numSectorsText)->plaintext;
+            $numSectorsText = trim($numSectorsText);
+            if ($numSectorsText) 
+            {
+                $numSectorsText = $numSectorsText;
+            }
+        } 
 
-if ($level > $level_db) {
+        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
+        foreach ($code_valide as $code_en) 
+        {
+            $code_val = $code_en->find('ul.history span.color_correct', 0)->plaintext;
+            $code_val_bon = $code_en->find('ul.history li.correct span.color_bonus', 0)->plaintext;
+        }
 
-    $botToken = "337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE";
-    $website = "https://api.telegram.org/bot".$botToken;
-    $chatid = $array[4];
+        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
+        $cont_levelid = implode(" ", $content_levelid);
+        preg_match('|name="LevelId"\svalue="(\d+)"|', $cont_levelid, $levelid_1);
+        $levelid = strip_tags($levelid_1[1]);
 
-    $lvl = "❗️ %23АП $level_en_as";
-    file_get_contents($website."/sendmessage?chat_id=".$chatid."&parse_mode=HTML&text=".$lvl);
-    $text_zadanie = "<b>Задание:</b> $task_result";
-    file_get_contents($website."/sendmessage?chat_id=".$chatid."&parse_mode=HTML&text=".$text_zadanie);
+        $levelid_file = '../files/levelid.txt';
+        $rli = fopen($levelid_file, "r+");
+        $levelid_db = fgets($rli);
+        fclose($rli);
 
-    // Записать содержимое в файл
-    $data = $level;
-    $fh = fopen($db, "w+");
-    $success = fwrite($fh, $data);
-    fclose($fh);
-// Записать содержимое в файл
-}  
+        if ($levelid !== $levelid_db) 
+        {
+            $level_file = $levelid;
+            $fh_level = fopen($levelid_file, "w+");
+            $success = fwrite($fh_level, $level_file);
+            fclose($fh_level);
+        }
 
-$dom->clear();
-unset($dom);
+        /*  --  --  */
+
+        $db = '../files/level.txt';
+
+        $r = fopen($db, 'r+');
+        $level_db=fread($r,filesize($db));
+        fclose($r);
+
+
+
+        if ($level > $level_db) // Отправка сообщения в чат
+        {
+            $data = $level; 
+            $fh = fopen($db, "w+");
+            $success = fwrite($fh, $data);
+            fclose($fh);
+
+
+            $chatId = $arrayFileData[4];
+            $levelText = "❗️ #АП $level_en_as (<b>$numSectorsText</b>)"; // Отправка Апа и Кол-ва уровней
+            sendLevelInChat($text, $chatId, $levelText);
+
+            $textTask = "<b>Задание:</b> $task"; // Отправка задания в чат
+            sendTaskInChat($text, $chatId, $textTask);
+
+            if (!empty($imgosn)) // Отправка картинки в чат
+            {
+                foreach ($match[1] as $imgosn) {
+                sendPhotoInChat($text, $chatId, $imgosn);  
+                }
+            } 
+
+            exit();
+        }  
+
+        $dom->clear();
+        unset($dom);
+
 ?>

@@ -2,7 +2,7 @@
 set_time_limit(0);
 
 // Установка токена
-		define('BOT_TOKEN', '337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE');//меняете на свой
+		define('BOT_TOKEN', '337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE'); //меняете на свой
 		define('API_URL', 'https://api.telegram.org/bot' . BOT_TOKEN . '/');
 
 // Получаем обработчик с функциями
@@ -42,6 +42,9 @@ set_time_limit(0);
 		$command[] = '/chatid';
 		$command[] = '/abc';
 		$command[] = '/абв';
+		$command[] = '/morse';
+		$command[] = '/braille';
+		$command[] = '/mendeleev';
 		$command[] = '/gdoc';
 		$command[] = '/avatar';
 		$command[] = '/codesend_on';
