@@ -28,14 +28,11 @@
 
   <div class="container">
     <div class="row content_one_ngrok">
-
      <div class="col-md-6">
-
       <form class="myform" name="myform" method="post" action="../script/ngrok.php">
         <p><i><input class="input" type="text" name="ngrok" id="" value="URL Forwarding"></i></p>
         <p><button class="send_buttom" name="send" type="submit">Установить</button></p>
       </form>
-
     </div>
 
     <div class="col-md-6">
@@ -43,7 +40,6 @@
       <p style="color: #00FF00;"><i>ngrok http -host-header=NewEnTeleBot 80</i></p>
       <p>Сервер с SSL серитификатом установить через форму слева</p>
       <p>Пример: <i style="color: #00FF00;">https://7a20d50a.ngrok.io</i></p>
-
     </div>
   </div>
 
@@ -52,6 +48,5 @@
   ?>
 
 </div>
-
 </body>
 </html>

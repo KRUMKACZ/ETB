@@ -19,9 +19,6 @@
   <!-- Latest compiled and minified JavaScript -->
   <script src="../js/bootstrap.min.js"></script>
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
-
- <!-- <script src="../js/post_header.js"></script> -->
 </head>
 
 <body>
@@ -29,9 +26,10 @@
   include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/header.php';
   ?>
 
+<div></div>
   <div class="container">
     <div class="row">
-      <form class="myform" name="selectConfig" method="post" action="../script/form_handler.php">
+      <form id="form" class="myform" name="selectConfig" method="post" action="../script/form_handler.php">
         <div class="row padding_input">
           <div class="col-md-5">
             <div class="col-xs-12">Логин</div>
@@ -60,7 +58,7 @@
           <div class="col-md-5">
             <div class="col-xs-12">Сервер игры</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="server_game" type="url" maxlength="30" required />
+              <input class="inpit_mainForm" name="server_game" type="url" maxlength="30" value="http://demo.en.cx/" required />
             </div>
           </div>
           <div class="col-md-7">
@@ -115,7 +113,6 @@
 
    </form>
 
-
    <div class="row padding_input">
      <div class="col-md-6">
           <button class="submit submit_NgRok" name="submit" onclick="location.href='../template/tmp_ngrok.php'" type="submit" value="">Установить NgRok</button>
@@ -135,5 +132,6 @@
 
 </div>
 </div>
+
 </body>
 </html>

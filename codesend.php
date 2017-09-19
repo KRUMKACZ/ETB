@@ -1,11 +1,8 @@
 <?php
 set_time_limit(0);
 
-// Установка токена
-		define('BOT_TOKEN', '337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE'); //меняете на свой
-		define('API_URL', 'https://api.telegram.org/bot' . BOT_TOKEN . '/');
-
-// Получаем обработчик с функциями
+// Получаем обработчик с функциями // Установка токена
+		include_once('config/telegram_config.php');
 		include_once('function/telegram_bot.php');
 		include_once('script/simple_html_dom.php');
 		include_once('script/autorise.php');
@@ -50,6 +47,8 @@ set_time_limit(0);
 		$command[] = '/codesend_on';
 		$command[] = '/codesend_off';
 		$command[] = '/codesend_bonus';
+		$command[] = '/покажи сиськи';
+
 
 		if (in_array($text, $command)) {
 			userRequestCommand($text, $chat_id);

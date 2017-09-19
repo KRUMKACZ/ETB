@@ -26,7 +26,7 @@
 
 
         case '/info': // Информация по игре
-        $info = "⚠️ Всем привет! Игра <b>[Cиликоновая долина - 4 игра Сезона одноэкипажных игр ]</b>";
+        $info = "⚠️ Всем привет! Игра <b>[ Межрегиональная игра «The Game» Night City 14 лет! ]</b>";
         $data = array(
             'text' => $info,
             'chat_id' => $chat_id,
@@ -63,7 +63,7 @@
 
         case '': // Приветствие при добавлении пользователя
         if ($newUser == "") {
-            $newUserHello = "Пока <b>$exitUser</b>!";
+            $newUserHello = "Пока <b>$exitUser</b>! Мы запомнили тебя 3.14ор!";
             $data = array(
                 'text' => $newUserHello,
                 'chat_id' => $chat_id,
@@ -135,7 +135,7 @@
 
 
         case '/gdoc':
-        $gdoc = 'https://goo.gl/L46wdP';
+        $gdoc = 'https://goo.gl/K4h4KV';
         $data = array(
             'text' => $gdoc,
             'chat_id' => $chat_id,
@@ -147,11 +147,11 @@
 
         case '/avatar':
         $avatarAvatar = array(
-            'Капитан [???]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
-            'Драйвер [???]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
-            'Штурман [???]' => 'http://fotohost.by/images/2017/06/10/3.2.jpg',
-            '[??]' => 'http://fotohost.by/images/2017/06/10/4.2.jpg',
-            '[???]' => 'http://fotohost.by/images/2017/06/10/5.2.jpg'
+            'Драйвер [Грузин]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
+            'Поле [Паша Цербус]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
+            'Поле [Раст]' => 'http://fotohost.by/images/2017/06/10/3.2.jpg',
+            'Поле [Трой]' => 'http://fotohost.by/images/2017/06/10/4.2.jpg',
+            'Поле [Вирусс]' => 'http://fotohost.by/images/2017/06/10/5.2.jpg'
             );
 
         foreach ($avatarAvatar as $key => $value) {
@@ -215,6 +215,13 @@
         requestToTelegram($data);
         break;
 
+         case '/покажи сиськи':
+        $data = array(
+            'chat_id' => $chat_id,
+            'photo' => "http://memesmix.net/media/created/jm4thw.jpg",
+            );
+        requestToTelegramSendPhoto($data);
+        break;
     }
 }
 
@@ -373,7 +380,7 @@
 }
 
 /*  --  --  */
-
+/*
     function teleToLog($log) {
     $myFile = 'log.txt';
     $fh = fopen($myFile, 'a') or die('can\'t open file');
@@ -384,7 +391,7 @@
         fwrite($fh, $log . "\n");
     }
     fclose($fh);
-}
+}*/
 
 /*  --  --  */
 

@@ -1,10 +1,8 @@
 <?php
         set_time_limit(0);
-        // Установка токена
-        define('BOT_TOKEN', '337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE'); //меняете на свой
-        define('API_URL', 'https://api.telegram.org/bot' . BOT_TOKEN . '/');
-
-        // Получаем обработчик с функциями
+       
+        // Получаем обработчик с функциями  // Установка токена
+        include_once('../config/telegram_config.php');
         include_once('../function/functionParser.php');
         include_once ('simple_html_dom.php');
         include_once ('autorise.php');
@@ -107,6 +105,13 @@
             }
         } 
 
+        foreach ($content as $sectors_en) {
+            $sectorFinish = $sectors_en->find('span.color_sec', 0)->plaintext;
+    } // Кол-во секторов
+
+    echo "<br/> $sectorFinish";
+
+    
         //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
         foreach ($code_valide as $code_en) 
         {

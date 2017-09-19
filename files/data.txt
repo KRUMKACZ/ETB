@@ -1,5 +1,5 @@
-Viruss_demo
-Virus1850
-http://demo.en.cx/gameengines/encounter/play/25438
-http://demo.en.cx/
--1001052555938
+Viruss_bot
+Viruss1850
+http://cp.en.cx/gameengines/encounter/play/59587
+http://cp.en.cx/
+-1001097291081

@@ -1,10 +1,30 @@
-<?php 
-$ngrok = ($_POST['ngrok']);
-$bot = 'https://api.telegram.org/bot337974287:AAH_v-_BRQ3xUZE9jQU53qeWFed6DjhRlYE/setWebhook?url=';
-$phpSend = '/codesend.php';
-$urlWebHook = $bot.$ngrok.$phpSend;
-file_get_contents($urlWebHook);
+  <link rel="stylesheet" href="../css/remodal.css">
+  <script src="../js/sweetalert.js"></script>
+  <script src="../js/functionNGRok.js"></script>
 
-echo "Сервер NgRok установлен!";
+  <?php 
+  include_once('../config/telegram_config.php');
 
-?>
+  $ngrok = ($_POST['ngrok']);
+  $setWebhook = 'setWebhook?url=';
+  $bot = API_URL . $setWebhook ;
+  $phpSend = '/codesend.php';
+  $urlWebHook = $bot.$ngrok.$phpSend;
+  $file = file_get_contents($urlWebHook);
+
+  switch ($file) {
+  	case '{"ok":true,"result":true,"description":"Webhook was set"}':
+  		echo "<div></div> <script>sweetSuccess();</script>";
+  	break;
+
+  	case '{"ok":true,"result":true,"description":"Webhook is already set"}':
+  		echo "<div></div> <script>sweetSuccessTwo();</script>";
+  	break;
+
+  	default:
+  		echo "<div></div> <script>sweeterror();</script>";
+  	break;
+  }
+
+  ?>
+
