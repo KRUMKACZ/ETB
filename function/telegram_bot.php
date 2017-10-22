@@ -1,6 +1,6 @@
 <?php
 
-    function userRequestCommand($text, $chat_id) {
+function userRequestCommand($text, $chat_id) {
 
     global $newUser, $exitUser, $linkGame;
 
@@ -15,49 +15,52 @@
     switch ($text) {
 
         case '/start': // Запуск бота (в разработке) работате по умолчанию
+        case '/start@entelebot':
         $start = 'Привет! <b>EnTeleBot</b> запущен!';
         $data = array(
             'text' => $start,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
 
         case '/info': // Информация по игре
+        case '/info@entelebot':
         $info = "⚠️ Всем привет! Игра <b>[ Межрегиональная игра «The Game» Night City 14 лет! ]</b>";
         $data = array(
             'text' => $info,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
 
         case '/help': // Помощь
-        $help = "<b>Доступные команды:</b> 
-        /start - запуск бота
-        /info - информация по игре 
-        /help - справка
-        /gdoc - гуглдок 
-        /abc - En - алфавит с нумерацией
-        /абв - Rus - алфавит с нумерацией
-        /morse - азбука Мозре
-        /braille - азбука Брайля
-        /mendeleev - таблица Менделеева
-        /codesend_on - включить отправку кодов из чата
-        /codesend_off - выключить отправку кодов из чата
-        /codesend_bonus - отправка в бонусный сектор
-        /chatid - ID чата
-        /avatar - авы для поля";
+        case '/help@entelebot':
+$help = "<b>Доступные команды:</b> 
+/start - запуск бота
+/info - информация по игре 
+/help - справка
+/gdoc - гуглдок 
+/abc - En - алфавит с нумерацией
+/abcRus - Rus - алфавит с нумерацией
+/morse - азбука Мозре
+/braille - азбука Брайля
+/mendeleev - таблица Менделеева
+/codesend_on - включить отправку кодов из чата
+/codesend_off - выключить отправку кодов из чата
+/codesend_bonus - отправка в бонусный сектор
+/chatid - ID чата
+/avatar - авы для поля";
         $data = array(
-            'text' => $help,
-            'chat_id' => $chat_id,
-            'parse_mode' => 'HTML',
+         'text' => $help,
+          'chat_id' => $chat_id,
+          'parse_mode' => 'HTML',
             );
-        requestToTelegram($data);
+            requestToTelegram($data);
         break;
 
 
@@ -68,7 +71,7 @@
                 'text' => $newUserHello,
                 'chat_id' => $chat_id,
                 'parse_mode' => 'HTML',
-                );
+            );
             requestToTelegram($data);
         } else {
             $newUserHello = "Привет <b>$newUser</b>!";
@@ -76,96 +79,105 @@
                 'text' => $newUserHello,
                 'chat_id' => $chat_id,
                 'parse_mode' => 'HTML',
-                );
+            );
             requestToTelegram($data);
         }
         break;
 
 
         case '/chatid': // Возвтращение ID чата
+        case '/chatid@entelebot':
         $data = array(
             'text' => $chat_id,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
 
-        case '/абв':
+        case '/abcrus':
+        case '/abcrus@entelebot':
         $data = array(
             'chat_id' => $chat_id,
             'photo' => $alphabetNumbers[0],
-            );
+        );
         requestToTelegramSendPhoto($data);
         break;
 
 
         case '/abc':
+        case '/abc@entelebot':
         $data = array(
             'chat_id' => $chat_id,
             'photo' => $alphabetNumbers[1],
-            );
+        );
         requestToTelegramSendPhoto($data);
         break;
 
         case '/morse':
+        case '/morse@entelebot':
         $data = array(
             'chat_id' => $chat_id,
             'photo' => $alphabetNumbers[2],
-            );
+        );
         requestToTelegramSendPhoto($data);
         break;
 
         case '/braille':
+        case '/braille@entelebot':
         $data = array(
             'chat_id' => $chat_id,
             'photo' => $alphabetNumbers[3],
-            );
+        );
         requestToTelegramSendPhoto($data);
         break;
 
         case '/mendeleev':
+        case '/mendeleev@entelebot':
         $data = array(
             'chat_id' => $chat_id,
             'photo' => $alphabetNumbers[4],
-            );
+        );
         requestToTelegramSendPhoto($data);
         break;
 
 
         case '/gdoc':
+        case '/gdoc@entelebot':
         $gdoc = 'https://goo.gl/K4h4KV';
         $data = array(
             'text' => $gdoc,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
 
         case '/avatar':
+        case '/avatar@entelebot':
         $avatarAvatar = array(
-            'Драйвер [Грузин]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
-            'Поле [Паша Цербус]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
-            'Поле [Раст]' => 'http://fotohost.by/images/2017/06/10/3.2.jpg',
-            'Поле [Трой]' => 'http://fotohost.by/images/2017/06/10/4.2.jpg',
-            'Поле [Вирусс]' => 'http://fotohost.by/images/2017/06/10/5.2.jpg'
-            );
+            'Драйвер [1]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
+            'Поле [2]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
+            'Поле [3]' => 'http://fotohost.by/images/2017/06/10/3.2.jpg',
+            'Поле [4]' => 'http://fotohost.by/images/2017/06/10/4.2.jpg',
+            'Поле [5]' => 'http://fotohost.by/images/2017/06/10/5.2.jpg'
+        );
 
         foreach ($avatarAvatar as $key => $value) {
             $data = array(
                 'chat_id' => $chat_id,
                 'photo' => $value,
                 'caption' => $key,
-                );
+            );
             requestToTelegramSendPhoto($data);
         }
         break;
 
 
         case '/codesend_on':
+        case '/codesend_on@entelebot':
         $command = "on";
         $config = 'files/config.txt';
         $fh = fopen($config, "w+");
@@ -177,12 +189,13 @@
             'text' => $codesend_on,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
 
         case '/codesend_off':
+        case '/codesend_off@entelebot':
         $command = "off";
         $config = 'files/config.txt';
         $fh = fopen($config, "w+");
@@ -194,12 +207,13 @@
             'text' => $codesend_off,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
 
         case '/codesend_bonus':
+        case '/codesend_bonus@entelebot':
         $command = "bonus";
         $config = 'files/config.txt';
         $fh = fopen($config, "w+");
@@ -211,15 +225,15 @@
             'text' => $codesend_bonus,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
-         case '/покажи сиськи':
+        case '/покажи сиськи':
         $data = array(
             'chat_id' => $chat_id,
             'photo' => "http://memesmix.net/media/created/jm4thw.jpg",
-            );
+        );
         requestToTelegramSendPhoto($data);
         break;
     }
@@ -227,7 +241,7 @@
 
 /*  --  --  */
 
-    function userRequestCode($text, $chat_id) {
+function userRequestCode($text, $chat_id) {
 
     global $linkGame;
 
@@ -284,7 +298,7 @@
             'text' => $code_true,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
@@ -294,7 +308,7 @@
             'text' => $code_true,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
@@ -304,7 +318,7 @@
             'text' => $code_false,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
     }
@@ -312,7 +326,7 @@
 
 /*  --  --  */
 
-    function userRequestBonusCode($text, $chat_id) {
+function userRequestBonusCode($text, $chat_id) {
 
     global $linkGame;
 
@@ -363,7 +377,7 @@
             'text' => $code_true,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
 
@@ -373,7 +387,7 @@
             'text' => $code_false,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
-            );
+        );
         requestToTelegram($data);
         break;
     }
@@ -395,7 +409,7 @@
 
 /*  --  --  */
 
-    function requestToTelegram($data, $type = 'sendMessage') {
+function requestToTelegram($data, $type = 'sendMessage') {
     if ($curl = curl_init()) {
         curl_setopt($curl, CURLOPT_URL, API_URL . $type);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);
@@ -408,7 +422,7 @@
 
 /*  --  --  */
 
-    function requestToTelegramSendPhoto($data, $type = 'sendPhoto') {
+function requestToTelegramSendPhoto($data, $type = 'sendPhoto') {
     if ($curl = curl_init()) {
         curl_setopt($curl, CURLOPT_URL, API_URL . $type);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, TRUE);

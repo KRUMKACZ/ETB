@@ -38,7 +38,7 @@ set_time_limit(0);
 		$command[] = '/help';
 		$command[] = '/chatid';
 		$command[] = '/abc';
-		$command[] = '/абв';
+		$command[] = '/abcrus';
 		$command[] = '/morse';
 		$command[] = '/braille';
 		$command[] = '/mendeleev';
@@ -48,6 +48,21 @@ set_time_limit(0);
 		$command[] = '/codesend_off';
 		$command[] = '/codesend_bonus';
 		$command[] = '/покажи сиськи';
+
+		$command[] = '/start@entelebot';
+		$command[] = '/info@entelebot';
+		$command[] = '/help@entelebot';
+		$command[] = '/chatid@entelebot';
+		$command[] = '/abc@entelebot';
+		$command[] = '/abcrus@entelebot';
+		$command[] = '/morse@entelebot';
+		$command[] = '/braille@entelebot';
+		$command[] = '/mendeleev@entelebot';
+		$command[] = '/gdoc@entelebot';
+		$command[] = '/avatar@entelebot';
+		$command[] = '/codesend_on@entelebot';
+		$command[] = '/codesend_off@entelebot';
+		$command[] = '/codesend_bonus@entelebot';
 
 
 		if (in_array($text, $command)) {

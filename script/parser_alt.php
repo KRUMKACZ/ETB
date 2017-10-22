@@ -41,11 +41,10 @@
             if ($h3three == 'Задание') 
             { 
                 $numSectors = $sectorsEn->find('h3', 1)->plaintext;
-
-                $numSectors = substr($numSectors, 20);
-
+                $numSectors = substr($numSectors, 9, 28);
                 $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
                 $numSectorsText = 1;
+                echo  $numSectors;
             } 
 
             if (!isset($timer) and $h3two == 'Задание') 
@@ -57,8 +56,6 @@
                 $numSectorsText = 0;
             } 
         } 
-
-        echo  $numSectors;
 
 
 
@@ -88,7 +85,13 @@
         {
             $level = $levels->find('span', 0);
             $level = strip_tags($level);
-        } 
+        }
+
+        if (strpos($level, 'Игра начнется') !== false) // именно через жесткое сравнение
+        {
+            $level = 0;
+            $task = "Игра еще не началась!";
+        }
 
         foreach ($content as $levels_en) // Уровень * из * - Название уровня.
         {
