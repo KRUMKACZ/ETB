@@ -1,11 +1,12 @@
 <?php
         set_time_limit(0);
-       
+        
+        $start = microtime(1);
         // Получаем обработчик с функциями  // Установка токена
         include_once('../config/telegram_config.php');
         include_once('../function/functionParser.php');
         include_once ('simple_html_dom.php');
-        include_once ('autorise.php');
+        include_once ('autorise_parser.php');
 
         $linkGame = '../files/data.txt';
 
@@ -31,11 +32,13 @@
             if ($h3one == 'Задание') 
             { 
                 $numSectors = 0;
+                $h3hint = 1;
             } 
 
             if ($timer == 'Автопереход' and $h3two == 'Задание') 
             { 
                $numSectors = 0;
+               $h3hint = 2;
             } 
 
             if ($h3three == 'Задание') 
@@ -44,6 +47,7 @@
                 $numSectors = substr($numSectors, 9, 28);
                 $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
                 $numSectorsText = 1;
+                $h3hint = 3;
                 echo  $numSectors;
             } 
 
@@ -54,9 +58,9 @@
                 $numSectors = substr($numSectors, 0, -36);
                 $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
                 $numSectorsText = 0;
+                $h3hint = 3;
             } 
         } 
-
 
 
         foreach ($content as $taskFiltr) // Кол-во секторов (цифра)
@@ -142,6 +146,34 @@
 
         /*  --  --  */
 
+        /*  --  ХИНТЫ  --  */
+        foreach ($content as $hint) {
+            $hintOne = $hint->find('h3', $h3hint)->plaintext;
+            $bonusOne = substr($hintOne, 0, 18);
+        }
+
+        echo $bonusOne;
+        
+        if ($bonusOne == "Бонус 1" or !$bonusOne) {
+            echo "Подсказок нет!";
+        } 
+
+        if ($bonusOne == "Подсказка" ) {
+            $hintOne = $hint->find('h3', $h3hint)->next_sibling()->plaintext;
+            $hintOne = strip_tags($hintOne);
+        } elseif (!$hintOne) {
+            echo "Переменная подсказки не существует!";
+        }
+
+        
+
+
+        /*  --  ХИНТЫ  --  */
+
+
+
+
+
         $db = '../files/level.txt';
 
         $r = fopen($db, 'r+');
@@ -177,5 +209,7 @@
 
         $dom->clear();
         unset($dom);
-
+        
+        echo '</br>';
+        echo microtime(1) - $start;
 ?>

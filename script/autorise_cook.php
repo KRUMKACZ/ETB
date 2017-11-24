@@ -1,5 +1,4 @@
 <?php
-
 $link_db = '../files/data.txt'; // Открываем файл
 // Чтение из файла
 $array = file($link_db, FILE_IGNORE_NEW_LINES);
@@ -7,23 +6,20 @@ $login = $array[0];
 $password = $array[1];
 $aut = "Login.aspx";
 $url = $array[3].$aut;
-
 $curl = curl_init(); // инициализируем cURL
 //Дальше устанавливаем опции запроса в любом порядке
 //Здесь устанавливаем URL к которому нужно обращаться
 curl_setopt($curl, CURLOPT_URL, $url);
 //устанавливаем наш вариат клиента (браузера) и вид ОС
-
 //Установите эту опцию в ненулевое значение, если вы хотите, чтобы PHP завершал работу скрыто, если возвращаемый HTTP-код имеет значение выше 300. По умолчанию страница возвращается нормально с игнорированием кода.
-
 //шлем заголовки
+
+
 $headers = array();
-$headers[] = 'Accept: image/gif, image/jpeg, image/pjpeg, image/pjpeg, application/x-shockwave-flash, application/x-ms-application, application/x-ms-xbap, application/vnd.ms-xpsdocument, application/xaml+xml, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/msword, */*';
 $headers[] = 'Accept-Language: ru';
 $headers[] = 'User-Agent: Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 5.1; Trident/4.0)';
 $headers[] = 'Connection: Keep-Alive';
 curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-
 curl_setopt($curl, CURLOPT_FAILONERROR, 1);
 //Устанавливаем значение referer - адрес последней активной страницы
 curl_setopt($curl, CURLOPT_REFERER, 'http://demo.en.cx/');
@@ -40,13 +36,9 @@ curl_setopt ($curl, CURLOPT_SSL_VERIFYPEER, 0);// не проверять SSL с
 curl_setopt ($curl, CURLOPT_SSL_VERIFYHOST, 0);// не проверять Host SSL сертификата
 curl_setopt ($curl, CURLOPT_RETURNTRANSFER, 0);
 curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1);// разрешаем редиректы
-
 //Настойка опций cookie
 curl_setopt($curl, CURLOPT_COOKIEJAR, realpath('../files/cookies.txt'));//сохранить куки в файл
 curl_setopt($curl, CURLOPT_COOKIEFILE, realpath('../files/cookies.txt'));//считать куки из файла
-
 $result = curl_exec($curl); // выполняем запрос и записываем в переменную
 curl_close($curl); // заканчиваем работу curl
-
-
 ?>

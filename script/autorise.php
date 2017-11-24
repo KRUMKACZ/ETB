@@ -16,7 +16,6 @@ curl_setopt($curl, CURLOPT_COOKIEFILE, realpath($_SERVER['DOCUMENT_ROOT'].'/file
 //устанавливаем наш вариат клиента (браузера) и вид ОС
 //шлем заголовки
 $headers = array();
-$headers[] = 'Accept: image/gif, image/jpeg, image/pjpeg, image/pjpeg, application/x-shockwave-flash, application/x-ms-application, application/x-ms-xbap, application/vnd.ms-xpsdocument, application/xaml+xml, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/msword, */*';
 $headers[] = 'Accept-Language: ru';
 $headers[] = 'User-Agent: Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 5.1; Trident/4.0)';
 $headers[] = 'Connection: Keep-Alive';
@@ -33,10 +32,8 @@ curl_setopt($curl, CURLOPT_POST, 1); // устанавливаем метод PO
 //замените значения your_name и your_pass на соответственные значения Вашей учетной записи
 curl_setopt($curl, CURLOPT_POSTFIELDS, "socialAssign=0&Login=$login&Password=$password&EnButton1=%D0%92%D1%85%D0%BE%D0%B4&ddlNetwork=1");
 //Установите эту опцию в ненулевое значение, если вы хотите, чтобы шапка/header ответа включалась в вывод.
-curl_setopt($curl, CURLOPT_HEADER, 1);
+curl_setopt($curl, CURLOPT_HEADER, 0);
 //Внимание, важный момент, сертификатов, естественно, у нас нет, так что все отключаем
-curl_setopt ($curl, CURLOPT_SSL_VERIFYPEER, 0);// не проверять SSL сертификат
-curl_setopt ($curl, CURLOPT_SSL_VERIFYHOST, 0);// не проверять Host SSL сертификата
 curl_setopt ($curl, CURLOPT_RETURNTRANSFER, 1);
 curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1);// разрешаем редиректы
 $result = curl_exec($curl); // выполняем запрос и записываем в переменную

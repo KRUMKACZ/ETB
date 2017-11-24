@@ -126,6 +126,17 @@
 			</div>
 		</div>
 
+		<div class="row content_five">
+			<div class="col-xs-3">
+				Подсказки
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $hintOne;
+				?>
+			</div>
+		</div>
+
 
 	</div>
 

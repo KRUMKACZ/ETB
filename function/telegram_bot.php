@@ -28,7 +28,7 @@ function userRequestCommand($text, $chat_id) {
 
         case '/info': // Информация по игре
         case '/info@entelebot':
-        $info = "⚠️ Всем привет! Игра <b>[ Межрегиональная игра «The Game» Night City 14 лет! ]</b>";
+        $info = "⚠️ Всем привет! Игра <b>[ Точки для мЕломаNов 2 ]</b>";
         $data = array(
             'text' => $info,
             'chat_id' => $chat_id,
@@ -145,7 +145,7 @@ $help = "<b>Доступные команды:</b>
 
         case '/gdoc':
         case '/gdoc@entelebot':
-        $gdoc = 'https://goo.gl/K4h4KV';
+        $gdoc = 'https://goo.gl/bWJai8';
         $data = array(
             'text' => $gdoc,
             'chat_id' => $chat_id,
@@ -158,11 +158,11 @@ $help = "<b>Доступные команды:</b>
         case '/avatar':
         case '/avatar@entelebot':
         $avatarAvatar = array(
-            'Драйвер [1]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
-            'Поле [2]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
-            'Поле [3]' => 'http://fotohost.by/images/2017/06/10/3.2.jpg',
-            'Поле [4]' => 'http://fotohost.by/images/2017/06/10/4.2.jpg',
-            'Поле [5]' => 'http://fotohost.by/images/2017/06/10/5.2.jpg'
+            'Sagent [1]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
+            'Allonso [2]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
+            'Rast [3]' => 'http://fotohost.by/images/2017/06/10/3.2.jpg',
+            'Ox [4]' => 'http://fotohost.by/images/2017/06/10/4.2.jpg',
+            'Натик [5]' => 'http://fotohost.by/images/2017/06/10/5.2.jpg'
         );
 
         foreach ($avatarAvatar as $key => $value) {

@@ -14,6 +14,7 @@ set_time_limit(0);
 		$chat_id = $update['message']['chat']['id'];
 
 		$text = $update['message']['text'];
+		$text_caps = $update['message']['text'];
 		$text = trim($text);
 		$text = mb_strtolower($text, 'UTF-8');
 
@@ -64,12 +65,25 @@ set_time_limit(0);
 		$command[] = '/codesend_off@entelebot';
 		$command[] = '/codesend_bonus@entelebot';
 
+		if ($chat_id == -1001106248181) {
+            $text = ltrim($text_caps, "/");
+$textSend = "🅰️ <b>Attention! Important information!</b> ‼️
 
-		if (in_array($text, $command)) {
+$text";
+			$chatid = $linkGame[4];
+			$data = array(
+				'text' => $textSend,
+				'chat_id' => $chatid,
+				'parse_mode' => 'HTML',
+			);
+			requestToTelegram($data);
+		} elseif (in_array($text, $command)) {
 			userRequestCommand($text, $chat_id);
 		} elseif ($config_file == 'on') {
 			userRequestCode($text, $chat_id);
 		} elseif ($config_file == 'bonus') {
 			userRequestBonusCode($text, $chat_id);
 		}
+		
+
 ?>
