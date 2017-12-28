@@ -37,7 +37,7 @@
 
     <div class="col-md-6">
       <p>В консоли Ngrok необходимо прописать:</p>
-      <p style="color: #00FF00;"><i>ngrok http -host-header=NewEnTeleBot 80</i></p>
+      <p style="color: #00FF00;"><i>ngrok http -bind-tls=true -host-header=NewEnTeleBot 80</i></p>
       <p>Сервер с SSL серитификатом установить через форму слева</p>
       <p>Пример: <i style="color: #00FF00;">https://7a20d50a.ngrok.io</i></p>
     </div>

@@ -3,7 +3,7 @@
   <script src="../js/functionNGRok.js"></script>
 
   <?php 
-  include_once('../config/telegram_config.php');
+  include_once('../config/telegramConfig.php');
 
   $ngrok = ($_POST['ngrok']);
   $setWebhook = 'setWebhook?url=';

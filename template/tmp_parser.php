@@ -35,50 +35,41 @@
 	<div class="container">
 		<div class="row content_one">
 			<div class="col-xs-3">
-				Уровень движка
+				Уровень движка:
 			</div>
 			<div class="col-xs-3">
 				<?php 
-				echo $level;
+				echo $LevelNumber;
 				?>
 			</div>
 			<div class="col-xs-3">
-				Номер уровня в БД
+				Номер уровня в БД:
 			</div>
 			<div class="col-xs-3">
 				<?php 
-				echo $level;
+				echo '???';
 				?>
 			</div>	
 		</div>
 
 		<div class="row content_two">
 			<div class="col-xs-3">
-				ID формы ввода
+				ID формы ввода:
 			</div>
 			<div class="col-xs-3">
 				<?php 
-				echo $levelid;
-				?>
-			</div>
-
-			<div class="col-xs-3">
-				ID формы ввода в БД
-			</div>
-			<div class="col-xs-3">
-				<?php 
-				echo $levelid_db;
+				echo $LevelId;
 				?>
 			</div>
 		</div>
 
 		<div class="row content_three">
 			<div class="col-xs-3">
-				Текущий
+				Текущий:
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				echo $level_en_as;
+				echo $LevelNumberName;
 				?>
 				
 			</div>
@@ -86,18 +77,35 @@
 
 		<div class="row content_three_point_one">
 			<div class="col-xs-3">
-				Кол-во секторов
+				Автопереход через:
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				echo $numSectorsText;
+				if ($Timeout == 0) {
+					$Timeout = 'Нет автоперехода';
+					echo $Timeout;
+				} else {
+					echo $Timeout;
+				}
+				?>
+				
+			</div>
+		</div>
+
+		<div class="row content_three_point_one">
+			<div class="col-xs-3">
+				Кол-во секторов:
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $SectorsCount;
 				?>
 			</div>
 		</div>
 
 		<div class="row content_four">
 			<div class="col-xs-3">
-				Основной верный код
+				Основной верный код:
 			</div>
 			<div class="col-xs-3">
 				<?php 
@@ -106,7 +114,7 @@
 			</div>
 
 			<div class="col-xs-3">
-				Бонусный верный код
+				Бонусный верный код:
 			</div>
 			<div class="col-xs-3">
 				<?php 
@@ -117,7 +125,7 @@
 
 		<div class="row content_five">
 			<div class="col-xs-3">
-				Задание
+				Задание:
 			</div>
 			<div class="col-xs-9">
 				<?php 
@@ -128,11 +136,32 @@
 
 		<div class="row content_five">
 			<div class="col-xs-3">
-				Подсказки
+				Подсказка 1:
 			</div>
 			<div class="col-xs-9">
 				<?php 
 				echo $hintOne;
+				?>
+			</div>
+		</div>
+
+		<div class="row content_five">
+			<div class="col-xs-3">
+				Подсказка 2:
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $hintTwo;
+				?>
+			</div>
+		</div>
+		<div class="row content_five">
+			<div class="col-xs-3">
+				Подсказка 3:
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $hintThree;
 				?>
 			</div>
 		</div>

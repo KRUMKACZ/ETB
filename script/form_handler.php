@@ -4,16 +4,19 @@
 
  <?php
 
-$login =  ($_POST['login']);               // Логин
-$password =  ($_POST['password']);         // Пароль
-$server_game = ($_POST['server_game']);    // Сервер игры
-$nomber_game = ($_POST['nomber_game']);    // Номер игры
-$nomber_level = ($_POST['nomber_level']);  // Номер увроня
-$id_chat = ($_POST['id_chat']);            // ID чата Telegram
+$login =  ($_POST['login']);             // Логин
+$password =  ($_POST['password']);       // Пароль
+$serverGame = ($_POST['serverGame']);    // Сервер игры
+$nomberGame = ($_POST['nomberGame']);    // Номер игры
+$nomberLevel = ($_POST['nomberLevel']);  // Номер увроня
+$idСhat = ($_POST['idСhat']);            // ID полевого чата Telegram
+$idСhatCore = ($_POST['idСhatCore']);    // ID штабного чата Telegram
 
 $game = "gameengines/encounter/play/";
-$link_game = $server_game.$game.$nomber_game ;
-$date = array($login, $password, $link_game, $server_game, $id_chat);
+$json = "?json=1";
+$linkJson = $serverGame.$game.$nomberGame.$json;
+$linkGame = $serverGame.$game.$nomberGame;
+$date = array($login, $password, $linkJson, $serverGame, $idСhat, $idСhatCore, $linkGame);
 
 
 $file = '../files/data.txt';
@@ -29,12 +32,12 @@ fclose($fp);
 $db = '../files/level.txt';
 // Записать уровня в файл
 $fh = fopen($db, "w+");
-$success = fwrite($fh, $nomber_level);
+$success = fwrite($fh, $nomberLevel);
 fclose($fh);
 // Записать уровня содержимое в файл
 // НОМЕР УРОВНЯ
 
-if (!empty($login) and !empty($password) and !empty($server_game) and !empty($nomber_game) and !empty($id_chat)) {
+if (!empty($login) and !empty($password) and !empty($serverGame) and !empty($nomberGame) and !empty($idСhat)) {
 	echo "<div></div> <script>sweetSuccess();</script>";
 } else {
 	echo "<div></div> <script>sweetError();</script>";	

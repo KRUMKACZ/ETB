@@ -1,215 +1,143 @@
 <?php
-        set_time_limit(0);
-        
-        $start = microtime(1);
+set_time_limit(0);
+$start = microtime(1);
         // Получаем обработчик с функциями  // Установка токена
-        include_once('../config/telegram_config.php');
+        include_once('../config/telegramConfig.php');
         include_once('../function/functionParser.php');
-        include_once ('simple_html_dom.php');
-        include_once ('autorise_parser.php');
+        include_once('../function/requestToTelegram.php');
+        include_once('../function/requestToTelegramSendPhoto.php');
+        include_once('../function/sectorsCount.php');
+        include_once('../function/statusGame.php');
+        include_once('autorise_parser.php');
 
-        $linkGame = '../files/data.txt';
+        $fileData = '../files/data.txt';
 
-        $arrayFileData = file($linkGame, FILE_IGNORE_NEW_LINES); // Чтение из файла
-        $html = curl_get($arrayFileData[2]);
-        $dom = str_get_html($html);
+        $arrayFileData = file($fileData, FILE_IGNORE_NEW_LINES); // Чтение из файла
+        $json = curl_get($arrayFileData[2]); // Получение json обьекта 
+        $json = json_decode($json);
+        $LevelName = $json->Level->Name; //Декодирование json обьекта
+        $LevelNumber = $json->Level->Number; // Номер уровня
+        $LevelId = $json->Level->LevelId; // ID формы ввода кода
+        $Event = $json->Event; // Состояние движка
 
-        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
-        $content = $dom->find('.content');
-        $content_levelid = $dom->find('.aside');
-        $code_valide = $dom->find('.pane');
-        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
+        $LevelNumberName = $LevelNumber." ".$LevelName; 
 
+        $Timeout = $json->Level->Timeout; // Автоперехад
 
+        $SectorsCount = sectorsCount($json); // Получаем кол-во секторов
 
-        foreach ($content as $sectorsEn) // Кол-во секторов (цифра)
-        {
-            $timer = $sectorsEn->find('strong', 0)->plaintext;
-            $h3one = $sectorsEn->find('h3', 0)->plaintext;
-            $h3two = $sectorsEn->find('h3', 1)->plaintext;
-            $h3three = $sectorsEn->find('h3', 2)->plaintext;
-
-            if ($h3one == 'Задание') 
-            { 
-                $numSectors = 0;
-                $h3hint = 1;
-            } 
-
-            if ($timer == 'Автопереход' and $h3two == 'Задание') 
-            { 
-               $numSectors = 0;
-               $h3hint = 2;
-            } 
-
-            if ($h3three == 'Задание') 
-            { 
-                $numSectors = $sectorsEn->find('h3', 1)->plaintext;
-                $numSectors = substr($numSectors, 9, 28);
-                $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
-                $numSectorsText = 1;
-                $h3hint = 3;
-                echo  $numSectors;
-            } 
-
-            if (!isset($timer) and $h3two == 'Задание') 
-            { 
-                $numSectors = $sectorsEn->find('h3', 0)->plaintext;
-                $numSectors = trim($numSectors);
-                $numSectors = substr($numSectors, 0, -36);
-                $numSectors = preg_replace("/[^0-9]/", '', $numSectors);
-                $numSectorsText = 0;
-                $h3hint = 3;
-            } 
-        } 
-
-
-        foreach ($content as $taskFiltr) // Кол-во секторов (цифра)
-        {
-            $taskImage = $taskFiltr->find('p', $numSectors)->innertext; // Задание с изображениями
-            $task = $taskFiltr->find('p', $numSectors)->plaintext; // Задание без тегов
-        } 
-
-        preg_match_all('#<img.*src="(.*)".*>#isU', $taskImage, $match);
-
-        //Проверка и получение только ссылки
-        if (strlen($imgosn)<1)
-        {
-            preg_match_all('#<img.*src="(.*)".*>#isU', $taskImage, $match); 
-            $imgosn = $match[1][0]; // Изображение задания
-        } 
-        $imgosn = trim($imgosn);
-
-        // echo  $imgosn;
-        /*echo "<pre>" ;
-        print_r($match);
-        echo "<pre>" ;*/
-
-
-        foreach ($content as $levels) // Уровень движака
-        {
-            $level = $levels->find('span', 0);
-            $level = strip_tags($level);
-        }
-
-        if (strpos($level, 'Игра начнется') !== false) // именно через жесткое сравнение
-        {
-            $level = 0;
-            $task = "Игра еще не началась!";
-        }
-
-        foreach ($content as $levels_en) // Уровень * из * - Название уровня.
-        {
-            $level_en_as = $levels_en->find('h2', 0)->plaintext;
-        } 
-
-        foreach ($content as $sectors_en) // Кол-во секторов
-        {
-            $numSectorsText = $sectors_en->find('h3', $numSectorsText)->plaintext;
-            $numSectorsText = trim($numSectorsText);
-            if ($numSectorsText) 
-            {
-                $numSectorsText = $numSectorsText;
-            }
-        } 
-
-        foreach ($content as $sectors_en) {
-            $sectorFinish = $sectors_en->find('span.color_sec', 0)->plaintext;
-    } // Кол-во секторов
-
-    echo "<br/> $sectorFinish";
-
-    
-        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
-        foreach ($code_valide as $code_en) 
-        {
-            $code_val = $code_en->find('ul.history span.color_correct', 0)->plaintext;
-            $code_val_bon = $code_en->find('ul.history li.correct span.color_bonus', 0)->plaintext;
-        }
-
-        //-------------------- СОДЕРЖИМОЕ СТРАНИЦЫ --------------------//
-        $cont_levelid = implode(" ", $content_levelid);
-        preg_match('|name="LevelId"\svalue="(\d+)"|', $cont_levelid, $levelid_1);
-        $levelid = strip_tags($levelid_1[1]);
-
-        $levelid_file = '../files/levelid.txt';
-        $rli = fopen($levelid_file, "r+");
-        $levelid_db = fgets($rli);
-        fclose($rli);
-
-        if ($levelid !== $levelid_db) 
-        {
-            $level_file = $levelid;
-            $fh_level = fopen($levelid_file, "w+");
-            $success = fwrite($fh_level, $level_file);
-            fclose($fh_level);
-        }
-
-        /*  --  --  */
-
-        /*  --  ХИНТЫ  --  */
-        foreach ($content as $hint) {
-            $hintOne = $hint->find('h3', $h3hint)->plaintext;
-            $bonusOne = substr($hintOne, 0, 18);
-        }
-
-        echo $bonusOne;
-        
-        if ($bonusOne == "Бонус 1" or !$bonusOne) {
-            echo "Подсказок нет!";
-        } 
-
-        if ($bonusOne == "Подсказка" ) {
-            $hintOne = $hint->find('h3', $h3hint)->next_sibling()->plaintext;
-            $hintOne = strip_tags($hintOne);
-        } elseif (!$hintOne) {
-            echo "Переменная подсказки не существует!";
-        }
-
-        
-
-
-        /*  --  ХИНТЫ  --  */
-
-
-
-
-
+        $task = $json->Level->Tasks[0]->TaskTextFormatted; // Задание
+        $task = preg_replace("|<img[\s\S]+>|iU", " <i>Картинка</i> ", $task); // Обрезка тега
+        $task = strip_tags($task, '<br><b>');
+        $task = str_replace("<br/>", "\n", $task);
         $db = '../files/level.txt';
-
         $r = fopen($db, 'r+');
         $level_db=fread($r,filesize($db));
         fclose($r);
 
 
-
-        if ($level > $level_db) // Отправка сообщения в чат
+        if ($Event > 0) // Состояние игры
         {
-            $data = $level; 
+            $Event = statusGame($Event);
+        }
+
+
+        if ($LevelNumber > $level_db) // Отправка сообщения в чат
+        {
+            $data = $LevelNumber; // Перезапись номера уровня в БД
             $fh = fopen($db, "w+");
             $success = fwrite($fh, $data);
             fclose($fh);
 
-
             $chatId = $arrayFileData[4];
-            $levelText = "❗️ #АП $level_en_as (<b>$numSectorsText</b>)"; // Отправка Апа и Кол-ва уровней
+            $levelText = "❗️ #АП $LevelNumberName \n (<b>$SectorsCount</b>)"; // Отправка Апа и Кол-ва уровней
             sendLevelInChat($text, $chatId, $levelText);
 
-            $textTask = "<b>Задание:</b> $task"; // Отправка задания в чат
+            $textTask = "📜 <b>Задание:</b> \n $task"; // Отправка задания в чат
             sendTaskInChat($text, $chatId, $textTask);
 
-            if (!empty($imgosn)) // Отправка картинки в чат
-            {
-                foreach ($match[1] as $imgosn) {
-                sendPhotoInChat($text, $chatId, $imgosn);  
-                }
-            } 
 
+            $searchCoordinates = "/([4-6][2-5]\.[0-9]{4,6})(\s{1,3})([1-3][1-5]\.[0-9]{4,6})/";
+            preg_match($searchCoordinates, $task, $coordinates);
+            if (!$coordinates[0]) {
+               echo "Координаты не найдены!";
+           } else {
+            sendTaskInChat($text, $chatId, $coordinates[0]);
+           }
+
+            
+            $hints = '../files/hints.txt'; // Перезапись статуса подсказок после получения нового задания
+            $data = 0; 
+            $fh = fopen($hints, "w+");
+            $success = fwrite($fh, $data);
+            fclose($fh);
             exit();
-        }  
+        }
 
-        $dom->clear();
-        unset($dom);
-        
+
+
+
+
+
+
+
+        $hintNumberOne = $json->Level->Helps[0]->Number; // Подсказка 1
+        $hintNumberTwo = $json->Level->Helps[1]->Number; // Подсказка 2
+        $hintNumberThree = $json->Level->Helps[2]->Number; // Подсказка 3
+        $hintNumberFor = $json->Level->Helps[3]->Number; // Подсказка 3
+        $hintNumberFive = $json->Level->Helps[4]->Number; // Подсказка 3
+
+
+        $hintOne = $json->Level->Helps[0]->HelpText; // Подсказка 1
+        $hintTwo = $json->Level->Helps[1]->HelpText; // Подсказка 2
+        $hintThree = $json->Level->Helps[2]->HelpText; // Подсказка 3
+
+
+        $hints = '../files/hints.txt';
+        $r = fopen($hints, 'r+');
+        $hintsDb=fread($r,filesize($hints));
+        fclose($r);
+
+
+
+
+
+        if ($hintOne == false) {
+            $hintOne = 'Подсказки еще нет';
+        } elseif ($hintOne == true and $hintNumberOne > $hintsDb) {
+            $data = $hintNumberOne; 
+            $fh = fopen($hints, "w+");
+            $success = fwrite($fh, $data);
+            fclose($fh);
+
+            $chatId = $arrayFileData[4];
+            $levelText = "🚑 <b>#Подсказка 1 </b>
+$hintOne"; // Отправка Апа и Кол-ва уровней
+            sendLevelInChat($text, $chatId, $levelText);
+            exit();
+        }
+
+
+
+
+            if ($hintTwo == false) {
+            $hintTwo = 'Подсказки еще нет';
+        } elseif ($hintTwo == true and $hintNumberTwo > $hintsDb) {
+            $data = $hintNumberTwo; 
+            $fh = fopen($hints, "w+");
+            $success = fwrite($fh, $data);
+            fclose($fh);
+
+            $chatId = $arrayFileData[4];
+            $levelText = "🚑 <b>#Подсказка 2 </b>
+$hintTwo"; // Отправка Апа и Кол-ва уровней
+            sendLevelInChat($text, $chatId, $levelText);
+            exit();
+        }
+
+
         echo '</br>';
         echo microtime(1) - $start;
+
+
 ?>

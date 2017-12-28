@@ -5,8 +5,7 @@
 #HttpOnly_demo.en.cx	FALSE	/	FALSE	1824721854	GUID	87a6886d%2D6d11%2D48c4%2Da548%2D3463d8ede4b5
 .demo.en.cx	TRUE	/	FALSE	0	stoken	s0l5kdz10cw1au3eywnsb534
 demo.en.cx	FALSE	/	FALSE	1540725054	lang	ru
-demo.en.cx	FALSE	/	FALSE	1540897994	check	1
-#HttpOnly_.demo.en.cx	TRUE	/	FALSE	1540897994	atoken	uid%3d158602%26iss%3d0%26iscd%3d0%26tkn%3dff606a3320b3bb583709650e302be0e483b88f85
+demo.en.cx	FALSE	/	FALSE	1545949948	check	1
 #HttpOnly_pnz.en.cx	FALSE	/	FALSE	1825272196	GUID	e1ba87ff%2D08bc%2D4acb%2D88d9%2Df8b72ca698ef
 .pnz.en.cx	TRUE	/	FALSE	0	stoken	1kniiwgn11cemoslcqsa1ig5
 pnz.en.cx	FALSE	/	FALSE	1541275396	lang	ru
@@ -15,7 +14,7 @@ pnz.en.cx	FALSE	/	FALSE	1541275569	check	1
 #HttpOnly_krasnodar.en.cx	FALSE	/	FALSE	1825978334	GUID	307bf70b%2D8122%2D4e15%2Dac65%2D8f2c93669eaa
 .krasnodar.en.cx	TRUE	/	FALSE	0	stoken	thlrcjmunzjvp5utxgc1mpti
 krasnodar.en.cx	FALSE	/	FALSE	1541981534	lang	ru
-krasnodar.en.cx	FALSE	/	FALSE	1541981534	check	1
+krasnodar.en.cx	FALSE	/	FALSE	1543168649	check	1
 #HttpOnly_chita.en.cx	FALSE	/	FALSE	1826535778	GUID	a1c19c48%2D1d8c%2D4153%2Dae28%2D7817d5db8424
 .chita.en.cx	TRUE	/	FALSE	0	stoken	vax4lphjoe5d0oarmfq22evv
 chita.en.cx	FALSE	/	FALSE	1542538978	lang	ru
@@ -25,4 +24,15 @@ chita.en.cx	FALSE	/	FALSE	1542550550	check	1
 .vitebsk.en.cx	TRUE	/	FALSE	0	stoken	s0taj5dqyuk4nkllzu52bs1q
 vitebsk.en.cx	FALSE	/	FALSE	1542557962	lang	ru
 vitebsk.en.cx	FALSE	/	FALSE	1542557962	check	1
-#HttpOnly_.en.cx	TRUE	/	FALSE	1542557962	atoken	uid%3d1561411%26iss%3d0%26iscd%3d1%26tkn%3d4077c6db417c842b37080b35dea8511b9eff1491
+#HttpOnly_.krasnodar.en.cx	TRUE	/	FALSE	1543168649	atoken	uid%3d1543779%26iss%3d0%26iscd%3d0%26tkn%3d2e103a4eed58e3ae4ea49036908d1584516bd863
+#HttpOnly_nightcity.en.cx	FALSE	/	FALSE	1827756119	GUID	5bf00c1a%2D3ab3%2D4d4c%2D97c1%2D9e3cf4777a7a
+.nightcity.en.cx	TRUE	/	FALSE	0	stoken	5nia1wkxq3hijiafgalfqkl4
+nightcity.en.cx	FALSE	/	FALSE	1543759319	lang	ru
+nightcity.en.cx	FALSE	/	FALSE	1545738808	check	1
+#HttpOnly_kharkov.en.cx	FALSE	/	FALSE	1828989340	GUID	9cbe8934%2De4ed%2D4f39%2Dab05%2Df9232ad9e0a6
+.kharkov.en.cx	TRUE	/	FALSE	0	stoken	5dsymt2hj1kk0jj4x4hbkoyw
+kharkov.en.cx	FALSE	/	FALSE	1544992540	lang	ru
+kharkov.en.cx	FALSE	/	FALSE	1544993187	check	1
+#HttpOnly_.kharkov.en.cx	TRUE	/	FALSE	1544993187	atoken	uid%3d1484341%26iss%3d0%26iscd%3d0%26tkn%3da32a9eafd0849d07b976c8bb0533580a256212e7
+#HttpOnly_.nightcity.en.cx	TRUE	/	FALSE	1545738809	atoken	uid%3d1543779%26iss%3d0%26iscd%3d0%26tkn%3d2e103a4eed58e3ae4ea49036908d1584516bd863
+#HttpOnly_.demo.en.cx	TRUE	/	FALSE	1545949948	atoken	uid%3d158602%26iss%3d0%26iscd%3d0%26tkn%3dff606a3320b3bb583709650e302be0e483b88f85

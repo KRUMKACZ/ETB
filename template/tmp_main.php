@@ -58,7 +58,7 @@
           <div class="col-md-5">
             <div class="col-xs-12">Сервер игры</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="server_game" type="url" maxlength="30" value="http://demo.en.cx/" required />
+              <input class="inpit_mainForm" name="serverGame" type="url" maxlength="30" value="http://demo.en.cx/" required />
             </div>
           </div>
           <div class="col-md-7">
@@ -70,7 +70,7 @@
           <div class="col-md-5">
             <div class="col-xs-12">Номер игры</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="nomber_game" type="number" maxlength="10" value="25438" required />
+              <input class="inpit_mainForm" name="nomberGame" type="number" maxlength="10" value="25438" required />
             </div>
           </div>
           <div class="col-md-7">
@@ -82,7 +82,7 @@
           <div class="col-md-5">
             <div class="col-xs-12">Номер уровня</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" style="width: 230px;" name="nomber_level" type="number" maxlength="3" value="0" required />
+              <input class="inpit_mainForm" style="width: 230px;" name="nomberLevel" type="number" maxlength="3" value="0" required />
             </div>
           </div>
           <div class="col-md-7">
@@ -93,9 +93,9 @@
 
        <div class="row padding_input">
         <div class="col-md-5">
-          <div class="col-xs-12">ID чата Telegram</div>
+          <div class="col-xs-12">ID полевого чата Telegram</div>
           <div class="col-xs-12">
-            <input class="inpit_mainForm" style="width: 230px;" name="id_chat" type="number" maxlength="3" value="-1001052555938" required />
+            <input class="inpit_mainForm" style="width: 230px;" name="idСhat" type="number" maxlength="3" value="-1001052555938" required />
           </div>
         </div>
         <div class="col-md-7">
@@ -103,6 +103,19 @@
          - по умолчанию ID тестового чата (-1001052555938)
        </div>
      </div>
+
+     <div class="row padding_input">
+      <div class="col-md-5">
+        <div class="col-xs-12">ID штабного чата Telegram</div>
+        <div class="col-xs-12">
+          <input class="inpit_mainForm" style="width: 230px;" name="idСhatCore" type="number" maxlength="3" value="-1001052555938" required />
+        </div>
+      </div>
+      <div class="col-md-7">
+       - определение по команде /chatid <br>
+       - по умолчанию ID тестового чата (-1001052555938)
+     </div>
+   </div>
 
      <div class="row padding_input">
        <div class="col-md-6">

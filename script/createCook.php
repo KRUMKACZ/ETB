@@ -1,15 +1,15 @@
 <?php
 	include_once 'curl.php';
-	$link_db = '../files/data.txt'; 
-	$array = file($link_db, FILE_IGNORE_NEW_LINES);
-	$login = $array[0];
-	$password = $array[1];
+	$fileData = '../files/data.txt'; 
+	$arrayFileData = file($fileData, FILE_IGNORE_NEW_LINES);
+	$login = $arrayFileData[0];
+	$password = $arrayFileData[1];
 	$aut = "Login.aspx";
 
 	$headers = array();
 	$headers[] = 'Accept-Language: ru';
 
-	$c = curl::app($array[3])
+	$c = curl::app($arrayFileData[3])
 			->set(CURLOPT_HEADER, 1)
 			->set(CURLOPT_POST, 1)
 			->set(CURLOPT_HTTPHEADER, $headers)
