@@ -14,21 +14,25 @@ function userRequestCode($text, $chat_id) {
     $agent = 'Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 5.1; Trident/4.0)';
     $url = $arrayFileData[6];
 
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $url);
-    curl_setopt($ch, CURLOPT_POST, 1);
-    curl_setopt($ch, CURLOPT_HEADER, 1);
-    curl_setopt($ch, CURLOPT_USERAGENT, $agent);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $postCode);
-    curl_setopt($ch, CURLOPT_COOKIEFILE, realpath('files/cookies.txt'));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-    $out = curl_exec($ch);
-    curl_close($ch);
+    $curl = curl_init();
+
+    curl_setopt_array($curl, array(
+        CURLOPT_URL => $url,
+        CURLOPT_POST => 1,
+        CURLOPT_HEADER => 1,
+        CURLOPT_USERAGENT => $agent,
+        CURLOPT_POSTFIELDS => $postCode,
+        CURLOPT_COOKIEFILE => realpath('files/cookies.txt'),
+        CURLOPT_RETURNTRANSFER => 1,
+        CURLOPT_TIMEOUT => 2,
+    ));
+    $out = curl_exec($curl);
+    curl_close($curl);
 
     testValidityCode($chat_id, $codeTelegram); //Функция ответа валидности кода
     exit();
 
 }
+
 
 ?>

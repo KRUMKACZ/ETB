@@ -8,6 +8,7 @@ $start = microtime(1);
         include_once('../function/requestToTelegramSendPhoto.php');
         include_once('../function/sectorsCount.php');
         include_once('../function/statusGame.php');
+       // include_once('../function/sectorsOpenCount.php');
         include_once('autorise_parser.php');
 
         $fileData = '../files/data.txt';
@@ -22,9 +23,16 @@ $start = microtime(1);
 
         $LevelNumberName = $LevelNumber." ".$LevelName; 
 
-        $Timeout = $json->Level->Timeout; // Автоперехад
+        $timeout = $json->Level->Timeout; // Автоперехад
+        $timeout = $timeout/60;
+        $timeoutSend = "Автопереход через ".$timeout." минут";
+        if ($timeout == 0) {
+            $timeoutSend = 'Нет автоперехода';
+        }
 
-        $SectorsCount = sectorsCount($json); // Получаем кол-во секторов
+        $sectorsCount = sectorsCount($json); // Получаем кол-во секторов
+       // $sectorsOpenCount = sectorsOpenCount($json); // Получаем кол-во открытых секторов
+        
 
         $task = $json->Level->Tasks[0]->TaskTextFormatted; // Задание
         $task = preg_replace("|<img[\s\S]+>|iU", " <i>Картинка</i> ", $task); // Обрезка тега
@@ -50,14 +58,14 @@ $start = microtime(1);
             fclose($fh);
 
             $chatId = $arrayFileData[4];
-            $levelText = "❗️ #АП $LevelNumberName \n (<b>$SectorsCount</b>)"; // Отправка Апа и Кол-ва уровней
+            $levelText = "❗️ #АП $LevelNumberName \n<b>$sectorsCount</b> \n$timeoutSend"; // Отправка Апа и Кол-ва уровней
             sendLevelInChat($text, $chatId, $levelText);
 
             $textTask = "📜 <b>Задание:</b> \n $task"; // Отправка задания в чат
             sendTaskInChat($text, $chatId, $textTask);
 
 
-            $searchCoordinates = "/([4-6][2-5]\.[0-9]{4,6})(\s{1,3})([1-3][1-5]\.[0-9]{4,6})/";
+            $searchCoordinates = "/([4-6][2-5]\.[0-9]{4,6})(\S?)(\s{1,3})([1-4][1-5]\.[0-9]{4,6})/";
             preg_match($searchCoordinates, $task, $coordinates);
             if (!$coordinates[0]) {
                echo "Координаты не найдены!";
@@ -65,7 +73,6 @@ $start = microtime(1);
             sendTaskInChat($text, $chatId, $coordinates[0]);
            }
 
-            
             $hints = '../files/hints.txt'; // Перезапись статуса подсказок после получения нового задания
             $data = 0; 
             $fh = fopen($hints, "w+");

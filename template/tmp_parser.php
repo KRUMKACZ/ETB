@@ -98,7 +98,18 @@
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				echo $SectorsCount;
+				echo $sectorsCount;
+				?>
+			</div>
+		</div>
+
+		<div class="row content_three_point_one">
+			<div class="col-xs-3">
+				Осталось секторов:
+			</div>
+			<div class="col-xs-9">
+				<?php 
+				echo $sectorsOpenCount;
 				?>
 			</div>
 		</div>

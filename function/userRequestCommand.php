@@ -2,7 +2,7 @@
 
 function userRequestCommand($text, $chat_id) {
 
-    global $newUser, $exitUser;
+    global $newUser, $exitUser, $json;
 
     $alphabetNumbers = array();
     $alphabetNumbers[] = 'http://fotohost.by/images/2017/06/16/abc_rus2bc0c.jpg';
@@ -50,10 +50,11 @@ $help = "<b>Доступные команды:</b>
     /morse - азбука Мозре
     /braille - азбука Брайля
     /mendeleev - таблица Менделеева
-    /codesend_on - включить отправку кодов из чата
-    /codesend_off - выключить отправку кодов из чата
-    /codesend_bonus - отправка в бонусный сектор
+    /codesendOn - включить отправку кодов из чата
+    /codesendOff - выключить отправку кодов из чата
+    /codesendBonus - отправка в бонусный сектор
     /loc + Адрес - координаты обьекта (/loc Гродно Советская 1)
+    /openSectors - незакрытые сектора
     /chatid - ID чата
     /avatar - авы для поля";
         $data = array(
@@ -177,8 +178,8 @@ $help = "<b>Доступные команды:</b>
         break;
 
 
-        case '/codesend_on':
-        case '/codesend_on@'.NAME_BOT:
+        case '/codesendon':
+        case '/codesendon@'.NAME_BOT:
         $command = "on";
         $config = 'files/config.txt';
         $fh = fopen($config, "w+");
@@ -195,8 +196,8 @@ $help = "<b>Доступные команды:</b>
         break;
 
 
-        case '/codesend_off':
-        case '/codesend_off@'.NAME_BOT:
+        case '/codesendoff':
+        case '/codesendoff@'.NAME_BOT:
         $command = "off";
         $config = 'files/config.txt';
         $fh = fopen($config, "w+");
@@ -213,8 +214,8 @@ $help = "<b>Доступные команды:</b>
         break;
 
 
-        case '/codesend_bonus':
-        case '/codesend_bonus@'.NAME_BOT:
+        case '/codesendbonus':
+        case '/codesendbonus@'.NAME_BOT:
         $command = "bonus";
         $config = 'files/config.txt';
         $fh = fopen($config, "w+");
@@ -229,6 +230,19 @@ $help = "<b>Доступные команды:</b>
         );
         requestToTelegram($data);
         break;
+
+
+        case '/opensectors':
+        case '/opensectors@'.NAME_BOT:
+        $sectorsOpenCount = sectorsOpenCount($json);
+        $data = array(
+            'text' => $sectorsOpenCount,
+            'chat_id' => $chat_id,
+            'parse_mode' => 'HTML',
+        );
+        requestToTelegram($data);
+        break;
+
 
         case '/покажи сиськи':
         $data = array(

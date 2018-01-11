@@ -1,14 +1,15 @@
 <?php
 
 function sectorsCount($json) {
-        $RequiredSectorsCount = $json->Level->RequiredSectorsCount; // Всего секторов
+        $RequiredSectorsCount = $json->Level->RequiredSectorsCount; // Необходимо закрыть
         $SectorsLeftToClose = $json->Level->SectorsLeftToClose; // Осталось закрыть
+        $sectorsCount = count($json->Level->Sectors); // Всего секторов
         if ($RequiredSectorsCount == 0) {
-        	$SectorsCount = "На уровне нет секторов. Остался 1 код!";
+        	$sectorsCount = "На уровне нет секторов. Остался 1 код!";
         } else {
-        	$SectorsCount = "На уровне ".$RequiredSectorsCount." сектора(ов). Осталось закрыть ".$SectorsLeftToClose;
+        	$sectorsCount = "На уровне ".$sectorsCount." секторов. Необходимо закрыть ".$RequiredSectorsCount.". \nОсталось закрыть ".$SectorsLeftToClose;
         }
-        return $SectorsCount;
+        return $sectorsCount;
     }
 
     ?>

@@ -7,6 +7,7 @@
 		include_once('function/requestToTelegram.php');
 		include_once('function/requestToTelegramSendPhoto.php');
 		include_once('function/sectorsCount.php');
+		include_once('function/sectorsOpenCount.php');
 		include_once('function/command.php');
 		include_once('function/testValidityCode.php');
 		include_once('function/locator.php');
@@ -25,6 +26,7 @@
 
 		$newUser = $update->message->new_chat_participant->first_name;
 		$exitUser = $update->message->left_chat_participant->first_name;
+
 
 /**
  
@@ -48,6 +50,11 @@
 
 ///////////////////////////////////////////////////////////////////////////////////// 
 
+        $json = curl_get($arrayFileData[2]); // Получение json обьекта 
+        $json = json_decode($json);
+
+/////////////////////////////////////////////////////////////////////////////////////  
+
 		$command = commands(); // Функция вызова доступных команд
 
 		$locateReg = "/\w+/"; // Регулярка поиска loc в тексте
@@ -60,7 +67,7 @@
 
 			foreach ($chatid as $key => $value) {
 				$text = ltrim($textAttention, "/");
-				$textSend = "🅰️ <b>Attention! Important information!</b> ‼️ \n $text";
+				$textSend = "🅰️ <b>Attention! Important information!</b> ‼️\n $text";
 						$data = array(
 						'text' => $textSend,
 						'chat_id' => $value,
