@@ -31,6 +31,17 @@ body {
     margin-left: 45px;
     padding: 1px 0px 3px 0px;
 }
+
+.event {
+    font-size: 16px;
+    color: #fff;
+    background-color: #cf003f;
+  
+    text-align: left;
+    
+    padding: 1px 0px 3px 5px;
+}
+
 .content_one {
 	padding: 20px 0px 0px 0px;
 }

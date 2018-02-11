@@ -7,11 +7,11 @@ class curl{
 	//
 	// Инициализация класса для конкретного домена
 	//
-	public static function app($host){
+	public static function app($host) {
 		return new self($host);
 	}
 
-	private function __construct($host){
+	private function __construct($host) {
 		$this->ch = curl_init();
 		$this->host = $host;
 		curl_setopt($this->ch, CURLOPT_RETURNTRANSFER, true);
@@ -21,39 +21,39 @@ class curl{
 		curl_close($this->ch);
 	}
 	
-	public function set($name, $value){
+	public function set($name, $value) {
 		curl_setopt($this->ch, $name, $value);
 		return $this;
 	}
 	
-	public function https($act){
+	public function https($act) {
 		curl_setopt($this->ch, CURLOPT_SSL_VERIFYPEER, $act);
 		curl_setopt($this->ch, CURLOPT_SSL_VERIFYHOST, $act);
 		return $this;
 	}
 	
-	public function request($url){
+	public function request($url) {
 		curl_setopt($this->ch, CURLOPT_URL, $this->make_url($url));
 		$data = curl_exec($this->ch);
 		return $this->process_result($data);
 	}
 	
-	public function config_load(){
+	public function config_load() {
 		
 	}
 	
-	public function config_save($file){
+	public function config_save($file) {
 		
 	}
 	
-	private function make_url($url){
+	private function make_url($url) {
 		if($url[0] != '/')
 			$url = '/' . $url;
 		
 		return $this->host . $url;
 	}
 	
-	private function process_result($data){
+	private function process_result($data) {
 		$p_n = "\n";
 		$p_rn = "\r\n";
 		
@@ -63,7 +63,7 @@ class curl{
 		$start = $h_end_n; // h_end_n int
 		$p = $p_n;		 // \n
 		
-		if($h_end_n === false || $h_end_rn < $h_end_n){
+		if($h_end_n === false || $h_end_rn < $h_end_n) {
 			$start = $h_end_rn;
 			$p = $p_rn;
 		}

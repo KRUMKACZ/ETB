@@ -34,20 +34,20 @@
 
 	<div class="container">
 		<div class="row content_one">
-			<div class="col-xs-3">
+			<div class="col-xs-2">
 				Уровень движка:
 			</div>
-			<div class="col-xs-3">
+			<div class="col-xs-1">
 				<?php 
 				echo $LevelNumber;
 				?>
 			</div>
-			<div class="col-xs-3">
-				Номер уровня в БД:
+			<div class="col-xs-2">
+				Статус игры:
 			</div>
-			<div class="col-xs-3">
+			<div class="col-xs-7">
 				<?php 
-				echo '???';
+				echo '<div class="event">'.$Event.'</div>';
 				?>
 			</div>	
 		</div>
