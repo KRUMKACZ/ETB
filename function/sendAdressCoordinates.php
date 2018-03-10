@@ -1,5 +1,4 @@
 <?php
-
 function sendAdressCoordinates($coordinates, $chat_id) {
 	$data = array(
 		'text' =>  $coordinates,
