@@ -70,7 +70,7 @@
           <div class="col-md-5">
             <div class="col-xs-12">Номер игры</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="nomberGame" type="number" maxlength="10" value="27815" required />
+              <input class="inpit_mainForm" name="nomberGame" type="number" maxlength="10" value="27936" required />
             </div>
           </div>
           <div class="col-md-7">

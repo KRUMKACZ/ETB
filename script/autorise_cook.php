@@ -1,3 +1,7 @@
+
+<!-- Timer -->
+<script src="../js/timerCookes.js"></script>
+
 <?php
 $link_db = '../files/data.txt'; // Открываем файл
 // Чтение из файла
@@ -34,7 +38,7 @@ curl_setopt($curl, CURLOPT_HEADER, 1);
 //Внимание, важный момент, сертификатов, естественно, у нас нет, так что все отключаем
 curl_setopt ($curl, CURLOPT_SSL_VERIFYPEER, 0);// не проверять SSL сертификат
 curl_setopt ($curl, CURLOPT_SSL_VERIFYHOST, 0);// не проверять Host SSL сертификата
-curl_setopt ($curl, CURLOPT_RETURNTRANSFER, 0);
+curl_setopt ($curl, CURLOPT_RETURNTRANSFER, 0); // Включать вид страницы при создании куков
 curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1);// разрешаем редиректы
 //Настойка опций cookie
 curl_setopt($curl, CURLOPT_COOKIEJAR, realpath('../files/cookies.txt'));//сохранить куки в файл

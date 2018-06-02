@@ -36,9 +36,17 @@ $start = microtime(1);
         
 
         $task = $json->Level->Tasks[0]->TaskTextFormatted; // Задание
-        $task = preg_replace("|<img[\s\S]+>|iU", " <i>Картинка</i> ", $task); // Обрезка тега
+
+        $imageTask = $task; // объявляем массив
+        $filtrImage = '#<img.*?src=["\']*([\S]+)["\'].*?>#si';
+        preg_match_all($filtrImage, $imageTask, $urlimage); // Парсим ссылку на картинку
+        $countURLimage = count($urlimage[1]);
+
+        $task = preg_replace("|<img[\s\S]+>|iU", " <i>img</i> ", $task); // Обрезка тега
         $task = strip_tags($task, '<br><b>');
         $task = str_replace("<br/>", "\n", $task);
+        $task = $task . "\n" . $urlimage[1][0];
+
         $db = '../files/level.txt';
         $r = fopen($db, 'r+');
         $level_db=fread($r,filesize($db));
@@ -52,7 +60,7 @@ $start = microtime(1);
        } else {
            $Event = 'Игра в активном состоянии';
 
-        if ($LevelNumber > $level_db) // Отправка сообщения в чат
+        if ($LevelNumber > $level_db) // Отправка сообщения в чат (оптимизировано для нелинейной последовательности)
         {
             $data = $LevelNumber; // Перезапись номера уровня в БД
             $fh = fopen($db, "w+");
@@ -66,7 +74,14 @@ $start = microtime(1);
             $textTask = "📜 <b>Задание:</b> \n $task"; // Отправка задания в чат
             sendTaskInChat($text, $chatId, $textTask);
 
-            $searchCoordinates = "/([1-9][1-9]\.[0-9]{4,6})(\S?)(\s{1,3})([1-9][1-9]\.[0-9]{4,6})/";
+            if ($countURLimage > 1) // Отправка картинок в чат
+            {
+                foreach ($urlimage[1] as $imageUrl) {
+                    sendPhotoInChat($chatId, $imageUrl);
+                }
+            }
+
+            $searchCoordinates = "/([1-9][0-9]\.[0-9]{4,6})(\S?)(\s{1,3})([1-9][0-9]\.[0-9]{4,6})/";
             preg_match($searchCoordinates, $task, $coordinates);
             if (!$coordinates[0]) {
                echo "Координаты не найдены!";

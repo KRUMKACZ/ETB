@@ -27,10 +27,10 @@ function sendCoordinatesInChat($text, $chatId, $coordinates) {
 }
 
 /*  --  --  */
-function sendPhotoInChat($text, $chatId, $imgosn) {
+function sendPhotoInChat($chatId, $imageUrl) {
 	$data = array(
 		'chat_id' => $chatId,
-		'photo' => $imgosn,
+		'photo' => $imageUrl,
 	);
 	requestToTelegramSendPhoto($data);
 }

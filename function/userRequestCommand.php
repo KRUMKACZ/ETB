@@ -28,7 +28,7 @@ function userRequestCommand($text, $chat_id) {
 
         case '/info': // Информация по игре
         case '/info@'.NAME_BOT:
-        $info = "⚠️ Всем привет! Игра <b>[ Точки для мЕломаNов 2 ]</b>";
+        $info = "⚠️ Всем привет! Информация по игре отсутствует</b>";
         $data = array(
             'text' => $info,
             'chat_id' => $chat_id,
@@ -68,7 +68,7 @@ $help = "<b>Доступные команды:</b>
 
         case '': // Приветствие при добавлении пользователя
         if ($newUser == "") {
-            $newUserHello = "Пока <b>$exitUser</b>! Мы запомнили тебя 3.14ор!";
+            $newUserHello = "Пока <b>$exitUser</b>! Мы запомнили тебя 3.14дор!";
             $data = array(
                 'text' => $newUserHello,
                 'chat_id' => $chat_id,
@@ -147,7 +147,7 @@ $help = "<b>Доступные команды:</b>
 
         case '/gdoc':
         case '/gdoc@'.NAME_BOT:
-        $gdoc = 'https://goo.gl/bWJai8';
+        $gdoc = 'Гуглдок отсутствует';
         $data = array(
             'text' => $gdoc,
             'chat_id' => $chat_id,
