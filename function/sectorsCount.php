@@ -5,9 +5,9 @@ function sectorsCount($json) {
         $SectorsLeftToClose = $json->Level->SectorsLeftToClose; // Осталось закрыть
         $sectorsCount = count($json->Level->Sectors); // Всего секторов
         if ($RequiredSectorsCount == 0) {
-        	$sectorsCount = "На уровне нет секторов. Остался 1 код!";
+        	$sectorsCount = "\nНа уровне нет секторов. Остался 1 код!";
         } else {
-        	$sectorsCount = "На уровне ".$sectorsCount." секторов. Необходимо закрыть ".$RequiredSectorsCount.". \nОсталось закрыть ".$SectorsLeftToClose;
+        	$sectorsCount = "\nНа уровне ".$sectorsCount." секторов. Необходимо закрыть ".$RequiredSectorsCount.". \nОсталось закрыть ".$SectorsLeftToClose;
         }
         return $sectorsCount;
     }

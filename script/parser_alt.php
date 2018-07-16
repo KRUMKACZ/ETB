@@ -81,7 +81,7 @@ $start = microtime(1);
                 }
             }
 
-            $searchCoordinates = "/([1-9][0-9]\.[0-9]{4,6})(\S?)(\s{1,3})([1-9][0-9]\.[0-9]{4,6})/";
+            $searchCoordinates = "/([0-9]{2,3}\.[0-9]{4,6})(\S?)(\s{1,3})([0-9]{2,3}\.[0-9]{4,6})/";
             preg_match($searchCoordinates, $task, $coordinates);
             if (!$coordinates[0]) {
                echo "Координаты не найдены!";
@@ -100,13 +100,15 @@ $start = microtime(1);
         $hintNumberOne = $json->Level->Helps[0]->Number; // Подсказка 1
         $hintNumberTwo = $json->Level->Helps[1]->Number; // Подсказка 2
         $hintNumberThree = $json->Level->Helps[2]->Number; // Подсказка 3
-        $hintNumberFor = $json->Level->Helps[3]->Number; // Подсказка 3
-        $hintNumberFive = $json->Level->Helps[4]->Number; // Подсказка 3
+        $hintNumberFor = $json->Level->Helps[3]->Number; // Подсказка 4
+        $hintNumberFive = $json->Level->Helps[4]->Number; // Подсказка 5
 
 
         $hintOne = $json->Level->Helps[0]->HelpText; // Подсказка 1
         $hintTwo = $json->Level->Helps[1]->HelpText; // Подсказка 2
         $hintThree = $json->Level->Helps[2]->HelpText; // Подсказка 3
+        $hintFor = $json->Level->Helps[3]->HelpText; // Подсказка 4
+        $hintFive = $json->Level->Helps[4]->HelpText; // Подсказка 5
 
 
         $hints = '../files/hints.txt';
@@ -142,6 +144,54 @@ if ($hintTwo == false) {
     $chatId = $arrayFileData[4];
     $levelText = "🚑 <b>#Подсказка 2 </b>
 $hintTwo";
+sendHintInChat($chatId, $levelText);
+exit();
+}
+
+
+if ($hintThree == false) {
+    $hintThree = 'Подсказки еще нет';
+} elseif ($hintThree == true and $hintNumberThree > $hintsDb) {
+    $data = $hintNumberThree; 
+    $fh = fopen($hints, "w+");
+    $success = fwrite($fh, $data);
+    fclose($fh);
+
+    $chatId = $arrayFileData[4];
+    $levelText = "🚑 <b>#Подсказка 3 </b>
+$hintThree";
+sendHintInChat($chatId, $levelText);
+exit();
+}
+
+
+if ($hintFor == false) {
+    $hintFor = 'Подсказки еще нет';
+} elseif ($hintFor == true and $hintNumberFor > $hintsDb) {
+    $data = $hintNumberFor; 
+    $fh = fopen($hints, "w+");
+    $success = fwrite($fh, $data);
+    fclose($fh);
+
+    $chatId = $arrayFileData[4];
+    $levelText = "🚑 <b>#Подсказка 4 </b>
+$hintFor";
+sendHintInChat($chatId, $levelText);
+exit();
+}
+
+
+if ($hintFive == false) {
+    $hintFive = 'Подсказки еще нет';
+} elseif ($hintFive == true and $hintNumberFive > $hintsDb) {
+    $data = $hintNumberFive; 
+    $fh = fopen($hints, "w+");
+    $success = fwrite($fh, $data);
+    fclose($fh);
+
+    $chatId = $arrayFileData[4];
+    $levelText = "🚑 <b>#Подсказка 5 </b>
+$hintFive";
 sendHintInChat($chatId, $levelText);
 exit();
 }

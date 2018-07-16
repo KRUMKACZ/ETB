@@ -1,1 +1,2457 @@
-﻿
+stdClass Object
+(
+    [Level] => stdClass Object
+        (
+            [LevelId] => 279835
+            [Name] => 3 Тест валидности ответа
+            [Number] => 3
+            [Timeout] => 0
+            [TimeoutSecondsRemain] => 0
+            [TimeoutAward] => 0
+            [IsPassed] => 
+            [Dismissed] => 
+            [StartTime] => stdClass Object
+                (
+                    [Value] => 63667084304337
+                )
+
+            [HasAnswerBlockRule] => 
+            [BlockDuration] => 0
+            [BlockTargetId] => 1
+            [AttemtsNumber] => 0
+            [AttemtsPeriod] => 0
+            [RequiredSectorsCount] => 2
+            [PassedSectorsCount] => 1
+            [SectorsLeftToClose] => 1
+            [Tasks] => Array
+                (
+                    [0] => stdClass Object
+                        (
+                            [ReplaceNlToBr] => 1
+                            [TaskText] => <b> Тест валидности ответа </b>
+                            [TaskTextFormatted] => <b> Тест валидности ответа </b>
+                        )
+
+                )
+
+            [MixedActions] => Array
+                (
+                    [0] => stdClass Object
+                        (
+                            [ActionId] => 2762514
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667266355970
+                                )
+
+                            [LocDateTime] => 15.07 18:45:55
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [1] => stdClass Object
+                        (
+                            [ActionId] => 2762513
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667266281127
+                                )
+
+                            [LocDateTime] => 15.07 18:44:41
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [2] => stdClass Object
+                        (
+                            [ActionId] => 2762512
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667266146577
+                                )
+
+                            [LocDateTime] => 15.07 18:42:26
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [3] => stdClass Object
+                        (
+                            [ActionId] => 2762511
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667266070647
+                                )
+
+                            [LocDateTime] => 15.07 18:41:10
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [4] => stdClass Object
+                        (
+                            [ActionId] => 2762510
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265775847
+                                )
+
+                            [LocDateTime] => 15.07 18:36:15
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [5] => stdClass Object
+                        (
+                            [ActionId] => 2762509
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265748810
+                                )
+
+                            [LocDateTime] => 15.07 18:35:48
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [6] => stdClass Object
+                        (
+                            [ActionId] => 2762508
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265718330
+                                )
+
+                            [LocDateTime] => 15.07 18:35:18
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [7] => stdClass Object
+                        (
+                            [ActionId] => 2762507
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265637327
+                                )
+
+                            [LocDateTime] => 15.07 18:33:57
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [8] => stdClass Object
+                        (
+                            [ActionId] => 2762506
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265600823
+                                )
+
+                            [LocDateTime] => 15.07 18:33:20
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [9] => stdClass Object
+                        (
+                            [ActionId] => 2762505
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265560990
+                                )
+
+                            [LocDateTime] => 15.07 18:32:40
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [10] => stdClass Object
+                        (
+                            [ActionId] => 2762504
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265484693
+                                )
+
+                            [LocDateTime] => 15.07 18:31:24
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [11] => stdClass Object
+                        (
+                            [ActionId] => 2762503
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265437173
+                                )
+
+                            [LocDateTime] => 15.07 18:30:37
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [12] => stdClass Object
+                        (
+                            [ActionId] => 2762502
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667265392090
+                                )
+
+                            [LocDateTime] => 15.07 18:29:52
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [13] => stdClass Object
+                        (
+                            [ActionId] => 2762501
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667264843910
+                                )
+
+                            [LocDateTime] => 15.07 18:20:43
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [14] => stdClass Object
+                        (
+                            [ActionId] => 2762500
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667264838900
+                                )
+
+                            [LocDateTime] => 15.07 18:20:38
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [15] => stdClass Object
+                        (
+                            [ActionId] => 2762499
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667264753590
+                                )
+
+                            [LocDateTime] => 15.07 18:19:13
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [16] => stdClass Object
+                        (
+                            [ActionId] => 2762498
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667263181717
+                                )
+
+                            [LocDateTime] => 15.07 17:53:01
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [17] => stdClass Object
+                        (
+                            [ActionId] => 2762497
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667263171463
+                                )
+
+                            [LocDateTime] => 15.07 17:52:51
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [18] => stdClass Object
+                        (
+                            [ActionId] => 2762496
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667262953033
+                                )
+
+                            [LocDateTime] => 15.07 17:49:13
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [19] => stdClass Object
+                        (
+                            [ActionId] => 2762495
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667262861277
+                                )
+
+                            [LocDateTime] => 15.07 17:47:41
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [20] => stdClass Object
+                        (
+                            [ActionId] => 2762494
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667251210657
+                                )
+
+                            [LocDateTime] => 15.07 14:33:30
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [21] => stdClass Object
+                        (
+                            [ActionId] => 2762493
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667251184073
+                                )
+
+                            [LocDateTime] => 15.07 14:33:04
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [22] => stdClass Object
+                        (
+                            [ActionId] => 2762492
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250966570
+                                )
+
+                            [LocDateTime] => 15.07 14:29:26
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [23] => stdClass Object
+                        (
+                            [ActionId] => 2762491
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250911353
+                                )
+
+                            [LocDateTime] => 15.07 14:28:31
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [24] => stdClass Object
+                        (
+                            [ActionId] => 2762490
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250868600
+                                )
+
+                            [LocDateTime] => 15.07 14:27:48
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [25] => stdClass Object
+                        (
+                            [ActionId] => 2762489
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250842060
+                                )
+
+                            [LocDateTime] => 15.07 14:27:22
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [26] => stdClass Object
+                        (
+                            [ActionId] => 2762488
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250751080
+                                )
+
+                            [LocDateTime] => 15.07 14:25:51
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [27] => stdClass Object
+                        (
+                            [ActionId] => 2762487
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250724570
+                                )
+
+                            [LocDateTime] => 15.07 14:25:24
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [28] => stdClass Object
+                        (
+                            [ActionId] => 2762486
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250707457
+                                )
+
+                            [LocDateTime] => 15.07 14:25:07
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [29] => stdClass Object
+                        (
+                            [ActionId] => 2762485
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250664607
+                                )
+
+                            [LocDateTime] => 15.07 14:24:24
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [30] => stdClass Object
+                        (
+                            [ActionId] => 2762484
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250587343
+                                )
+
+                            [LocDateTime] => 15.07 14:23:07
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [31] => stdClass Object
+                        (
+                            [ActionId] => 2762483
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250294237
+                                )
+
+                            [LocDateTime] => 15.07 14:18:14
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [32] => stdClass Object
+                        (
+                            [ActionId] => 2762482
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250247303
+                                )
+
+                            [LocDateTime] => 15.07 14:17:27
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [33] => stdClass Object
+                        (
+                            [ActionId] => 2762481
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250228767
+                                )
+
+                            [LocDateTime] => 15.07 14:17:08
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [34] => stdClass Object
+                        (
+                            [ActionId] => 2762480
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250142780
+                                )
+
+                            [LocDateTime] => 15.07 14:15:42
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [35] => stdClass Object
+                        (
+                            [ActionId] => 2762479
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250088813
+                                )
+
+                            [LocDateTime] => 15.07 14:14:48
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [36] => stdClass Object
+                        (
+                            [ActionId] => 2762478
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250040200
+                                )
+
+                            [LocDateTime] => 15.07 14:14:00
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [37] => stdClass Object
+                        (
+                            [ActionId] => 2762477
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667250035820
+                                )
+
+                            [LocDateTime] => 15.07 14:13:55
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [38] => stdClass Object
+                        (
+                            [ActionId] => 2762476
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667249887747
+                                )
+
+                            [LocDateTime] => 15.07 14:11:27
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [39] => stdClass Object
+                        (
+                            [ActionId] => 2762475
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667249842847
+                                )
+
+                            [LocDateTime] => 15.07 14:10:42
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [40] => stdClass Object
+                        (
+                            [ActionId] => 2762474
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667249801497
+                                )
+
+                            [LocDateTime] => 15.07 14:10:01
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [41] => stdClass Object
+                        (
+                            [ActionId] => 2762473
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667249551763
+                                )
+
+                            [LocDateTime] => 15.07 14:05:51
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [42] => stdClass Object
+                        (
+                            [ActionId] => 2762472
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667249519660
+                                )
+
+                            [LocDateTime] => 15.07 14:05:19
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [43] => stdClass Object
+                        (
+                            [ActionId] => 2762471
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667248956560
+                                )
+
+                            [LocDateTime] => 15.07 13:55:56
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [44] => stdClass Object
+                        (
+                            [ActionId] => 2762470
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667248740163
+                                )
+
+                            [LocDateTime] => 15.07 13:52:20
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [45] => stdClass Object
+                        (
+                            [ActionId] => 2762469
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667248673623
+                                )
+
+                            [LocDateTime] => 15.07 13:51:13
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [46] => stdClass Object
+                        (
+                            [ActionId] => 2762468
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667248507163
+                                )
+
+                            [LocDateTime] => 15.07 13:48:27
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [47] => stdClass Object
+                        (
+                            [ActionId] => 2762467
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667248445613
+                                )
+
+                            [LocDateTime] => 15.07 13:47:25
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [48] => stdClass Object
+                        (
+                            [ActionId] => 2762466
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 123
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667248392453
+                                )
+
+                            [LocDateTime] => 15.07 13:46:32
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [49] => stdClass Object
+                        (
+                            [ActionId] => 2762465
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667198406653
+                                )
+
+                            [LocDateTime] => 14.07 23:53:26
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [50] => stdClass Object
+                        (
+                            [ActionId] => 2762464
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197673923
+                                )
+
+                            [LocDateTime] => 14.07 23:41:13
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [51] => stdClass Object
+                        (
+                            [ActionId] => 2762463
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197608120
+                                )
+
+                            [LocDateTime] => 14.07 23:40:08
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [52] => stdClass Object
+                        (
+                            [ActionId] => 2762462
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197267330
+                                )
+
+                            [LocDateTime] => 14.07 23:34:27
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [53] => stdClass Object
+                        (
+                            [ActionId] => 2762461
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197234497
+                                )
+
+                            [LocDateTime] => 14.07 23:33:54
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [54] => stdClass Object
+                        (
+                            [ActionId] => 2762460
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197146820
+                                )
+
+                            [LocDateTime] => 14.07 23:32:26
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [55] => stdClass Object
+                        (
+                            [ActionId] => 2762459
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 222
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197137453
+                                )
+
+                            [LocDateTime] => 14.07 23:32:17
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [56] => stdClass Object
+                        (
+                            [ActionId] => 2762458
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 222
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197025930
+                                )
+
+                            [LocDateTime] => 14.07 23:30:25
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [57] => stdClass Object
+                        (
+                            [ActionId] => 2762457
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667197018890
+                                )
+
+                            [LocDateTime] => 14.07 23:30:18
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [58] => stdClass Object
+                        (
+                            [ActionId] => 2762456
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667196526887
+                                )
+
+                            [LocDateTime] => 14.07 23:22:06
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [59] => stdClass Object
+                        (
+                            [ActionId] => 2762455
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667196148113
+                                )
+
+                            [LocDateTime] => 14.07 23:15:48
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [60] => stdClass Object
+                        (
+                            [ActionId] => 2762454
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667196011410
+                                )
+
+                            [LocDateTime] => 14.07 23:13:31
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [61] => stdClass Object
+                        (
+                            [ActionId] => 2762453
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667195903283
+                                )
+
+                            [LocDateTime] => 14.07 23:11:43
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [62] => stdClass Object
+                        (
+                            [ActionId] => 2762452
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 222
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667195899243
+                                )
+
+                            [LocDateTime] => 14.07 23:11:39
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [63] => stdClass Object
+                        (
+                            [ActionId] => 2762451
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667195521183
+                                )
+
+                            [LocDateTime] => 14.07 23:05:21
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [64] => stdClass Object
+                        (
+                            [ActionId] => 2762450
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667195508180
+                                )
+
+                            [LocDateTime] => 14.07 23:05:08
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [65] => stdClass Object
+                        (
+                            [ActionId] => 2762449
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667195456727
+                                )
+
+                            [LocDateTime] => 14.07 23:04:16
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [66] => stdClass Object
+                        (
+                            [ActionId] => 2762448
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667194956390
+                                )
+
+                            [LocDateTime] => 14.07 22:55:56
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [67] => stdClass Object
+                        (
+                            [ActionId] => 2762447
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667194627100
+                                )
+
+                            [LocDateTime] => 14.07 22:50:27
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [68] => stdClass Object
+                        (
+                            [ActionId] => 2762446
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667194599887
+                                )
+
+                            [LocDateTime] => 14.07 22:49:59
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [69] => stdClass Object
+                        (
+                            [ActionId] => 2762445
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 122
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667194595970
+                                )
+
+                            [LocDateTime] => 14.07 22:49:55
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [70] => stdClass Object
+                        (
+                            [ActionId] => 2762444
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667194526433
+                                )
+
+                            [LocDateTime] => 14.07 22:48:46
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [71] => stdClass Object
+                        (
+                            [ActionId] => 2762443
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 122
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667194520190
+                                )
+
+                            [LocDateTime] => 14.07 22:48:40
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [72] => stdClass Object
+                        (
+                            [ActionId] => 2762420
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667125376190
+                                )
+
+                            [LocDateTime] => 14.07 3:36:16
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [73] => stdClass Object
+                        (
+                            [ActionId] => 2762419
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667125265447
+                                )
+
+                            [LocDateTime] => 14.07 3:34:25
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [74] => stdClass Object
+                        (
+                            [ActionId] => 2762418
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667125246230
+                                )
+
+                            [LocDateTime] => 14.07 3:34:06
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [75] => stdClass Object
+                        (
+                            [ActionId] => 2762417
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667125238907
+                                )
+
+                            [LocDateTime] => 14.07 3:33:58
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [76] => stdClass Object
+                        (
+                            [ActionId] => 2762416
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667125192637
+                                )
+
+                            [LocDateTime] => 14.07 3:33:12
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [77] => stdClass Object
+                        (
+                            [ActionId] => 2762415
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124730070
+                                )
+
+                            [LocDateTime] => 14.07 3:25:30
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [78] => stdClass Object
+                        (
+                            [ActionId] => 2762414
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124722543
+                                )
+
+                            [LocDateTime] => 14.07 3:25:22
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [79] => stdClass Object
+                        (
+                            [ActionId] => 2762413
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124710663
+                                )
+
+                            [LocDateTime] => 14.07 3:25:10
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [80] => stdClass Object
+                        (
+                            [ActionId] => 2762412
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124710483
+                                )
+
+                            [LocDateTime] => 14.07 3:25:10
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [81] => stdClass Object
+                        (
+                            [ActionId] => 2762411
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124706930
+                                )
+
+                            [LocDateTime] => 14.07 3:25:06
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [82] => stdClass Object
+                        (
+                            [ActionId] => 2762410
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124630460
+                                )
+
+                            [LocDateTime] => 14.07 3:23:50
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [83] => stdClass Object
+                        (
+                            [ActionId] => 2762399
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124414060
+                                )
+
+                            [LocDateTime] => 14.07 3:20:14
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [84] => stdClass Object
+                        (
+                            [ActionId] => 2762398
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124407993
+                                )
+
+                            [LocDateTime] => 14.07 3:20:07
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [85] => stdClass Object
+                        (
+                            [ActionId] => 2762397
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667124369600
+                                )
+
+                            [LocDateTime] => 14.07 3:19:29
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [86] => stdClass Object
+                        (
+                            [ActionId] => 2762394
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667123957227
+                                )
+
+                            [LocDateTime] => 14.07 3:12:37
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [87] => stdClass Object
+                        (
+                            [ActionId] => 2762362
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122909933
+                                )
+
+                            [LocDateTime] => 14.07 2:55:09
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [88] => stdClass Object
+                        (
+                            [ActionId] => 2762361
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122890687
+                                )
+
+                            [LocDateTime] => 14.07 2:54:50
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [89] => stdClass Object
+                        (
+                            [ActionId] => 2762360
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122886420
+                                )
+
+                            [LocDateTime] => 14.07 2:54:46
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [90] => stdClass Object
+                        (
+                            [ActionId] => 2762352
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122759623
+                                )
+
+                            [LocDateTime] => 14.07 2:52:39
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [91] => stdClass Object
+                        (
+                            [ActionId] => 2762351
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122753287
+                                )
+
+                            [LocDateTime] => 14.07 2:52:33
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [92] => stdClass Object
+                        (
+                            [ActionId] => 2762350
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122650833
+                                )
+
+                            [LocDateTime] => 14.07 2:50:50
+                            [IsCorrect] => 1
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [93] => stdClass Object
+                        (
+                            [ActionId] => 2762349
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122639643
+                                )
+
+                            [LocDateTime] => 14.07 2:50:39
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [94] => stdClass Object
+                        (
+                            [ActionId] => 2762338
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 333
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122553130
+                                )
+
+                            [LocDateTime] => 14.07 2:49:13
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [95] => stdClass Object
+                        (
+                            [ActionId] => 2762333
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 222
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122305530
+                                )
+
+                            [LocDateTime] => 14.07 2:45:05
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [96] => stdClass Object
+                        (
+                            [ActionId] => 2762332
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 222
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122267537
+                                )
+
+                            [LocDateTime] => 14.07 2:44:27
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [97] => stdClass Object
+                        (
+                            [ActionId] => 2762329
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122093853
+                                )
+
+                            [LocDateTime] => 14.07 2:41:33
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [98] => stdClass Object
+                        (
+                            [ActionId] => 2762328
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667122056590
+                                )
+
+                            [LocDateTime] => 14.07 2:40:56
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                    [99] => stdClass Object
+                        (
+                            [ActionId] => 2762322
+                            [LevelId] => 279835
+                            [LevelNumber] => 0
+                            [UserId] => 158602
+                            [Kind] => 1
+                            [Login] => EnTeleBot
+                            [Answer] => 1111
+                            [AnswForm] => 
+                            [EnterDateTime] => stdClass Object
+                                (
+                                    [Value] => 63667121624637
+                                )
+
+                            [LocDateTime] => 14.07 2:33:44
+                            [IsCorrect] => 
+                            [Award] => 
+                            [LocAward] => 
+                            [Penalty] => 0
+                        )
+
+                )
+
+            [Messages] => Array
+                (
+                )
+
+            [Sectors] => Array
+                (
+                    [0] => stdClass Object
+                        (
+                            [SectorId] => 263448
+                            [Order] => 1
+                            [Name] => 1
+                            [Answer] => stdClass Object
+                                (
+                                    [Answer] => 111
+                                    [AnswerDateTime] => stdClass Object
+                                        (
+                                            [Value] => 63667122650833
+                                        )
+
+                                    [Login] => EnTeleBot
+                                    [UserId] => 158602
+                                    [LocDateTime] => 
+                                )
+
+                            [IsAnswered] => 1
+                        )
+
+                    [1] => stdClass Object
+                        (
+                            [SectorId] => 263449
+                            [Order] => 2
+                            [Name] => 2
+                            [Answer] => 
+                            [IsAnswered] => 
+                        )
+
+                )
+
+            [Helps] => Array
+                (
+                )
+
+            [PenaltyHelps] => Array
+                (
+                )
+
+            [Bonuses] => Array
+                (
+                    [0] => stdClass Object
+                        (
+                            [BonusId] => 171918
+                            [Name] => Какой-то бонус
+                            [Number] => 1
+                            [Task] => Какой-то бонус
+                            [Help] => 
+                            [IsAnswered] => 
+                            [Expired] => 
+                            [SecondsToStart] => 0
+                            [SecondsLeft] => 0
+                            [AwardTime] => 0
+                            [Answer] => 
+                        )
+
+                )
+
+        )
+
+    [Levels] => Array
+        (
+            [0] => stdClass Object
+                (
+                    [LevelId] => 279833
+                    [LevelNumber] => 1
+                    [LevelName] => 1 Коорды
+                    [Dismissed] => 
+                    [IsPassed] => 1
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [1] => stdClass Object
+                (
+                    [LevelId] => 279834
+                    [LevelNumber] => 2
+                    [LevelName] => 2 Второй уровень
+                    [Dismissed] => 
+                    [IsPassed] => 1
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [2] => stdClass Object
+                (
+                    [LevelId] => 279835
+                    [LevelNumber] => 3
+                    [LevelName] => 3 Тест валидности ответа
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [3] => stdClass Object
+                (
+                    [LevelId] => 279836
+                    [LevelNumber] => 4
+                    [LevelName] => 4
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [4] => stdClass Object
+                (
+                    [LevelId] => 279837
+                    [LevelNumber] => 5
+                    [LevelName] => 5
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [5] => stdClass Object
+                (
+                    [LevelId] => 279838
+                    [LevelNumber] => 6
+                    [LevelName] => 6
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [6] => stdClass Object
+                (
+                    [LevelId] => 279839
+                    [LevelNumber] => 7
+                    [LevelName] => 7
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [7] => stdClass Object
+                (
+                    [LevelId] => 279840
+                    [LevelNumber] => 8
+                    [LevelName] => 8
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [8] => stdClass Object
+                (
+                    [LevelId] => 279841
+                    [LevelNumber] => 9
+                    [LevelName] => 9
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+            [9] => stdClass Object
+                (
+                    [LevelId] => 279842
+                    [LevelNumber] => 10
+                    [LevelName] => 10
+                    [Dismissed] => 
+                    [IsPassed] => 
+                    [Task] => 
+                    [LevelAction] => 
+                )
+
+        )
+
+    [GameId] => 28507
+    [GameTypeId] => 1
+    [GameZoneId] => 0
+    [GameNumber] => 22899
+    [GameTitle] => Тест бота #3 Координаты
+    [LevelSequence] => 0
+    [UserId] => 158602
+    [TeamId] => 7322
+    [EngineAction] => stdClass Object
+        (
+            [LevelNumber] => 3
+            [LevelAction] => stdClass Object
+                (
+                    [Answer] => 111
+                    [IsCorrectAnswer] => 1
+                )
+
+            [BonusAction] => stdClass Object
+                (
+                    [Answer] => 
+                    [IsCorrectAnswer] => 
+                )
+
+            [PenaltyAction] => stdClass Object
+                (
+                    [PenaltyId] => 0
+                    [ActionType] => 0
+                )
+
+            [GameId] => 28507
+            [LevelId] => 279835
+        )
+
+    [Event] => 0
+)
+

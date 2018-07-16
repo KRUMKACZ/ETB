@@ -34,11 +34,11 @@
           <div class="col-md-5">
             <div class="col-xs-12">Логин</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="login" type="text" maxlength="20" value="Viruss_demo"  required />
+              <input class="inpit_mainForm" name="login" type="text" maxlength="20" value="EnTeleBot"  required />
             </div>
           </div>
           <div class="col-md-7">
-            - по умолчанию Viruss_bot
+            - по умолчанию EnTeleBot
           </div>
         </div>
 
@@ -46,7 +46,7 @@
           <div class="col-md-5">
             <div class="col-xs-12">Пароль</div>
             <div class="col-xs-12">
-              <input class="inpit_mainForm" name="password" type="password" maxlength="20" value="Virus1850" required />
+              <input class="inpit_mainForm" name="password" type="password" maxlength="20" value="Viruss1850" required />
             </div>
           </div>
           <div class="col-md-7">

@@ -1,7 +1,7 @@
 <?php
 
 $headers = array();
-$headers[] = 'User-Agent: Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 5.1; Trident/4.0)';
+$headers[] = 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/67.0.3396.99 Safari/537.36';
 $headers[] = 'Accept-Language: ru';
 $headers[] = 'Connection: Keep-Alive';
 
