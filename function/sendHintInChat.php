@@ -1,7 +1,7 @@
 <?php 
-function sendHintInChat($chatId, $levelText) {
+function sendHintInChat($chatId, $hintText) {
 	$data = array(
-		'text' =>  $levelText,
+		'text' =>  $hintText,
 		'chat_id' => $chatId,
 		'parse_mode' => 'HTML',
 	);

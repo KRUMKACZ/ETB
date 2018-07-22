@@ -4,6 +4,7 @@ $start = microtime(1);
 		// Получаем обработчик с функциями  // Установка токена
 		include_once('../config/telegramConfig.php');
 		include_once('../function/functionParser.php');
+		include_once('../function/fwriteFileDB.php');
 		include_once('../function/requestToTelegram.php');
 		include_once('../function/requestToTelegramSendPhoto.php');
 		include_once('../function/sendHintInChat.php');
@@ -52,46 +53,47 @@ $start = microtime(1);
 		fclose($r);
 
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Проверка состояния игры и выполнения заданых функций
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 		if ($Event > 0) // Состояние игры
 		{
 			$Event = statusGame($Event);
 		} else 
 		{
-		 	$Event = 'Игра в активном состоянии';
+			$Event = 'Игра в активном состоянии';
 
 			if ($LevelNumber > $level_db) // Отправка сообщения в чат (оптимизировано для нелинейной последовательности)
 			{
 				$data = $LevelNumber; // Перезапись номера уровня в БД
-				$fh = fopen($db, "w+");
-				$success = fwrite($fh, $data);
-				fclose($fh);
+				fwriteFileDBLevelNumber($db, $data);
 
 				$chatId = $arrayFileData[4];
 				$levelText = "❗️ #АП $LevelNumberName \n<b>$sectorsCount</b> \n$timeoutSend"; // Отправка Апа и Кол-ва уровней
-				sendLevelInChat($text, $chatId, $levelText);
+				sendLevelInChat($chatId, $levelText);
 
 				$textTask = "📜 <b>Задание:</b> \n $task"; // Отправка задания в чат
-				sendTaskInChat($text, $chatId, $textTask);
+				sendTaskInChat($chatId, $textTask);
 
 				if ($countURLimage > 1) // Отправка картинок в чат
 				{
 					foreach ($urlimage[1] as $imageUrl) 
 					{
-					sendPhotoInChat($chatId, $imageUrl);
+						sendPhotoInChat($chatId, $imageUrl);
 					}
 				}
 
 				$searchCoordinates = "/([0-9]{2,3}\.[0-9]{4,6})(\S?)(\s{1,3})([0-9]{2,3}\.[0-9]{4,6})/";
 				preg_match($searchCoordinates, $task, $coordinates); // Поиск координт в задании
 				if ($coordinates[0]) {
-			 	sendTaskInChat($text, $chatId, $coordinates[0]);
+					sendTaskInChat($chatId, $coordinates[0]);
 				} 
 
 				$hints = '../files/hints.txt'; // Перезапись статуса подсказок после получения нового задания
-				$data = 0; 
-				$fh = fopen($hints, "w+");
-				$success = fwrite($fh, $data);
-				fclose($fh);
+				fwriteFileDBZero($hints);
 				exit();
 			}
 
@@ -111,94 +113,94 @@ $start = microtime(1);
 
 				$hints = '../files/hints.txt';
 				$r = fopen($hints, 'r+');
-				$hintsDb=fread($r,filesize($hints));
+				$hintsDb=fread($r, filesize($hints));
 				fclose($r);
 
 
-		if ($hintOne == false) {
-			$hintOne = 'Подсказки еще нет';
-		} elseif ($hintOne == true and $hintNumberOne > $hintsDb) {
-			$data = $hintNumberOne; 
-			$fh = fopen($hints, "w+");
-			$success = fwrite($fh, $data);
-			fclose($fh);
+				if ($hintOne == false) {
+					$hintOne = 'Подсказки еще нет';
+				} elseif ($hintOne == true and $hintNumberOne > $hintsDb) {
+					$data = $hintNumberOne; 
+					fwriteFileDB($data, $hints);
 
-			$chatId = $arrayFileData[4];
-			$levelText = "🚑 <b>#Подсказка 1 </b>
-			$hintOne";
-			sendHintInChat($chatId, $levelText);
-			exit();
-		}
+					$hintOne = strip_tags($hintOne, '<br><b>');
+					$hintOne = str_replace("<br/>", "\n", $hintOne);
 
-
-		if ($hintTwo == false) {
-			$hintTwo = 'Подсказки еще нет';
-		} elseif ($hintTwo == true and $hintNumberTwo > $hintsDb) {
-			$data = $hintNumberTwo; 
-			$fh = fopen($hints, "w+");
-			$success = fwrite($fh, $data);
-			fclose($fh);
-
-			$chatId = $arrayFileData[4];
-			$levelText = "🚑 <b>#Подсказка 2 </b>
-			$hintTwo";
-			sendHintInChat($chatId, $levelText);
-			exit();
-		}
+					$chatId = $arrayFileData[4];
+					$hintText = "🚑 <b>#Подсказка 1</b> \n $hintOne";
+					sendHintInChat($chatId, $hintText);
+					exit();
+				}
 
 
-		if ($hintThree == false) {
-			$hintThree = 'Подсказки еще нет';
-		} elseif ($hintThree == true and $hintNumberThree > $hintsDb) {
-			$data = $hintNumberThree; 
-			$fh = fopen($hints, "w+");
-			$success = fwrite($fh, $data);
-			fclose($fh);
+				if ($hintTwo == false) {
+					$hintTwo = 'Подсказки еще нет';
+				} elseif ($hintTwo == true and $hintNumberTwo > $hintsDb) {
+					$data = $hintNumberTwo; 
+					fwriteFileDB($data, $hints);
 
-			$chatId = $arrayFileData[4];
-			$levelText = "🚑 <b>#Подсказка 3 </b>
-			$hintThree";
-			sendHintInChat($chatId, $levelText);
-			exit();
-		}
+					$hintTwo = strip_tags($hintTwo, '<br><b>');
+					$hintTwo = str_replace("<br/>", "\n", $hintTwo);
 
-
-		if ($hintFor == false) {
-			$hintFor = 'Подсказки еще нет';
-		} elseif ($hintFor == true and $hintNumberFor > $hintsDb) {
-			$data = $hintNumberFor; 
-			$fh = fopen($hints, "w+");
-			$success = fwrite($fh, $data);
-			fclose($fh);
-
-			$chatId = $arrayFileData[4];
-			$levelText = "🚑 <b>#Подсказка 4 </b>
-			$hintFor";
-			sendHintInChat($chatId, $levelText);
-			exit();
-		}
+					$chatId = $arrayFileData[4];
+					$hintText = "🚑 <b>#Подсказка 2</b> \n $hintTwo";
+					sendHintInChat($chatId, $hintText);
+					exit();
+				}
 
 
-		if ($hintFive == false) {
-			$hintFive = 'Подсказки еще нет';
-		} elseif ($hintFive == true and $hintNumberFive > $hintsDb) {
-			$data = $hintNumberFive; 
-			$fh = fopen($hints, "w+");
-			$success = fwrite($fh, $data);
-			fclose($fh);
+				if ($hintThree == false) {
+					$hintThree = 'Подсказки еще нет';
+				} elseif ($hintThree == true and $hintNumberThree > $hintsDb) {
+					$data = $hintNumberThree; 
+					fwriteFileDB($data, $hints);
 
-			$chatId = $arrayFileData[4];
-			$levelText = "🚑 <b>#Подсказка 5 </b>
-			$hintFive";
-			sendHintInChat($chatId, $levelText);
-			exit();
-		}
+					$hintThree = strip_tags($hintThree, '<br><b>');
+					$hintThree = str_replace("<br/>", "\n", $hintThree);
 
-
-	}
+					$chatId = $arrayFileData[4];
+					$hintText = "🚑 <b>#Подсказка 3</b> \n $hintThree";
+					sendHintInChat($chatId, $hintText);
+					exit();
+				}
 
 
-		echo microtime(1) - $start;
+				if ($hintFor == false) {
+					$hintFor = 'Подсказки еще нет';
+				} elseif ($hintFor == true and $hintNumberFor > $hintsDb) {
+					$data = $hintNumberFor; 
+					fwriteFileDB($data, $hints);
+
+					$hintFor = strip_tags($hintFor, '<br><b>');
+					$hintFor = str_replace("<br/>", "\n", $hintFor);
+
+					$chatId = $arrayFileData[4];
+					$hintText = "🚑 <b>#Подсказка 4</b> \n $hintFor";
+					sendHintInChat($chatId, $hintText);
+					exit();
+				}
+
+
+				if ($hintFive == false) {
+					$hintFive = 'Подсказки еще нет';
+				} elseif ($hintFive == true and $hintNumberFive > $hintsDb) {
+					$data = $hintNumberFive; 
+					fwriteFileDB($data, $hints);
+
+					$hintFive = strip_tags($hintFive, '<br><b>');
+					$hintFive = str_replace("<br/>", "\n", $hintFive);
+
+					$chatId = $arrayFileData[4];
+					$hintText = "🚑 <b>#Подсказка 5</b> \n $hintFive";
+					sendHintInChat($chatId, $hintText);
+					exit();
+				}
+
+
+			}
+
+
+			echo microtime(1) - $start;
 
 
 ?>

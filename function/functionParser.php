@@ -1,5 +1,5 @@
 <?php 
-function sendLevelInChat($text, $chatId, $levelText) {
+function sendLevelInChat($chatId, $levelText) {
 	$data = array(
 		'text' =>  $levelText,
 		'chat_id' => $chatId,
@@ -8,7 +8,7 @@ function sendLevelInChat($text, $chatId, $levelText) {
 	requestToTelegram($data);
 }
 
-function sendTaskInChat($text, $chatId, $textTask) {
+function sendTaskInChat($chatId, $textTask) {
 	$data = array(
 		'text' =>  $textTask,
 		'chat_id' => $chatId,
@@ -17,7 +17,7 @@ function sendTaskInChat($text, $chatId, $textTask) {
 	requestToTelegram($data);
 }
 
-function sendCoordinatesInChat($text, $chatId, $coordinates) {
+function sendCoordinatesInChat($chatId, $coordinates) {
 	$data = array(
 		'text' =>  $coordinates,
 		'chat_id' => $chatId,
