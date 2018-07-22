@@ -12,8 +12,8 @@ function sendCodeReturningResult($postCode, $url, $agent)
         CURLOPT_COOKIEFILE => realpath('files/cookies.txt'),
         CURLOPT_RETURNTRANSFER => 1,
         CURLOPT_FOLLOWLOCATION => 1,
-        CURLOPT_CONNECTTIMEOUT => 1,
-        CURLOPT_TIMEOUT => 1,
+        CURLOPT_CONNECTTIMEOUT => 15,
+        CURLOPT_TIMEOUT => 15,
     ));
     $resultCodeCorrect = curl_exec($curl); // cURL запрос
     curl_close($curl); // Выход из cURL 

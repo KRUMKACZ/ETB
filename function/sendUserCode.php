@@ -24,8 +24,8 @@ function sendUserCode($text, $chat_id)
 
      $SectorsCount = sectorsCount($json); // Подсчет кол-ва закрытых/незакрытых секторов
 
-     if ($IsCorrectAnswer) {
-        $code_true = "✅   <b>\"$codeTelegram\"</b> <b>$SectorsCount</b>";
+     if ($IsCorrectAnswer == true) {
+        $code_true = "✅ <b>\"$codeTelegram\"</b> <b>$SectorsCount</b>";
         $data = array(
             'text' => $code_true,
             'chat_id' => $chat_id,
@@ -33,8 +33,8 @@ function sendUserCode($text, $chat_id)
         );
         requestToTelegram($data);
     } 
-    else {
-        $code_false = "⛔️   <b>\"$codeTelegram\"</b> <b>$SectorsCount</b>";
+    elseif ($IsCorrectAnswer == false) {
+        $code_false = "⛔️ <b>\"$codeTelegram\"</b> <b>$SectorsCount</b>";
         $data = array(
             'text' => $code_false,
             'chat_id' => $chat_id,
@@ -42,9 +42,9 @@ function sendUserCode($text, $chat_id)
         );
         requestToTelegram($data);
     }
-    exit();
-
-    /* function teleToLog($log) {
+    
+   /*
+   function teleToLog($log) {
         $myFile = './files/log.txt';
         $fh = fopen($myFile, 'a') or die('can\'t open file');
         if ((is_array($log)) or (is_object($log)) or $log) {
@@ -55,8 +55,10 @@ function sendUserCode($text, $chat_id)
         }
         fclose($fh);
     }
-    teleToLog($json); */
+    teleToLog($json);
+    */
 
+exit();
 }
 
 ?>

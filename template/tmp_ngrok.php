@@ -16,6 +16,7 @@
 
   <!-- Latest compiled and minified JavaScript -->
   <script src="../js/bootstrap.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 
 </head>
 
@@ -24,7 +25,6 @@
   <?php  
   include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/header.php';
   ?>
-  <!-- Верия скрипта 1.6. (16 год) 8. (месяц) 22 (число) -->
 
   <div class="container">
     <div class="row content_one_ngrok">
@@ -37,7 +37,10 @@
 
     <div class="col-md-6">
       <p>В консоли Ngrok необходимо прописать:</p>
-      <p style="color: #00FF00;"><i>ngrok http -bind-tls=true -host-header=NewEnTeleBot 80</i></p>
+      <textarea id='coords' class='styleCoordes' readonly>ngrok http -bind-tls=true -host-header=NewEnTeleBot 80</textarea>
+      <div id='coordsButton' class='styleCoordesButton' type='button'>Copy</div>
+      <br>
+      <br>
       <p>Сервер с SSL серитификатом установить через форму слева</p>
       <p>Пример: <i style="color: #00FF00;">https://7a20d50a.ngrok.io</i></p>
     </div>
@@ -48,5 +51,44 @@
   ?>
 
 </div>
+
+<script>
+  coordsButton.onclick = function() {
+   coords.select();
+   document.execCommand('copy');
+   coords.append('');
+ };
+
+ $('textarea.styleCoordes').css(
+ {
+  'background-color': 'transparent',
+  'width': '420px',
+  'height': '28px',
+  'border': '1px solid #26ac9d',
+  'float': 'left',
+  'color': '#00FF00',
+  'line-height': '22px',
+  'fontSize': '14px',
+  'text-align': 'center',
+  'resize': 'none'
+}
+);
+
+ $('div.styleCoordesButton').css(
+ {
+   'width': '62px',
+   'height': '28px',
+   'background-color': 'transparent',
+   'border': '1px solid #26ac9d',
+   'color': '#FFF',
+   'float': 'left',
+   'cursor': 'pointer',
+   'fontSize': '14px',
+   'text-align': 'center',
+   'line-height': '26px'
+ }
+ );
+</script>
+
 </body>
 </html>

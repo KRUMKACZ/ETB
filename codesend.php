@@ -25,7 +25,6 @@ $text = trim($text);
 $text = mb_strtolower($text, 'UTF-8');
 
 $textAttention = $update->message->text;
-
 $newUser = $update->message->new_chat_participant->first_name;
 $exitUser = $update->message->left_chat_participant->first_name;
 
