@@ -3,7 +3,7 @@
 <html>
 <head>
   <title>Настройка робота</title>
-  <link rel="icon" type="image/png" href="image/ico.png" />
+  <link rel="icon" type="image/png" href="../image/ico.ico" />
 
   <link rel="stylesheet" type="text/css" href="../css/form_main.css">
 
@@ -29,7 +29,7 @@
 <div></div>
   <div class="container">
     <div class="row">
-      <form id="form" class="myform" name="selectConfig" method="post" action="../script/form_handler.php">
+      <form id="form" class="myform" name="selectConfig" method="post" action="../script/formHandler.php">
         <div class="row padding_input">
           <div class="col-md-5">
             <div class="col-xs-12">Логин</div>

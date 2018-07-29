@@ -1,8 +1,17 @@
 <?php
 
+/*
+help - Список доступных команд
+opensectors - Показать незакрытые сектора
+codesendon - отправка кодов в основное поле
+codesendbonus - отправка кодов в бонусное поле
+codesendoff - выключить отправку кодов из чата
+*/
+
 function userRequestCommand($text, $chat_id) {
 
-    global $newUser, $exitUser, $json;
+    global $newUser, $exitUser, $jsonObj;
+    $config = 'files/config.txt';
 
     $alphabetNumbers = array();
     $alphabetNumbers[] = 'http://fotohost.by/images/2017/06/16/abc_rus2bc0c.jpg';
@@ -41,19 +50,19 @@ function userRequestCommand($text, $chat_id) {
         case '/help': // Помощь
         case '/help@'.NAME_BOT:
 $help = "<b>Доступные команды:</b> 
-    /start - запуск бота
-    /info - информация по игре 
+    /start - запуск бота /Отключено/
+    /info - информация по игре /Отключено/
     /help - справка
-    /gdoc - гуглдок 
+    /gdoc - гуглдок /Отключено/
     /abc - En - алфавит с нумерацией
     /abcRus - Rus - алфавит с нумерацией
     /morse - азбука Мозре
     /braille - азбука Брайля
     /mendeleev - таблица Менделеева
-    /codesendOn - включить отправку кодов из чата
+    /codesendOn - отправка кодов в основное поле
+    /codesendBonus - отправка кодов в бонусное поле
     /codesendOff - выключить отправку кодов из чата
-    /codesendBonus - отправка в бонусный сектор
-    /loc + Адрес - координаты обьекта (/loc Гродно Советская 1)
+    Получить коорды по адресу: /loc Гродно Советская 1
     /openSectors - незакрытые сектора
     /chatid - ID чата
     /avatar - авы для поля";
@@ -181,14 +190,28 @@ $help = "<b>Доступные команды:</b>
         case '/codesendon':
         case '/codesendon@'.NAME_BOT:
         $command = "on";
-        $config = 'files/config.txt';
-        $fh = fopen($config, "w+");
-        $success = fwrite($fh, $command);
-        fclose($fh);
+        $fileWriteСonfig = new fWriteDb($config);
+        $fileWriteСonfig->write($command);
 
-        $codesend_on = '⚠️ Отправка кодов из чата <b>ВКЛЮЧЕНА</b>!';
+        $codesend_on = '⚠️ <b>ВКЛЮЧЕНА</b> отправка в <b>ОСНОВНОЕ</b> поле!';
         $data = array(
             'text' => $codesend_on,
+            'chat_id' => $chat_id,
+            'parse_mode' => 'HTML',
+        );
+        requestToTelegram($data);
+        break;
+
+
+        case '/codesendbonus':
+        case '/codesendbonus@'.NAME_BOT:
+        $command = "bonus";
+        $fileWriteСonfig = new fWriteDb($config);
+        $fileWriteСonfig->write($command);
+
+        $codesend_bonus = '✳️ <b>ВКЛЮЧЕНА</b> отправка в <b>БОНУСНОЕ</b> поле!';
+        $data = array(
+            'text' => $codesend_bonus,
             'chat_id' => $chat_id,
             'parse_mode' => 'HTML',
         );
@@ -199,10 +222,8 @@ $help = "<b>Доступные команды:</b>
         case '/codesendoff':
         case '/codesendoff@'.NAME_BOT:
         $command = "off";
-        $config = 'files/config.txt';
-        $fh = fopen($config, "w+");
-        $success = fwrite($fh, $command);
-        fclose($fh);
+        $fileWriteСonfig = new fWriteDb($config);
+        $fileWriteСonfig->write($command);
 
         $codesend_off = '❌ Отправка кодов из чата <b>ВЫКЛЮЧЕНА</b>!';
         $data = array(
@@ -214,27 +235,9 @@ $help = "<b>Доступные команды:</b>
         break;
 
 
-        case '/codesendbonus':
-        case '/codesendbonus@'.NAME_BOT:
-        $command = "bonus";
-        $config = 'files/config.txt';
-        $fh = fopen($config, "w+");
-        $success = fwrite($fh, $command);
-        fclose($fh);
-
-        $codesend_bonus = '⚠️ Отправка в <b>БОНУСНЫЙ</b> сектор <b>ВКЛЮЧЕНА</b>!';
-        $data = array(
-            'text' => $codesend_bonus,
-            'chat_id' => $chat_id,
-            'parse_mode' => 'HTML',
-        );
-        requestToTelegram($data);
-        break;
-
-
         case '/opensectors':
         case '/opensectors@'.NAME_BOT:
-        $sectorsOpenCount = sectorsOpenCount($json);
+        $sectorsOpenCount = sectorsOpenCount($jsonObj);
         $data = array(
             'text' => $sectorsOpenCount,
             'chat_id' => $chat_id,

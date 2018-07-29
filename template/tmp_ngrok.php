@@ -3,7 +3,7 @@
 <html>
 <head>
   <title>EnTeleBot</title>
-  <link rel="icon" type="image/png" href="image/ico.png" />
+  <link rel="icon" type="image/png" href="../image/ico.ico" />
   <!-- Latest compiled and minified CSS -->
   <link rel="stylesheet" href="../css/bootstrap.min.css">
 

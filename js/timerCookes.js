@@ -1,4 +1,4 @@
 function obnovit_stranicu() {
   location.reload();
 }
-setInterval("obnovit_stranicu()", 5000);
+setInterval("obnovit_stranicu()", 20000);

@@ -1,4 +1,5 @@
 <?php 
+
 function sectorsOpenCount($json) {
 	
         $sectorsOpen = $json->Level->Sectors; // Необходимо закрыть
@@ -13,7 +14,7 @@ function sectorsOpenCount($json) {
         		}
         	}
         	$sectorsOpenCount = implode(" , ", $sectorsOpenCount);
-        	$sectorsOpenCount = "Незакрытые сектора: ".$sectorsOpenCount;
+        	$sectorsOpenCount = "Незакрытые сектора №: ".$sectorsOpenCount;
         	return  $sectorsOpenCount;
         } else {
         	$sectorsOpenCount = "На уровне нет секторов - остался 1 код";

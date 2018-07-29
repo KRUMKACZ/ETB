@@ -1,4 +1,5 @@
 <?php 
+
 function sendHintInChat($chatId, $hintText) {
 	$data = array(
 		'text' =>  $hintText,
@@ -7,6 +8,5 @@ function sendHintInChat($chatId, $hintText) {
 	);
 	requestToTelegram($data);
 }
-
 
 ?>

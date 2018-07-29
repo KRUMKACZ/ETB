@@ -4,7 +4,7 @@
 
 <head>
 	<title>EnTeleBot</title>
-
+	<link rel="icon" type="image/png" href="../image/ico.ico" />
 	<!-- Latest compiled and minified CSS -->
 	<link rel="stylesheet" href="../css/bootstrap.min.css">
 
@@ -24,7 +24,7 @@
 
 <body>
 	<?php
-	include_once $_SERVER['DOCUMENT_ROOT'].'/script/parser_alt.php';
+	include_once $_SERVER['DOCUMENT_ROOT'].'/script/main.php';
 	?>
 	<div class="line_top">
 		<div class="text_logo"><b>En</b>TeleBot <br>
@@ -69,7 +69,7 @@
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				echo $LevelNumberName;
+				echo $levelNumberName;
 				?>
 				
 			</div>
@@ -81,11 +81,20 @@
 			</div>
 			<div class="col-xs-9">
 				<?php 
-				if ($Timeout == 0) {
-					$Timeout = 'Нет автоперехода';
-					echo $Timeout;
+				if ($timeout == 0) {
+					$timeout = 'Нет автоперехода';
+					echo $timeout;
 				} else {
-					echo $Timeout;
+					$timeoutInMin = $timeout / 60; // Время до автоперехода
+					if ($timeoutInMin > 60) {
+						$h = gmdate("H", $timeout);
+						$m = gmdate("i", $timeout);
+						$timeoutH = "$h час. $m мин.";
+						echo $timeoutH;
+					} else {
+						$timeoutSend = $timeoutInMin . " мин.";
+						echo $timeoutSend;
+					}
 				}
 				?>
 				
