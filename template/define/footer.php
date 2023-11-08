@@ -3,9 +3,9 @@ $vEnTeleBot = 'v3.0 180923 stable version';
 ?>
 
 <div style="margin: 50px;" class="container fotterStyle">
-	<div class="col-md-8 col-md-offset-2">
-		© 2016 - 2018 Marmysh Siarhei / Arena.En.Cx <b>En</b>TeleBot <a href="news.php"><?php echo $vEnTeleBot; ?></a>
-	</div>
+    <div class="col-md-8 col-md-offset-2">
+        © 2016 - 2018 Marmysh Siarhei / Arena.En.Cx <b>En</b>TeleBot <a href="news.php"><?php echo $vEnTeleBot; ?></a>
+    </div>
 </div>
 
 <!-- 
@@ -59,5 +59,5 @@ v3 - В разработке с 23.07.2018.
 3.2.9 190631 Добавлена возможность отправки инвайтов из чата
 3.3 190701 Функция определения локализации по адресу заменена на соответствующий класс
 3.3.1 191005 Фикс форматирования заданий для отправки в телеграм. Добавлена маска для тега переносов.
+3.3.2 231108 Фикс минибагов. Подключение нового аккаунта бота в телеграмм.
 -->
-
