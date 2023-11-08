@@ -1,9 +1,9 @@
 EnTeleBot
 Viruss1850
-http://brest.en.cx/gameengines/encounter/play/68424?json=1
-http://brest.en.cx/
--1001154065647
--1001052555938
-http://brest.en.cx/gameengines/encounter/play/68424
-68424
-123456
+https://demo.en.cx/gameengines/encounter/play/31626?json=1
+https://demo.en.cx/
+-4043594802
+-4043594802
+https://demo.en.cx/gameengines/encounter/play/31626
+31626
+7322
