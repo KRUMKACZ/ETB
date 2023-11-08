@@ -1,13 +1,13 @@
 <?php
 
-function sendUserBonusCode($text, $chat_id, $LevelNumber, $LevelId) 
+function sendUserBonusCode($text, $chatId, $levelNumber, $levelId) 
 {   
    global $arrayFileData;
      $codeTelegram = ltrim($text, "/"); // Содержит чистый код полученый из телеграм
 
      $postCode = [ 
-       'LevelId' => $LevelId,
-       'LevelNumber' => $LevelNumber,
+       'LevelId' => $levelId,
+       'LevelNumber' => $levelNumber,
        'BonusAction.Answer' => $codeTelegram
    ];
 
@@ -16,25 +16,25 @@ function sendUserBonusCode($text, $chat_id, $LevelNumber, $LevelId)
 
      $resultCodeCorrect = sendCodeReturningResult($postCode, $url, $agent); // Отправка кода и возврат json ответа
      $json = json_decode($resultCodeCorrect); // Декодирование ответа POST запроса
-   //$IsCorrectAnswer = $json->EngineAction->LevelAction->IsCorrectAnswer; // Проверка валидности кода
+     $IsCorrectAnswer = $json->EngineAction->LevelAction->IsCorrectAnswer; // Проверка валидности кода
      $BonusAction = $json->EngineAction->BonusAction->IsCorrectAnswer; // Проверка валидности кода из бонусного сектора
 
-    // $SectorsCount = sectorsCount($json); // Подсчет кол-ва закрытых/незакрытых секторов
+     $sectorsCount = sectorsCount($json); // Подсчет кол-ва закрытых/незакрытых секторов
 
      if ($IsCorrectAnswer or $BonusAction) {
-        $code_true = "✅ <b>\"$codeTelegram\"</b> <b>Бонус АП</b>";
+        $code_true = "✅ <b>\"$codeTelegram\"</b> <b>Бонус АП</b> <b>$sectorsCount</b>";
         $data = array(
             'text' => $code_true,
-            'chat_id' => $chat_id,
+            'chat_id' => $chatId,
             'parse_mode' => 'HTML',
         );
         requestToTelegram($data);
     } 
     else {
-        $code_false = "⛔️ <b>\"$codeTelegram\"</b> <b>Бонус не закрыт!</b>";
+        $code_false = "⛔️ <b>\"$codeTelegram\"</b> <b>Бонус не закрыт!</b> <b>$sectorsCount</b>";
         $data = array(
             'text' => $code_false,
-            'chat_id' => $chat_id,
+            'chat_id' => $chatId,
             'parse_mode' => 'HTML',
         );
         requestToTelegram($data);

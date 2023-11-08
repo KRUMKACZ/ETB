@@ -1,38 +1,31 @@
 <?php 
-function sendLevelInChat($chatId, $levelText) {
-	$data = array(
-		'text' =>  $levelText,
-		'chat_id' => $chatId,
-		'parse_mode' => 'HTML',
-	);
-	requestToTelegram($data);
-}
 
-function sendTaskInChat($chatId, $textTask) {
-	$data = array(
-		'text' =>  $textTask,
-		'chat_id' => $chatId,
-		'parse_mode' => 'HTML',
-	);
-	requestToTelegram($data);
-}
-
-function sendCoordinatesInChat($chatId, $coordinates) {
-	$data = array(
-		'text' =>  $coordinates,
-		'chat_id' => $chatId,
-		'parse_mode' => 'HTML',
-	);
-	requestToTelegram($data);
-}
-
-/*  --  --  */
 function sendPhotoInChat($chatId, $imageUrl) {
 	$data = array(
 		'chat_id' => $chatId,
 		'photo' => $imageUrl,
 	);
-	requestToTelegramSendPhoto($data);
+	requestToTelegram($data, 'sendPhoto');
+}
+
+function sendInChatLocation($chatId) {
+	$data = array(
+		'title' => "Минск",
+		'address' => "Авроровская 2",
+		'latitude' => "53.861288",
+		'longitude' => "27.561984",
+		'chat_id' => $chatId,
+	);
+	requestToTelegram($data, 'sendVenue');
+}
+
+function sendInChat($chatId, $data) {
+	$data = array(
+		'text' =>  $data,
+		'chat_id' => $chatId,
+		'parse_mode' => 'HTML',
+	);
+	requestToTelegram($data);
 }
 
 ?>

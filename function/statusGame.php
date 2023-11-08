@@ -53,6 +53,10 @@ function statusGame($Event) {
                 $task = "Превышено количество участников в команде (в командной игре)!";
                 break;
 
+                case 17: // Игра закончилась
+                $level = 0;
+                $task = "Игра закончилась!";
+                break;
             }
             return $task;
         }

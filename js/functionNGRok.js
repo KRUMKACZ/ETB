@@ -5,7 +5,7 @@
   			type: 'error',
   			confirmButtonText: 'Return to NGRok installation'
   		}).then(function () {
-  			document.location.href = "http://newentelebot/template/tmp_ngrok.php";
+  			document.location.href = "/template/tmp_ngrok.php";
   		})
   	}
 
@@ -16,7 +16,7 @@
   			type: 'success',
   			confirmButtonText: 'Return home page'
   		}).then(function () {
-  			document.location.href = "http://newentelebot/";
+  			document.location.href = "/";
   		})
   	}
 
@@ -27,6 +27,6 @@
   			type: 'success',
   			confirmButtonText: 'Return home page'
   		}).then(function () {
-  			document.location.href = "http://newentelebot/";
+  			document.location.href = "/";
   		})
   	}

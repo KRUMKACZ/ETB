@@ -1,13 +1,13 @@
 <?php
 
-function sendUserCode($text, $chat_id, $LevelNumber, $LevelId) 
+function sendUserCode($text, $chatId, $levelNumber, $levelId) 
 {   
    global $arrayFileData;
      $codeTelegram = ltrim($text, "/"); // Содержит чистый код полученый из телеграм
 
      $postCode = [ 
-       'LevelId' => $LevelId,
-       'LevelNumber' => $LevelNumber,
+       'LevelId' => $levelId,
+       'LevelNumber' => $levelNumber,
        'LevelAction.Answer' => $codeTelegram
    ];
 
@@ -19,22 +19,22 @@ function sendUserCode($text, $chat_id, $LevelNumber, $LevelId)
      $IsCorrectAnswer = $json->EngineAction->LevelAction->IsCorrectAnswer; // Проверка валидности кода
      $BonusAction = $json->EngineAction->BonusAction->IsCorrectAnswer; // Проверка валидности кода из бонусного сектора
 
-     $SectorsCount = sectorsCount($json); // Подсчет кол-ва закрытых/незакрытых секторов
+     $sectorsCount = sectorsCount($json); // Подсчет кол-ва закрытых/незакрытых секторов
 
      if ($IsCorrectAnswer or $BonusAction) {
-        $code_true = "✅ <b>\"$codeTelegram\"</b> <b>$SectorsCount</b>";
+        $code_true = "✅ <b>\"$codeTelegram\"</b> <b>$sectorsCount</b>";
         $data = array(
             'text' => $code_true,
-            'chat_id' => $chat_id,
+            'chat_id' => $chatId,
             'parse_mode' => 'HTML',
         );
         requestToTelegram($data);
     } 
     else {
-        $code_false = "⛔️ <b>\"$codeTelegram\"</b> <b>$SectorsCount</b>";
+        $code_false = "⛔️ <b>\"$codeTelegram\"</b> <b>$sectorsCount</b>";
         $data = array(
             'text' => $code_false,
-            'chat_id' => $chat_id,
+            'chat_id' => $chatId,
             'parse_mode' => 'HTML',
         );
         requestToTelegram($data);

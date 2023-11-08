@@ -7,7 +7,7 @@ function sendCodeReturningResult($postCode, $url, $agent)
         CURLOPT_URL => $url,
         CURLOPT_POST => 1,
         CURLOPT_HEADER => 0,
-        CURLOPT_USERAGENT => $agent, // Браузер
+        CURLOPT_USERAGENT => HEADER_CODE_SEND, // Браузер
         CURLOPT_POSTFIELDS => $postCode, // Массив: номер уровня, id и код из чата
         CURLOPT_COOKIEFILE => realpath('files/cookies.txt'),
         CURLOPT_RETURNTRANSFER => 1,

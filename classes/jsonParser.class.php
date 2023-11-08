@@ -10,21 +10,21 @@ class jsonParser
     public $timeout; // Время на уровень
     public $task; // Задание
 
-    public $helpNumOne; // Номер подсказки 
-    public $helpNumTwo;
-    public $helpNumThree;
-    public $helpNumFor;
-    public $helpNumFive;
+    public $ownerLogin; // Имя автора
+    public $messageId; // ID cообщения автора
+    public $messageText; // Сообщение автора
 
-    public $helpOne; // Текст подсказки 
-    public $helpTwo;
-    public $helpThree;
-    public $helpFor;
-    public $helpFive;
+    public $countHints; // Кол-во подсказок в уровне
+    public $hasAnswerBlockRule; // Блокировка движка
 
-    public $OwnerLogin; // Имя автора
-    public $MessageId; // ID cообщения автора
-    public $MessageText; // Сообщение автора
+    public $formatText; // Отформатированный текст задания
+    public $urlImage; // Ссылки на картинки из задания (массив)
+    public $countURLimage; // Ко-во картинок
+    public $coordinates; // Ко-во картинок
+
+    private $vowels = array("<br/>", "<br>");
+
+
 
     public function __construct($fileData) // Получаем ссылку на движок
     {
@@ -33,6 +33,9 @@ class jsonParser
         $urlJson = $fileDataArray[2]; // Получаем ссылку на Json движка из массива
         $jsonGet = curl_get($urlJson); // Получаем Json
         $this->json = json_decode($jsonGet); // Декодируем Json и записываем в свойство класса
+        if (is_array($this->json->Level->Helps) or is_object($this->json->Level->Helps)) {
+            $this->countHints = count($this->json->Level->Helps); // Кол-во подсказок в уровне
+        }
     }
 
     public function jsonDecode() // При вызове метода записываем в свойсва класса нужные данные
@@ -42,32 +45,84 @@ class jsonParser
         $this->LevelId = $this->json->Level->LevelId;
         $this->Event = $this->json->Event;
         $this->timeout = $this->json->Level->Timeout;
+        $this->hasAnswerBlockRule = $this->json->Level->HasAnswerBlockRule;
         $this->task = $this->json->Level->Tasks[0]->TaskTextFormatted;
     }
 
-    public function jsonHelps()
-    {
-        $this->helpNumOne = $this->json->Level->Helps[0]->Number;
-        $this->helpNumTwo = $this->json->Level->Helps[1]->Number;
-        $this->helpNumThree = $this->json->Level->Helps[2]->Number;
-        $this->helpNumFor = $this->json->Level->Helps[3]->Number;
-        $this->helpNumFive = $this->json->Level->Helps[4]->Number;
 
-        $this->helpOne = $this->json->Level->Helps[0]->HelpText;
-        $this->helpTwo = $this->json->Level->Helps[1]->HelpText;
-        $this->helpThree = $this->json->Level->Helps[2]->HelpText;
-        $this->helpFor = $this->json->Level->Helps[3]->HelpText;
-        $this->helpFive = $this->json->Level->Helps[4]->HelpText;
+    public function jsonHelps($linkFileHelp, $chatId)
+    {
+
+       if ($this->countHints > 0) 
+       {
+            $readFileHelps = new fReadFile($linkFileHelp); // Создаем новый обьект
+            $readFileHelps->read(); // Вызываем метод считывания файла
+
+            for ($i = 0; $i < $this->countHints; $i++) 
+            {
+                if ($this->json->Level->Helps[$i]->HelpText == true and $this->json->Level->Helps[$i]->Number > $readFileHelps->fReadResult) 
+                {
+                    $fileWrite = new fWriteDb($linkFileHelp);
+                    $fileWrite->write($this->json->Level->Helps[$i]->Number);
+
+                    $this->formatText($this->json->Level->Helps[$i]->HelpText); // Вызываем метод форматирования
+
+                    $numHelp = $i + 1;
+                    $hintText = "🚑 <b>#Подсказка $numHelp</b> \n $this->formatText";
+                    sendInChat($chatId, $hintText);
+
+                    if ($this->coordinates[0]) 
+                    {
+                        sendInChat($chatId, $this->coordinates[0]); // Отправка координат в чат
+                    }
+                    
+                    exit();
+                }
+            }
+        } 
+
     }
 
-    public function MessagesAdmin() 
+
+    public function messagesAdmin() 
     {
+        if ($this->json->Level != NULL) {
         $messageNum = count($this->json->Level->Messages);
         $messageNum = $messageNum - 1;
-        $this->OwnerLogin = $this->json->Level->Messages[$messageNum]->OwnerLogin;
-        $this->MessageId = $this->json->Level->Messages[$messageNum]->MessageId;
-        $this->MessageText = $this->json->Level->Messages[$messageNum]->MessageText;
+        $this->ownerLogin = $this->json->Level->Messages[$messageNum]->OwnerLogin;
+        $this->messageId = $this->json->Level->Messages[$messageNum]->MessageId;
+        $this->messageText = $this->json->Level->Messages[$messageNum]->MessageText;
+        }
     }
+
+
+    public function formatText($textForFormat) 
+    {
+
+        $filtrImage = '|<img.*?src=["\']*([\S]+)["\'].*?>|si'; // #<img.*?src=["\']*([\S]+)["\'].*? // >#si
+        preg_match_all($filtrImage, $textForFormat, $this->urlImage); // Парсим ссылки на картинку из текста
+        $this->countURLimage = count($this->urlImage[1]); // Подсчтитываем кол-во картинок в тексте
+
+        $searchCoordinates = "/([0-9]{2,3}\.[0-9]{4,6})(\S?)(\s{1,3})([0-9]{2,3}\.[0-9]{4,6})/";
+        preg_match($searchCoordinates, $textForFormat, $this->coordinates); // Поиск координт в тексте
+
+        $filtrGeoTeg = '|<a.href=[\'"]geo:[\s\S]+[\'"].?>[\s\S]+</a>|siU';
+        $localText = preg_replace($filtrGeoTeg, "📌 GeoURL", $textForFormat); // Заменяем геотеги в тексте
+
+        $localText = preg_replace("|<img[\s\S]+>|iU", " 🏞 ", $localText); // Заменяем картинки в тексте
+        $localText = strip_tags($localText, '<br><b><a>'); // Удаляем все теги кроме указанных
+
+        $localText = str_replace($this->vowels, "\n", $localText);
+        if ($this->countURLimage == 1) {
+           $this->formatText = $localText . "\n" . $this->urlImage[1][0];
+        } else {
+           $this->formatText = $localText . "\n";
+        }
+
+    }
+
+
 }
+
 
 ?>

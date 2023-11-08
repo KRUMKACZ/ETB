@@ -23,7 +23,7 @@
 <body>
 
   <?php  
-  include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/header.php';
+  include_once('define/header.php');
   ?>
 
   <div class="container">

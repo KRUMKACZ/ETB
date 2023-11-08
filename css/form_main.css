@@ -44,6 +44,12 @@ button.submit_NgRok {
     height: 35px;   
 }
 
+button.submitStat {
+    width: 359px;
+    height: 35px; 
+    margin-top: 5px; 
+}
+
 button.submit:hover, button.submit_cookes:hover, button.submit_rob:hover {
     border: 1px solid #777777;
     cursor: pointer;

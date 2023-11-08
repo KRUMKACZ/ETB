@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html>
 <head>
   <title>Настройка робота</title>
@@ -17,13 +16,26 @@
   <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
 
   <!-- Latest compiled and minified JavaScript -->
-  <script src="../js/bootstrap.min.js"></script>
+ 
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+  <script>
+    $(document).on('click', '#timeLog', function() {
+      $.ajax({
+        url: '../function/timeGameLog.php',
+        cache: false, 
+        success: function(data) {
+          location.href='../template/tmp_parser.php';
+        }
+      });
+    });
+  </script>
 
 </head>
 
 <body>
   <?php  
-  include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/header.php';
+  include_once('define/header.php');
   ?>
 
 <div></div>
@@ -32,8 +44,8 @@
       <form id="form" class="myform" name="selectConfig" method="post" action="../script/formHandler.php">
         <div class="row padding_input">
           <div class="col-md-5">
-            <div class="col-xs-12">Логин</div>
-            <div class="col-xs-12">
+            <div class="col-sm">Логин</div>
+            <div class="col-sm">
               <input class="inpit_mainForm" name="login" type="text" maxlength="20" value="EnTeleBot"  required />
             </div>
           </div>
@@ -44,48 +56,48 @@
 
         <div class="row padding_input">
           <div class="col-md-5">
-            <div class="col-xs-12">Пароль</div>
-            <div class="col-xs-12">
-              <input class="inpit_mainForm" name="password" type="password" maxlength="20" value="Viruss1850" required />
+            <div class="col-sm">Пароль</div>
+            <div class="col-sm">
+              <input class="inpit_mainForm" name="password" type="password" maxlength="20" value="" required />
             </div>
           </div>
-          <div class="col-md-7">
+          <div class="col-sm">
             
           </div>
         </div>
 
         <div class="row padding_input">
           <div class="col-md-5">
-            <div class="col-xs-12">Сервер игры</div>
-            <div class="col-xs-12">
+            <div class="col-sm">Сервер игры</div>
+            <div class="col-sm">
               <input class="inpit_mainForm" name="serverGame" type="url" maxlength="30" value="http://demo.en.cx/" required />
             </div>
           </div>
-          <div class="col-md-7">
+          <div class="col-sm">
             / в конце обязательно!
           </div>
         </div>
 
         <div class="row padding_input">
           <div class="col-md-5">
-            <div class="col-xs-12">Номер игры</div>
-            <div class="col-xs-12">
+            <div class="col-sm">Номер игры</div>
+            <div class="col-sm">
               <input class="inpit_mainForm" name="nomberGame" type="number" maxlength="10" value="28507" required />
             </div>
           </div>
-          <div class="col-md-7">
+          <div class="col-sm">
             - 5 циферный номер в конце ссылки на игру
           </div>
         </div>
 
         <div class="row padding_input">
           <div class="col-md-5">
-            <div class="col-xs-12">Номер уровня</div>
-            <div class="col-xs-12">
+            <div class="col-sm">Номер уровня</div>
+            <div class="col-sm">
               <input class="inpit_mainForm" style="width: 230px;" name="nomberLevel" type="number" maxlength="3" value="0" required />
             </div>
           </div>
-          <div class="col-md-7">
+          <div class="col-sm">
            - 0 по умолчанию
          </div>
        </div>
@@ -93,8 +105,8 @@
 
        <div class="row padding_input">
         <div class="col-md-5">
-          <div class="col-xs-12">ID полевого чата Telegram</div>
-          <div class="col-xs-12">
+          <div class="col-sm">ID полевого чата Telegram</div>
+          <div class="col-sm">
             <input class="inpit_mainForm" style="width: 230px;" name="idСhat" type="number" maxlength="3" value="-1001052555938" required />
           </div>
         </div>
@@ -106,38 +118,64 @@
 
      <div class="row padding_input">
       <div class="col-md-5">
-        <div class="col-xs-12">ID штабного чата Telegram</div>
-        <div class="col-xs-12">
+        <div class="col-sm">ID штабного чата Telegram</div>
+        <div class="col-sm">
           <input class="inpit_mainForm" style="width: 230px;" name="idСhatCore" type="number" maxlength="3" value="-1001052555938" required />
         </div>
       </div>
-      <div class="col-md-7">
+      <div class="col-sm">
        - определение по команде /chatid <br>
        - по умолчанию ID тестового чата (-1001052555938)
      </div>
    </div>
 
-     <div class="row padding_input">
-       <div class="col-md-6">
-         <button class="submit" name="selectConfig" type="submit" value="">Сохранить</button>
-         <button class="submit" name="reset" type="reset" value="">Очистить</button>
-       </div>
-     </div>
+   <div class="row padding_input">
+    <div class="col-md-5">
+      <div class="col-sm">Ключ доступа к боту</div>
+      <div class="col-sm">
+        <input class="inpit_mainForm" style="width: 230px;" name="keyBot" type="text" required />
+      </div>
+    </div>
+ </div>
 
-   </form>
+ <div class="row padding_input">
+  <div class="col-md-5">
+    <div class="col-sm">ID команды в движке</div>
+    <div class="col-sm">
+      <input class="inpit_mainForm" style="width: 230px;" name="teamId" type="number" required />
+    </div>
+  </div>
+</div>
+
+<div class="row padding_input">
+ <div class="col-6">
+   <button class="submit" name="selectConfig" type="submit" value="">Сохранить</button>
+   <button class="submit" name="reset" type="reset" value="">Очистить</button>
+ </div>
+</div>
+
+</form>
 
    <div class="row padding_input">
-     <div class="col-md-6">
-          <button class="submit submit_NgRok" name="submit" onclick="location.href='../template/tmp_ngrok.php'" type="submit" value="">Установить NgRok</button>
+     <div class="col-6">
+      <button class="submit submit_NgRok" name="submit" onclick="location.href='../template/tmp_ngrok.php'" type="submit" value="">Установить NgRok</button>
+      <button class="submit submitStat" name="submit" onclick="location.href='../template/tmp_statistic.php'" type="submit" value="">Статистика работы бота</button>
     </div>
   </div>
 
   <div class="row padding_input">
-   <div class="col-md-6">
-     <button class="submit submit_rob" name="submit" onclick="location.href='../script/autorise_cook.php'" type="submit" value="">Создать cookes</button>
-     <button class="submit submit_rob" name="submit" onclick="location.href='../template/tmp_parser.php'" type="submit" value="">Запустить робота</button>
-   </div>
+   <div class="col-4">
+    <button class="submit" name="submit" onclick="location.href='../template/tmp_questtools.php'" type="submit" value="">Расчеты уровней</button>
+    <button class="submit" name="submit" onclick="window.open('../script/mirror.php', '_blank');" type="submit" value="">Зеркало</button>
+  </div>
+</div>
+
+<div class="row padding_input">
+ <div class="col-6">
+   <button class="submit submit_rob" name="submit" onclick="location.href='../script/createCook.php'" type="submit" value="">Создать cookes</button>
+   <button id="timeLog" class="submit submit_rob" name="timeLog" type="submit" value="">Запустить робота</button>
  </div>
+</div>
 
   <?php  
   include_once $_SERVER['DOCUMENT_ROOT'].'/template/define/footer.php';

@@ -3,11 +3,9 @@ function commands() {
 	$command = array();
 	$command[] = '/start';
 	$command[] = '/info';
-	$command[] = '';
 	$command[] = '/help';
 	$command[] = '/chatid';
 	$command[] = '/abc';
-	$command[] = '/abcrus';
 	$command[] = '/morse';
 	$command[] = '/braille';
 	$command[] = '/mendeleev';
@@ -17,14 +15,12 @@ function commands() {
 	$command[] = '/codesendoff';
 	$command[] = '/codesendbonus';
 	$command[] = '/opensectors';
-	$command[] = '/покажи сиськи';
 
 	$command[] = '/start@'.NAME_BOT;
 	$command[] = '/info@'.NAME_BOT;
 	$command[] = '/help@'.NAME_BOT;
 	$command[] = '/chatid@'.NAME_BOT;
 	$command[] = '/abc@'.NAME_BOT;
-	$command[] = '/abcrus@'.NAME_BOT;
 	$command[] = '/morse@'.NAME_BOT;
 	$command[] = '/braille@'.NAME_BOT;
 	$command[] = '/mendeleev@'.NAME_BOT;
@@ -34,6 +30,9 @@ function commands() {
 	$command[] = '/codesendoff@'.NAME_BOT;
 	$command[] = '/codesendbonus@'.NAME_BOT;
 	$command[] = '/opensectors@'.NAME_BOT;
+
+	$command[] = '/покажи сиськи';
+	$command[] = '';
 	
 	return $command;
 }

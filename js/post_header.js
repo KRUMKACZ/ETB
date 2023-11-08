@@ -5,7 +5,18 @@
         type: 'error',
         confirmButtonText: 'Return to home page'
       }).then(function () {
-        document.location.href = "http://newentelebot/";
+        document.location.href = "/";
+      })
+    }
+
+    function sweetErrorKey(){
+      swal({
+        title: 'Error',
+        text: 'Key incorrect. Data not recorded',
+        type: 'error',
+        confirmButtonText: 'Return to home page'
+      }).then(function () {
+        document.location.href = "/";
       })
     }
 
@@ -16,6 +27,6 @@
         type: 'success',
         confirmButtonText: 'Return to home page'
       }).then(function () {
-        document.location.href = "http://newentelebot/";
+        document.location.href = "/";
       })
     }
