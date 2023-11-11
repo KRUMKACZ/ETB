@@ -1,0 +1,45 @@
+.select {
+    background-color: #FFFFFF;
+    border: 1px solid #CCCCCC;
+    color: #000;
+    border-radius: 2px;
+    cursor: pointer;
+    height: 40px;
+    overflow: hidden;
+    padding: 2px;
+    position: relative;
+    text-align: left;
+    vertical-align: middle;
+    width: 360px;
+    margin-bottom: 23px;
+}
+
+.content_statistic {
+    padding: 20px 0px 0px 0px;
+}
+
+.input {
+    font-size: 16px;
+    color: #33363d;
+    width: 359px;
+    height: 40px;
+    margin-top: 2px;
+    padding: 3px 2px 2px 5px;
+    border-radius: 2px;
+    outline: none;
+}
+
+input:focus {
+    border: 1px solid yellow;
+    outline: none;
+}
+
+.send_buttom {
+    background-color: yellow;
+    border: 0px;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+    width: 359px;
+    height: 40px;
+}

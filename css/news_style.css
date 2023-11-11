@@ -8,20 +8,25 @@ body {
 .line_top {
     position: relative;
     background-color: #2b2e33;
-    border-bottom: 1px  #4F545F solid;
+    border-bottom: 1px #4F545F solid;
     width: 100%;
     height: 100px;
     padding: 1px 0px 3px 20px;
 }
+
 .text_logo {
-     color: #EEEEEE;
-     font-size: 24px;
-     width: 600px;
-     height: 30px;
-     margin: auto;
-     position: absolute;
-     top: -15px; left: 20px; bottom: 0; right: 0;
+    color: #EEEEEE;
+    font-size: 24px;
+    width: 600px;
+    height: 30px;
+    margin: auto;
+    position: absolute;
+    top: -15px;
+    left: 20px;
+    bottom: 0;
+    right: 0;
 }
+
 .mouse_style {
     font-size: 16px;
     color: #fff;
@@ -36,22 +41,22 @@ body {
     font-size: 16px;
     color: #fff;
     background-color: #cf003f;
-  
+
     text-align: left;
-    
+
     padding: 1px 0px 3px 5px;
 }
 
 .content_one {
-	padding: 20px 0px 0px 0px;
+    padding: 20px 0px 0px 0px;
 }
 
 .content_two {
-	padding: 10px 0px 0px 0px;
+    padding: 10px 0px 0px 0px;
 }
 
 .content_three {
-	padding: 25px 0px 0px 0px;
+    padding: 25px 0px 0px 0px;
 }
 
 .content_three_point_one {
@@ -59,15 +64,15 @@ body {
 }
 
 .content_four {
-	padding: 10px 0px 0px 0px;
+    padding: 10px 0px 0px 0px;
 }
 
 .content_five {
-	padding: 20px 0px 0px 0px;
+    padding: 20px 0px 0px 0px;
 }
 
 .fotter {
-    height:  50px;
+    height: 50px;
 }
 
 .fotterStyle {

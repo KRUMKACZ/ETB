@@ -3,7 +3,7 @@
 
 <head>
     <title>Настройка робота</title>
-    <link rel="icon" type="image/png" href="../image/ico.ico" />
+    <link rel="icon" type="image/png" href="../image/ico.png" />
 
     <link rel="stylesheet" type="text/css" href="../css/form_main.css">
 

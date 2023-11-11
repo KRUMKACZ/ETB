@@ -4,13 +4,13 @@
 
 <head>
     <title>EnTeleBot</title>
-    <link rel="icon" type="image/png" href="../image/ico.ico" />
+    <link rel="icon" type="image/png" href="../image/ico.png" />
     <!-- Latest compiled and minified CSS -->
     <link rel="stylesheet" href="../css/bootstrap.min.css">
 
     <!-- Optional theme -->
+    <link rel="stylesheet" href="../css/statistic.css">
     <link rel="stylesheet" href="../css/news_style.css">
-    <link rel="stylesheet" href="../css/ngrok.css">
 
     <!-- Новый стиль -->
     <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
@@ -23,23 +23,6 @@
     <script src="../libraries/chartistJs/chartist.min.js"></script>
     <script src="../libraries/chartistJs/plugin/chartist-plugin-pointlabels.js"></script>
 
-    <style type="text/css">
-    .select {
-        background-color: #FFFFFF;
-        border: 1px solid #CCCCCC;
-        color: #000;
-        border-radius: 2px;
-        cursor: pointer;
-        height: 26px;
-        overflow: hidden;
-        padding: 2px;
-        position: relative;
-        text-align: left;
-        vertical-align: middle;
-        width: 360px;
-    }
-    </style>
-
 </head>
 
 <body>
@@ -50,7 +33,7 @@ include_once '../script/statistics.php';
 ?>
 
     <div class="container">
-        <div class="row content_one_ngrok">
+        <div class="row content_statistic">
             <?php
 $dir = '../files/logFiles/gamesLog/';
 $urlFilesLog = scandir($dir);
@@ -69,6 +52,7 @@ for ($i = 2; $i < $numFilesLog; $i++) {
                         <br>
                         <select class="select" name="arrayLog" />
                         <option></option>
+
                         <?php
 foreach ($urlArray as $value) {
     echo "<option>" . $value . "</option>";
@@ -86,7 +70,7 @@ foreach ($urlArray as $value) {
             <div class="col-md-6"></div>
         </div>
 
-        <div class="row content_one_ngrok">
+        <div class="row content_statistic">
             <div class="col-md-8">
                 <p>Время выполнения скрипта (сек.)</p>
                 <div class="ct-chart ct-golden-section" id="statistics" style="color: #fff;"></div>
@@ -136,7 +120,7 @@ foreach ($urlArray as $value) {
 
         </div>
 
-        <div class="row content_one_ngrok">
+        <div class="row content_statistic">
             <div class="col-md-6">
                 <p>Полигон частот %</p>
                 <div class="ct-chart ct-golden-section statFert" id="statisticsFertilize" style="color: #fff;"></div>
@@ -206,7 +190,7 @@ foreach ($urlArray as $value) {
             </div>
         </div>
 
-        <div class="row content_one_ngrok">
+        <div class="row content_statistic">
             <div class="col-md-6">
                 <p>Абсолютное время работы скрипта и кол-во запросов</p>
                 <div class="ct-chart ct-golden-section statFert" id="TimeGame" style="color: #fff;"></div>
