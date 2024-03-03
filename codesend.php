@@ -75,6 +75,7 @@ $teamId = $arrayFileData[8]; // Id команды в движке
 /////////////////////////////////////////////////////////////////////////////////////
 // Обработка команд
 
+$bodo = new bodo($chatId); // Создаем копию класса
 $cesar = new cesar($chatId); // Создаем копию класса
 $alfabet = new alfabet($chatId); // Создаем копию класса
 $anagramm = new anagramm($chatId); // Создаем копию класса
@@ -109,6 +110,13 @@ if ($chatId == -4075794597) { // Отправка информационного
     $coordLocation->getСoordinates($adress); // Отправляем адрес классу обработки
     $coordinates = $coordLocation->coordinates; // Получаем значение координат из класса
     sendInChat($chatId, $coordinates); // Отправляем координаты в чат
+} elseif ($commMessege[0] == 'bodo') { // Запрашиваем метод "ширфа Бодо"
+    $bodoText = ltrim($text, "/bodo");
+
+    $bodo->bodo($bodoText); // Запрашиваем метод "ширфа Бодо"
+    $bodoDeCode = $bodo->bodoDeCode; // Получаем декодированное значение
+    sendInChat($chatId, $bodoDeCode); // Отправляем декодированный Бодо в чат
+
 } elseif ($commMessege[0] == 'cesar') { // Запрашиваем метод "ширфа Цезаря"
     $cesarText = ltrim($text, "/cesar");
 

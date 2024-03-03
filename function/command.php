@@ -8,6 +8,7 @@ function commands()
     $command[] = '/chatid';
     $command[] = '/abc';
     $command[] = '/morse';
+    $command[] = '/bodo';
     $command[] = '/braille';
     $command[] = '/mendeleev';
     $command[] = '/gdoc';
@@ -23,6 +24,7 @@ function commands()
     $command[] = '/chatid@' . NAME_BOT;
     $command[] = '/abc@' . NAME_BOT;
     $command[] = '/morse@' . NAME_BOT;
+    $command[] = '/bodo' . NAME_BOT;
     $command[] = '/braille@' . NAME_BOT;
     $command[] = '/mendeleev@' . NAME_BOT;
     $command[] = '/gdoc@' . NAME_BOT;
