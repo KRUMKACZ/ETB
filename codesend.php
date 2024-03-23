@@ -127,7 +127,7 @@ if ($chatId == -4075794597) { // Отправка информационного
 
     $patter = "|[а-яё]|is";
     if (preg_match($patter, $cesarText)) {
-        $cesar->cesaRus($cesarText, $chatId); // Запрашиваем метод "ширфа Цезаря"
+        $cesar->cesaRus($cesarText); // Запрашиваем метод "ширфа Цезаря"
     }
 
 } elseif ($commMessege[0] == 'alf') { // Перевод цифр в буквы алфавита
