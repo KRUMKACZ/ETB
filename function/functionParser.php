@@ -9,16 +9,24 @@ function sendPhotoInChat($chatId, $imageUrl)
     requestToTelegram($data, 'sendPhoto');
 }
 
-function sendInChatLocation($chatId)
+function sendInChatCoordinates($chatId, $coordinates)
 {
     $data = array(
-        'title' => "Минск",
-        'address' => "Авроровская 2",
-        'latitude' => "53.861288",
-        'longitude' => "27.561984",
+        'latitude' => $coordinates[1],
+        'longitude' => $coordinates[4],
         'chat_id' => $chatId,
     );
-    requestToTelegram($data, 'sendVenue');
+    requestToTelegram($data, 'sendLocation');
+}
+
+function sendInChatMarkDown($chatId, $data)
+{
+    $data = array(
+        'text' => "`$data`",
+        'chat_id' => $chatId,
+        'parse_mode' => 'MARKDOWN',
+    );
+    requestToTelegram($data);
 }
 
 function sendInChat($chatId, $data)

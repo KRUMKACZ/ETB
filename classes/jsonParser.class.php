@@ -20,13 +20,12 @@ class jsonParser
     public $formatText; // Отформатированный текст задания
     public $urlImage; // Ссылки на картинки из задания (массив)
     public $countURLimage; // Ко-во картинок
-    public $coordinates; // Ко-во картинок
+    public $coordinates; // Координаты
 
     private $vowels = array("<br/>", "<br>");
 
-
-
     public function __construct($fileData) // Получаем ссылку на движок
+
     {
         $fileDataArray = file($fileData, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
         $this->fileDataArray = $fileDataArray; // Записываем массив в свойство класса
@@ -39,6 +38,7 @@ class jsonParser
     }
 
     public function jsonDecode() // При вызове метода записываем в свойсва класса нужные данные
+
     {
         $this->LevelName = $this->json->Level->Name; // Имя уровня
         $this->LevelNumber = $this->json->Level->Number; // Номер уровня
@@ -49,19 +49,15 @@ class jsonParser
         $this->task = $this->json->Level->Tasks[0]->TaskTextFormatted;
     }
 
-
     public function jsonHelps($linkFileHelp, $chatId)
     {
 
-       if ($this->countHints > 0) 
-       {
+        if ($this->countHints > 0) {
             $readFileHelps = new fReadFile($linkFileHelp); // Создаем новый обьект
             $readFileHelps->read(); // Вызываем метод считывания файла
 
-            for ($i = 0; $i < $this->countHints; $i++) 
-            {
-                if ($this->json->Level->Helps[$i]->HelpText == true and $this->json->Level->Helps[$i]->Number > $readFileHelps->fReadResult) 
-                {
+            for ($i = 0; $i < $this->countHints; $i++) {
+                if ($this->json->Level->Helps[$i]->HelpText == true and $this->json->Level->Helps[$i]->Number > $readFileHelps->fReadResult) {
                     $fileWrite = new fWriteDb($linkFileHelp);
                     $fileWrite->write($this->json->Level->Helps[$i]->Number);
 
@@ -71,35 +67,32 @@ class jsonParser
                     $hintText = "🚑 <b>#Подсказка $numHelp</b> \n $this->formatText";
                     sendInChat($chatId, $hintText);
 
-                    if ($this->coordinates[0]) 
-                    {
+                    if ($this->coordinates[0]) {
                         sendInChat($chatId, $this->coordinates[0]); // Отправка координат в чат
                     }
-                    
+
                     exit();
                 }
             }
-        } 
+        }
 
     }
 
-
-    public function messagesAdmin() 
+    public function messagesAdmin()
     {
-        if ($this->json->Level != NULL) {
-        $messageNum = count($this->json->Level->Messages);
-        $messageNum = $messageNum - 1;
-        $this->ownerLogin = $this->json->Level->Messages[$messageNum]->OwnerLogin;
-        $this->messageId = $this->json->Level->Messages[$messageNum]->MessageId;
-        $this->messageText = $this->json->Level->Messages[$messageNum]->MessageText;
+        if ($this->json->Level != null) {
+            $messageNum = count($this->json->Level->Messages);
+            $messageNum = $messageNum - 1;
+            $this->ownerLogin = $this->json->Level->Messages[$messageNum]->OwnerLogin;
+            $this->messageId = $this->json->Level->Messages[$messageNum]->MessageId;
+            $this->messageText = $this->json->Level->Messages[$messageNum]->MessageText;
         }
     }
 
-
-    public function formatText($textForFormat) 
+    public function formatText($textForFormat)
     {
 
-        $filtrImage = '|<img.*?src=["\']*([\S]+)["\'].*?>|si'; // #<img.*?src=["\']*([\S]+)["\'].*? // >#si
+        $filtrImage = '|<img.*?src=["\']*([\S]+)["\'].*?>|si'; // #<img.*?src=["\']*([\S]+)["\'].*? //>#si
         preg_match_all($filtrImage, $textForFormat, $this->urlImage); // Парсим ссылки на картинку из текста
         $this->countURLimage = count($this->urlImage[1]); // Подсчтитываем кол-во картинок в тексте
 
@@ -114,15 +107,11 @@ class jsonParser
 
         $localText = str_replace($this->vowels, "\n", $localText);
         if ($this->countURLimage == 1) {
-           $this->formatText = $localText . "\n" . $this->urlImage[1][0];
+            $this->formatText = $localText . "\n" . $this->urlImage[1][0];
         } else {
-           $this->formatText = $localText . "\n";
+            $this->formatText = $localText . "\n";
         }
 
     }
 
-
 }
-
-
-?>
