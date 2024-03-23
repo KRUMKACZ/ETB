@@ -19,6 +19,7 @@
     <!-- Latest compiled and minified JavaScript -->
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="../js/autoUrl.js"></script>
 
     <script>
     $(document).on('click', '#timeLog', function() {
@@ -73,12 +74,12 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Сервер игры</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" name="serverGame" type="url" maxlength="30"
-                                value="https://demo.en.cx/" required />
+                            <input class="inpit_mainForm" id="urlGame" name="serverGame" type="url" maxlength="60"
+                                value="https://demo.en.cx/" onchange="autoUrl(this.value)" required />
                         </div>
                     </div>
                     <div class="col-sm">
-                        / в конце обязательно!
+                        - вставить полную ссылку на предстоящую игру.
                     </div>
                 </div>
 
@@ -86,8 +87,8 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Номер игры</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" name="nomberGame" type="number" maxlength="10" value="28507"
-                                required />
+                            <input class="inpit_mainForm" id="numberGame" name="nomberGame" type="number" maxlength="10"
+                                value="28507" required />
                         </div>
                     </div>
                     <div class="col-sm">
@@ -118,7 +119,7 @@ include_once 'define/header.php';
                         </div>
                     </div>
                     <div class="col-md-7">
-                        - определение по команде /chatid <br>
+                        - определение по команде /chatId <br>
                         - по умолчанию ID тестового чата (-1001052555938)
                     </div>
                 </div>
