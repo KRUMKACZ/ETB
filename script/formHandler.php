@@ -28,17 +28,17 @@ $date = array($login, $password, $linkJson, $serverGame, $idСhat, $idСhatCore,
 $dataKeyBot = array("13kApp", "ANX-aRT", "WZZ-LBR", "POY-HBB");
 
 if (in_array($keyBot, $dataKeyBot)) {
-	$linkFileData = '../files/data.txt'; // Адрес файла
-	$writeArrayData = new fWriteDb($linkFileData); // Создаем экземпляр класса и передаем ему адрес файла
-	$writeArrayData->writeArray($date); // Записываем номер уровня в файл
+	$linkFileData = '../files/data.txt'; 			// Адрес файла
+	$writeArrayData = new fWriteDb($linkFileData); 	// Создаем экземпляр класса и передаем ему адрес файла
+	$writeArrayData->writeArray($date); 			// Записываем номер уровня в файл
 
-	$levelFile = '../files/level.txt'; // Адрес файла
+	$levelFile = '../files/level.txt'; 			// Адрес файла
 	$fileWriteLevel = new fWriteDb($levelFile); // Создаем экземпляр класса и передаем ему адрес файла
-	$fileWriteLevel->write($nomberLevel); // Записываем номер уровня в файл
+	$fileWriteLevel->write($nomberLevel); 		// Записываем номер уровня в файл
 
-	$messageIdFile = '../files/messageId.txt'; // Адрес файла
-	$messageId = new fWriteDb($messageIdFile); // Создаем экземпляр класса и передаем ему адрес файла
-	$messageId->write('0'); // Записываем номер уровня в файл
+	$messageIdFile = '../files/messageId.txt'; 	// Адрес файла
+	$messageId = new fWriteDb($messageIdFile); 	// Создаем экземпляр класса и передаем ему адрес файла
+	$messageId->write('0'); 					// Записываем номер уровня в файл
 
 
 	if (!empty($login) and !empty($password) and !empty($serverGame) and !empty($nomberGame) and !empty($idСhat)) {
@@ -51,4 +51,3 @@ if (in_array($keyBot, $dataKeyBot)) {
 }
 
 ?>
-

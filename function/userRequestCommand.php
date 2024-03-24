@@ -73,14 +73,14 @@ function userRequestCommand($text, $chatId)
 
         case '': // Приветствие при добавлении пользователя
             if ($exitUser != null) {
-                require_once 'files/arrayAnswers.php';
+                require_once 'arrays/answersBot.php';
                 $randNum = mt_rand(0, $quoteExitCount);
                 $data['text'] = $quoteExit[$randNum];
                 $data['reply_to_message_id'] = $replyToMessageId;
 
                 requestToTelegram($data);
             } elseif ($newUser != null) {
-                require_once 'files/arrayAnswers.php';
+                require_once 'arrays/answersBot.php';
                 $randNum = mt_rand(0, $quoteCount);
 
                 if ($newUser == "WilSoN684") {

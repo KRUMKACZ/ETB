@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html>
 
 <head>
@@ -23,9 +22,7 @@
 
 <body>
 
-    <?php
-include_once 'define/header.php';
-?>
+    <?php include_once 'define/header.php'; ?>
 
     <div class="container">
         <div class="row content_one_ngrok">
@@ -47,9 +44,7 @@ include_once 'define/header.php';
             </div>
         </div>
 
-        <?php
-include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';
-?>
+        <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php'; ?>
 
     </div>
 

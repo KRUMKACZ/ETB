@@ -1,22 +1,20 @@
 <!DOCTYPE html>
-
 <html>
 
 <head>
     <title>EnTeleBot</title>
     <link rel="icon" type="image/png" href="../image/ico.png" />
     <!-- Latest compiled and minified CSS -->
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css">
     <link rel="stylesheet" type="text/css" href="../css/form_main.css">
 
     <!-- Optional theme -->
-    <link rel="stylesheet" href="../css/news_style.css">
+    <link rel="stylesheet" type="text/css" href="../css/news_style.css">
 
     <!-- Новый стиль -->
-    <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
+    <link rel="stylesheet" type="text/css" href="../css/bootstrap-theme.min.css">
 
     <!-- Latest compiled and minified JavaScript -->
-    <!-- <script src='../js/bootstrap.min.js'></script>-->
     <script src='../js/jquery-3.3.1.min.js'></script>
 
     <!-- Timer -->
@@ -38,8 +36,6 @@
                 }
             });
 
-
-
             ////////////////////////////////////////////////////////////////////////
             // Контр таймер
 
@@ -58,7 +54,6 @@
             setTimeout(AjaxContent, 600); // 600 по умолчанию
         }
         timer();
-
     });
     </script>
     <!-- Timer -->
@@ -75,16 +70,13 @@
     });
     </script>
 
-
 </head>
 
 <body>
-    <?php
-	include_once('define/header.php');
-	?>
+    <?php include_once 'define/header.php';?>
 
     <div class="container">
-        <div class="resultPars">
+        <div class="row resultPars">
 
         </div>
         <div class="row content_five">
@@ -94,8 +86,6 @@
             </div>
         </div>
     </div>
-
-
 
 </body>
 

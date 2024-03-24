@@ -36,9 +36,7 @@
 </head>
 
 <body>
-    <?php
-include_once 'define/header.php';
-?>
+    <?php include_once 'define/header.php';?>
 
     <div></div>
     <div class="container">
@@ -48,7 +46,7 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Логин</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" name="login" type="text" maxlength="20" value="EnTeleBot"
+                            <input class="inpit-main-form" name="login" type="text" maxlength="20" value="EnTeleBot"
                                 required />
                         </div>
                     </div>
@@ -61,7 +59,7 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Пароль</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" name="password" type="password" maxlength="20" value=""
+                            <input class="inpit-main-form" name="password" type="password" maxlength="20" value=""
                                 required />
                         </div>
                     </div>
@@ -74,7 +72,7 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Сервер игры</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" id="urlGame" name="serverGame" type="url" maxlength="60"
+                            <input class="inpit-main-form" id="urlGame" name="serverGame" type="url" maxlength="60"
                                 value="https://demo.en.cx/" onchange="autoUrl(this.value)" required />
                         </div>
                     </div>
@@ -87,8 +85,8 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Номер игры</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" id="numberGame" name="nomberGame" type="number" maxlength="10"
-                                value="28507" required />
+                            <input class="inpit-main-form" id="numberGame" name="nomberGame" type="number"
+                                maxlength="10" value="28507" required />
                         </div>
                     </div>
                     <div class="col-sm">
@@ -100,7 +98,7 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Номер уровня</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" style="width: 230px;" name="nomberLevel" type="number"
+                            <input class="inpit-main-form" style="width: 230px;" name="nomberLevel" type="number"
                                 maxlength="3" value="0" required />
                         </div>
                     </div>
@@ -109,12 +107,11 @@ include_once 'define/header.php';
                     </div>
                 </div>
 
-
                 <div class="row padding_input">
                     <div class="col-md-5">
                         <div class="col-sm">ID полевого чата Telegram</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" style="width: 230px;" name="idСhat" type="number"
+                            <input class="inpit-main-form" style="width: 230px;" name="idСhat" type="number"
                                 maxlength="3" value="-1001052555938" required />
                         </div>
                     </div>
@@ -128,7 +125,7 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">ID штабного чата Telegram</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" style="width: 230px;" name="idСhatCore" type="number"
+                            <input class="inpit-main-form" style="width: 230px;" name="idСhatCore" type="number"
                                 maxlength="3" value="-1001052555938" required />
                         </div>
                     </div>
@@ -142,7 +139,7 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">Ключ доступа к боту</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" style="width: 230px;" name="keyBot" type="text" required />
+                            <input class="inpit-main-form" style="width: 230px;" name="keyBot" type="text" required />
                         </div>
                     </div>
                 </div>
@@ -151,12 +148,12 @@ include_once 'define/header.php';
                     <div class="col-md-5">
                         <div class="col-sm">ID команды в движке</div>
                         <div class="col-sm">
-                            <input class="inpit_mainForm" style="width: 230px;" name="teamId" type="number" required />
+                            <input class="inpit-main-form" style="width: 230px;" name="teamId" type="number" required />
                         </div>
                     </div>
                 </div>
 
-                <div class="row padding_input">
+                <div class="row bottom-main-form">
                     <div class="col-6">
                         <button class="submit" name="selectConfig" type="submit" value="">Сохранить</button>
                         <button class="submit" name="reset" type="reset" value="">Очистить</button>
@@ -177,7 +174,7 @@ include_once 'define/header.php';
             </div>
 
             <div class="row padding_input">
-                <div class="col-4">
+                <div class="col-6">
                     <button class="submit" name="submit" onclick="location.href='../template/tmp_questtools.php'"
                         type="submit" value="">Расчеты уровней</button>
                     <button class="submit" name="submit" onclick="window.open('../script/mirror.php', '_blank');"
@@ -194,9 +191,7 @@ include_once 'define/header.php';
                 </div>
             </div>
 
-            <?php
-include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';
-?>
+            <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';?>
 
         </div>
     </div>
