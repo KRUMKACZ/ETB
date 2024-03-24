@@ -2,7 +2,7 @@
         <div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark slide-bar" >
             <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
                 <svg class="bi me-2" width="40" height="32" fill="currentColor">
-                    <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#bootstrap"></use>
+                    <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#bug-fill"></use>
                 </svg>
                 <span class="fs-4">EnTeleBot Localhost</span>
             </a>
@@ -59,7 +59,7 @@
                 <li>
                     <a href="/template/tmp_parser.php" class="nav-link text-white">
                         <svg class="bi me-2" width="16" height="16" fill="currentColor">
-                            <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#robot"></use>
+                            <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#cpu"></use>
                         </svg>
                         Запустить бота
                     </a>
