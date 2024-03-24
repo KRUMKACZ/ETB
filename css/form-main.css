@@ -31,36 +31,20 @@ input:focus {
 }
 
 button.submit {
-    background-color: #20B2AA;
-    border: 1px solid #147570;
+    background-color: #444b55;
+    border: 1px solid #5d646e;
     font-size: 16px;
-    color: #000;
-    width: 170px;
+    color: #e2e2e2ec;
+    width: 188px;
     height: 35px;
     margin: 0px 0px 0px 0px;
-}
-
-button.bot-start {
-    width: 170px;
-    height: 35px;
-}
-
-button.select-ngrok {
-    width: 344px;
-    height: 35px;
-}
-
-button.submitStat {
-    width: 344px;
-    height: 35px;
-    margin-top: 5px;
 }
 
 button.submit:hover,
 button.submit_cookes:hover,
 button.bot-start:hover {
-    border: 1px solid #056a77;
-    background: #39d8d0;
+    border: 1px solid #444b55;
+    background: #5d646e;
     cursor: pointer;
     outline: none;
 }
@@ -68,8 +52,8 @@ button.bot-start:hover {
 button.submit:active,
 button.submit_cookes:active,
 button.bot-start:active {
-    border: 1px solid #056a77;
-    background: #0ba59d;
+    border: 1px solid #5d646e;
+    background: #444b55;
     outline: none;
 }
 

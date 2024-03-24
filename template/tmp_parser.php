@@ -73,7 +73,9 @@
 </head>
 
 <body>
-    <?php include_once 'define/header.php';?>
+    
+<div class="main">
+        <?php include_once 'define/sidebar.php';?>
 
     <div class="container">
         <div class="row resultPars">
@@ -86,6 +88,8 @@
             </div>
         </div>
     </div>
+    
+</div>
 
 </body>
 

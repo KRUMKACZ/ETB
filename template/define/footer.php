@@ -7,6 +7,7 @@ $vEnTeleBot = '3.4 240324';
         © 2016 - 2024 ARENA.EN.CX New<b>En</b>TeleBot <a href="news.php"><?php echo $vEnTeleBot; ?></a>
     </div>
 </div>
+<script src="../../js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
 
 <!--
 

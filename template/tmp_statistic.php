@@ -26,23 +26,25 @@
 
 <body>
 
-    <?php
-include_once 'define/header.php';
+<?php
 include_once '../script/statistics.php';
 ?>
+
+<div class="main">
+        <?php include_once 'define/sidebar.php';?>
 
     <div class="container">
         <div class="row content_statistic">
             <?php
-$dir = '../files/logFiles/gamesLog/';
-$urlFilesLog = scandir($dir);
-$numFilesLog = count($urlFilesLog);
+                $dir = '../files/logFiles/gamesLog/';
+                $urlFilesLog = scandir($dir);
+                $numFilesLog = count($urlFilesLog);
 
-$urlArray = array();
-for ($i = 2; $i < $numFilesLog; $i++) {
-    $urlArray[] = $dir . $urlFilesLog[$i];
-}
-?>
+                $urlArray = array();
+                for ($i = 2; $i < $numFilesLog; $i++) {
+                    $urlArray[] = $dir . $urlFilesLog[$i];
+                }
+            ?>
             <div class="col-md-6">
                 <form class="myform" name="myform" method="post" action="<?=$_SERVER['self'];?>">
 
@@ -53,12 +55,11 @@ for ($i = 2; $i < $numFilesLog; $i++) {
                         <option></option>
 
                         <?php
-foreach ($urlArray as $value) {
-    echo "<option>" . $value . "</option>";
-}
-?>
+                            foreach ($urlArray as $value) {
+                                echo "<option>" . $value . "</option>";
+                            }
+                        ?>
                         </select>
-
                         <br>
                     </div>
 
@@ -220,11 +221,10 @@ foreach ($urlArray as $value) {
             </div>
         </div>
 
-
         <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php'; ?>
-
     </div>
 
+</div>
 </body>
 
 </html>

@@ -36,9 +36,9 @@
 </head>
 
 <body>
-    <?php include_once 'define/header.php';?>
+<div class="main">
+    <?php include_once 'define/sidebar.php';?>
 
-    <div></div>
     <div class="container">
         <div class="row">
             <form id="form" class="myform" name="selectConfig" method="post" action="../script/formHandler.php">
@@ -139,39 +139,12 @@
 
             </form>
 
-            <div class="row padding_input">
-                <div class="col-6">
-                    <button class="submit select-ngrok" name="submit"
-                        onclick="location.href='../template/tmp_ngrok.php'" type="submit" value="">Установить
-                        NgRok</button>
-                    <button class="submit submitStat" name="submit"
-                        onclick="location.href='../template/tmp_statistic.php'" type="submit" value="">Статистика работы
-                        бота</button>
-                </div>
-            </div>
-
-            <div class="row padding_input">
-                <div class="col-6">
-                    <button class="submit" name="submit" onclick="location.href='../template/tmp_questtools.php'"
-                        type="submit" value="">Расчеты уровней</button>
-                    <button class="submit" name="submit" onclick="window.open('../script/mirror.php', '_blank');"
-                        type="submit" value="">Зеркало</button>
-                </div>
-            </div>
-
-            <div class="row padding_input">
-                <div class="col-6">
-                    <button class="submit bot-start" name="submit" onclick="location.href='../script/createCook.php'"
-                        type="submit" value="">Создать cookes</button>
-                    <button id="timeLog" class="submit bot-start" name="timeLog" type="submit" value="">Запустить
-                        робота</button>
-                </div>
-            </div>
-
             <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';?>
 
         </div>
     </div>
+
+</div>
 
 </body>
 

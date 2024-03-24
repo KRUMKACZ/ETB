@@ -5,6 +5,48 @@ body {
     margin: 0;
 }
 
+.main {
+    display: flex;
+    flex-wrap: nowrap;
+}
+
+.container {
+    margin-left: 320px;
+}
+
+
+.slide-bar {
+    width: 320px;
+    position: fixed;
+    height: 100vh;
+    max-height: 100vh;
+}
+
+.me-2 {
+    color: #be1170;
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show>.nav-link {
+    background-color: #444b55;
+}
+
+.nav>li:hover,
+.nav>li:hover,
+.nav>li:hover {
+    background: #444b55;
+    cursor: pointer;
+    outline: none;
+}
+
+.nav>li:active,
+.nav>li:active,
+.nav>li:active {
+    background: #575f6b;
+    outline: none;
+}
+
+
 .line_top {
     position: relative;
     background-color: #2b2e33;

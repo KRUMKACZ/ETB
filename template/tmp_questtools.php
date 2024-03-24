@@ -22,7 +22,8 @@
 
 <body>
 
-    <?php include_once 'define/header.php'; ?>
+<div class="main">
+        <?php include_once 'define/sidebar.php';?>
 
     <div class="container">
         <div class="row content_one_ngrok">
@@ -49,9 +50,10 @@
             </div>
         </div>
 
-        <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php'; ?>
+        <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';?>
 
     </div>
+</div>
 
 </body>
 
