@@ -6,10 +6,10 @@
     <link rel="icon" type="image/png" href="../image/ico.png" />
     <!-- Latest compiled and minified CSS -->
     <link rel="stylesheet" type="text/css" href="../css/bootstrap.min.css">
-    <link rel="stylesheet" type="text/css" href="../css/form_main.css">
+    <link rel="stylesheet" type="text/css" href="../css/form-main.css">
 
     <!-- Optional theme -->
-    <link rel="stylesheet" type="text/css" href="../css/news_style.css">
+    <link rel="stylesheet" type="text/css" href="../css/news-style.css">
 
     <!-- Новый стиль -->
     <link rel="stylesheet" type="text/css" href="../css/bootstrap-theme.min.css">

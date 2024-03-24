@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../css/bootstrap.min.css">
 
     <!-- Optional theme -->
-    <link rel="stylesheet" href="../css/news_style.css">
+    <link rel="stylesheet" href="../css/news-style.css">
     <link rel="stylesheet" href="../css/ngrok.css">
 
     <!-- Новый стиль -->

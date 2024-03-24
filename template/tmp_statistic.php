@@ -9,7 +9,7 @@
 
     <!-- Optional theme -->
     <link rel="stylesheet" href="../css/statistic.css">
-    <link rel="stylesheet" href="../css/news_style.css">
+    <link rel="stylesheet" href="../css/news-style.css">
 
     <!-- Новый стиль -->
     <link rel="stylesheet" href="../css/bootstrap-theme.min.css">

@@ -40,27 +40,6 @@ function sendUserBonusCode($text, $chatId, $levelNumber, $levelId)
         requestToTelegram($data);
     }
 
-    
-/////////////////////////////////////////////////////////////////////////////////////
-// Логирование  
-/*
-   function teleToLog($log) {
-        $myFile = './files/log.txt';
-        $fh = fopen($myFile, 'a') or die('can\'t open file');
-        if ((is_array($log)) or (is_object($log)) or $log) {
-            $updateArray = print_r($log, TRUE);
-            fwrite($fh, $updateArray . "\n");
-        } else {
-            fwrite($fh, $log . "Лог пуст!" . "\n");
-        }
-        fclose($fh);
-    }
-    teleToLog($json);
-*/
- // Логирование   
- /////////////////////////////////////////////////////////////////////////////////////
-
-
     exit();
 }
 
