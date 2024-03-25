@@ -57,7 +57,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="/template/tmp_parser.php" class="nav-link text-white">
+                    <a href="#" id="startGame" class="nav-link text-white">
                         <svg class="bi me-2" width="16" height="16" fill="currentColor">
                             <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#cpu"></use>
                         </svg>

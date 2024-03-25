@@ -1,9 +1,5 @@
-.content_one_ngrok {
+.content-ngrok {
     padding: 20px 0px 0px 0px;
-}
-
-.content_two_ngrok {
-    padding: 30% 0px 0px 0px;
 }
 
 .input {
@@ -17,17 +13,12 @@
     outline: none;
 }
 
-input:focus {
-    border: 1px solid yellow;
-    outline: none;
-}
-
 .send_buttom {
-    background-color: yellow;
+    background-color: #5d646e;
     border: 0px;
     font-size: 18px;
     font-weight: bold;
     color: black;
-    width: 359px;
+    width: 380px;
     height: 40px;
 }

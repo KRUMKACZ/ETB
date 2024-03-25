@@ -5,38 +5,22 @@
     <title>Настройка робота</title>
     <link rel="icon" type="image/png" href="../image/ico.png" />
 
-    <link rel="stylesheet" type="text/css" href="../css/form-main.css">
-
-    <!-- Latest compiled and minified CSS -->
+    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../css/bootstrap.min.css">
 
-    <!-- Optional theme -->
-    <link rel="stylesheet" href="../css/news-style.css">
-
-    <!-- Новый стиль -->
+    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
 
+    <!-- Optional own CSS -->
+    <link rel="stylesheet" href="../css/common-style.css">
+
     <!-- Latest compiled and minified JavaScript -->
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
     <script src="../js/autoUrl.js"></script>
-
-    <script>
-    $(document).on('click', '#timeLog', function() {
-        $.ajax({
-            url: '../function/timeGameLog.php',
-            cache: false,
-            success: function(data) {
-                location.href = '../template/tmp_parser.php';
-            }
-        });
-    });
-    </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
 
 </head>
 
 <body>
-<div class="main">
     <?php include_once 'define/sidebar.php';?>
 
     <div class="container">
@@ -138,14 +122,11 @@
                 </div>
 
             </form>
-
-            <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';?>
-
         </div>
     </div>
 
-</div>
-
+    <?php include_once $_SERVER['DOCUMENT_ROOT'] . '../template/define/footer.php';?>
+    <script src="../js/commonScripts.js"></script>
 </body>
 
 </html>

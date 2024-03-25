@@ -249,16 +249,16 @@ $writeLog->write($timeLog); // Перезапись статуса подска�
 ?>
 
 <div class="row content-parser">
-    <div class="col-sm-2">
+    <div class="col-2">
         Уровень движка:
     </div>
-    <div class="col-sm-1">
+    <div class="col-1">
         <?php echo $levelNumber; ?>
     </div>
-    <div class="col-sm-2">
+    <div class="col-2">
         Статус игры:
     </div>
-    <div class="col-sm-7">
+    <div class="col-7">
         <div id="ajax"></div>
         <?php echo '<div class="event">' . $event . '</div>'; ?>
     </div>

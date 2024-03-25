@@ -2,17 +2,18 @@
 <html>
 
 <head>
-    <title>EnTeleBot</title>
+    <title>Статистика работы бота</title>
     <link rel="icon" type="image/png" href="../image/ico.png" />
-    <!-- Latest compiled and minified CSS -->
+
+    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../css/bootstrap.min.css">
 
-    <!-- Optional theme -->
-    <link rel="stylesheet" href="../css/statistic.css">
-    <link rel="stylesheet" href="../css/news-style.css">
-
-    <!-- Новый стиль -->
+    <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
+
+    <!-- Optional own CSS -->
+    <link rel="stylesheet" href="../css/common-style.css">
+    <link rel="stylesheet" href="../css/statistic.css">
 
     <!-- Latest compiled and minified JavaScript -->
     <script src="../js/bootstrap.min.js"></script>
@@ -26,25 +27,21 @@
 
 <body>
 
-<?php
-include_once '../script/statistics.php';
-?>
-
-<div class="main">
-        <?php include_once 'define/sidebar.php';?>
+    <?php include_once '../script/statistics.php';?>
+    <?php include_once 'define/sidebar.php';?>
 
     <div class="container">
         <div class="row content_statistic">
-            <?php
-                $dir = '../files/logFiles/gamesLog/';
-                $urlFilesLog = scandir($dir);
-                $numFilesLog = count($urlFilesLog);
+                <?php
+$dir = '../files/logFiles/gamesLog/';
+$urlFilesLog = scandir($dir);
+$numFilesLog = count($urlFilesLog);
 
-                $urlArray = array();
-                for ($i = 2; $i < $numFilesLog; $i++) {
-                    $urlArray[] = $dir . $urlFilesLog[$i];
-                }
-            ?>
+$urlArray = array();
+for ($i = 2; $i < $numFilesLog; $i++) {
+    $urlArray[] = $dir . $urlFilesLog[$i];
+}
+?>
             <div class="col-md-6">
                 <form class="myform" name="myform" method="post" action="<?=$_SERVER['self'];?>">
 
@@ -54,11 +51,11 @@ include_once '../script/statistics.php';
                         <select class="select" name="arrayLog" />
                         <option></option>
 
-                        <?php
-                            foreach ($urlArray as $value) {
-                                echo "<option>" . $value . "</option>";
-                            }
-                        ?>
+                            <?php
+foreach ($urlArray as $value) {
+    echo "<option>" . $value . "</option>";
+}
+?>
                         </select>
                         <br>
                     </div>
@@ -220,11 +217,10 @@ include_once '../script/statistics.php';
                 </script>
             </div>
         </div>
-
-        <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php'; ?>
     </div>
 
-</div>
+    <?php include_once $_SERVER['DOCUMENT_ROOT'] . '../template/define/footer.php';?>
+    <script src="../js/commonScripts.js"></script>
 </body>
 
 </html>
