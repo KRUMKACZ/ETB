@@ -92,7 +92,8 @@ class jsonParser
     public function formatText($textForFormat)
     {
 
-        $filtrImage = '|<img.*?src=["\']*([\S]+)["\'].*?>|si'; // #<img.*?src=["\']*([\S]+)["\'].*? //>#si
+        $filtrImage = '|<img.*?src=["\\\ \']*([\S]+).*["\'].*?>|si'; // #<img.*?src=["\']*([\S]+)["\'].*? //>#si
+        // В регулярное выражение добавлено \\\
         preg_match_all($filtrImage, $textForFormat, $this->urlImage); // Парсим ссылки на картинку из текста
         $this->countURLimage = count($this->urlImage[1]); // Подсчтитываем кол-во картинок в тексте
 

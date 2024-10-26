@@ -1,3 +1,2 @@
-<?php  
-include_once 'template/tmp_main.php';
-?>
+<?php
+include_once 'template/tmp_index.php';

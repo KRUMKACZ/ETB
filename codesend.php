@@ -176,7 +176,7 @@ if ($chatId == -4075794597) { // Отправка информационного
         requestToTelegram($data);
     }
 } elseif ($onOffBonus == 'on') { // Включение отправки кодов в основное поле
-    if ($chatId == $idGameChat or $chatId == '50159336') { //Проверка входящего запроса из чата игры или из личного чата
+    if ($chatId == $idGameChat) { //Проверка входящего запроса из чата игры или из личного чата
         if ($hasAnswerBlock == false and !$replyToMessage) { // Проверка на блокировку и цитирование в чате
             sendUserCode($text, $chatId, $levelNumber, $levelId);
         }

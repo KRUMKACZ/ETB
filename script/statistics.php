@@ -1,123 +1,136 @@
 <?php
 
-  $urlLog = ($_POST['arrayLog']);
-  preg_match('|\d+|', $urlLog, $idGameTimeLog);
+$urlLog = ($_POST['arrayLog']);
+preg_match('|\d+|', $urlLog, $idGameTimeLog);
 
-  if ($urlLog != NULL) {
+if ($urlLog != null) {
 
-      $arrayLog = file($urlLog, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
-      $resultCount = count($arrayLog);
+    $arrayLog = file($urlLog, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
+    $resultCount = count($arrayLog);
 
-      foreach ($arrayLog as $value) {
-        if ($value >= 0.01 and $value < 0.2) {
-          $result01++;
-        } 
-        if ($value >= 0.2 and $value < 0.3) {
-          $result02++;
-        } 
-        if ($value >= 0.3 and $value < 0.4) {
-          $result03++;
-        } 
-        if ($value >= 0.4 and $value < 0.5) {
-          $result04++;
-        }
-        if ($value >= 0.5 and $value < 0.6) {
-          $result05++;
-        }
-        if ($value >= 0.6 and $value < 0.7) {
-          $result06++;
-        }
-        if ($value >= 0.7 and $value < 0.8) {
-          $result07++;
-        }
-        if ($value >= 0.8 and $value < 0.9) {
-          $result08++;
-        }
-        if ($value >= 0.9 and $value < 1) {
-          $result09++;
-        }
-        if ($value >= 1 and $value < 1.5) {
-          $result115++;
-        }
-        if ($value >= 1.5 and $value < 2) {
-          $result1152++;
-        }
-        if ($value >= 2) {
-          $result2++;
-        }
-      }
-  } elseif ($urlLog == '') {}
-
-
-  if ($urlLog != NULL) {
-
-      foreach ($arrayLog as $value) {
+    foreach ($arrayLog as $value) {
         $resultRound = round($value, 1); // Округление до 2х знаков
 
-        if ($resultRound <= 0.1) {
-          $var01++;
+        if ($value >= 0.01 and $value < 0.2) {
+            $workingTime_01++;
+            if ($resultRound <= 0.1) {
+                $roundTime_01++;
+            } else {
+                $roundTime_02++;
+            }
         }
-        if ($resultRound == 0.2) {
-          $var02++;
-        } 
-        if ($resultRound == 0.3) {
-          $var03++;
-        } 
-        if ($resultRound == 0.4) {
-          $var04++;
+        if ($value >= 0.2 and $value < 0.3) {
+            $workingTime_02++;
+            if ($resultRound == 0.2) {
+                $roundTime_02++;
+            } else {
+                $roundTime_03++;
+            }
         }
-        if ($resultRound == 0.5) {
-          $var05++;
+        if ($value >= 0.3 and $value < 0.4) {
+            $workingTime_03++;
+            if ($resultRound == 0.3) {
+                $roundTime_03++;
+            } else {
+                $roundTime_04++;
+            }
         }
-        if ($resultRound == 0.6) {
-          $var06++;
+        if ($value >= 0.4 and $value < 0.5) {
+            $workingTime_04++;
+            if ($resultRound == 0.4) {
+                $roundTime_04++;
+            } else {
+                $roundTime_05++;
+            }
         }
-        if ($resultRound == 0.7) {
-          $var07++;
+        if ($value >= 0.5 and $value < 0.6) {
+            $workingTime_05++;
+            if ($resultRound == 0.5) {
+                $roundTime_05++;
+            } else {
+                $roundTime_06++;
+            }
         }
-        if ($resultRound == 0.8) {
-          $var08++;
+        if ($value >= 0.6 and $value < 0.7) {
+            $workingTime_06++;
+            if ($resultRound == 0.6) {
+                $roundTime_06++;
+            } else {
+                $roundTime_07++;
+            }
         }
-        if ($resultRound == 0.9) {
-          $var09++;
+        if ($value >= 0.7 and $value < 0.8) {
+            $workingTime_07++;
+            if ($resultRound == 0.7) {
+                $roundTime_07++;
+            } else {
+                $roundTime_08++;
+            }
         }
-        if ($resultRound >= 1 and $resultRound < 1.5) {
-          $var115++;
+        if ($value >= 0.8 and $value < 0.9) {
+            $workingTime_08++;
+            if ($resultRound == 0.8) {
+                $roundTime_08++;
+            } else {
+                $roundTime_09++;
+            }
         }
-        if ($resultRound >= 1.5) {
-          $var1152++;
+        if ($value >= 0.9 and $value < 1) {
+            $workingTime_09++;
+            if ($resultRound == 0.9) {
+                $roundTime_09++;
+            } else {
+                $roundTime_10++;
+            }
+        }
+        if ($value >= 1 and $value < 1.5) {
+            $workingTime_10++;
+            if ($resultRound >= 1 and $resultRound < 1.5) {
+                $roundTime_10++;
+            } else {
+                $roundTime_11++;
+            }
+        }
+        if ($value >= 1.5 and $value < 2) {
+            $workingTime_11++;
+            if ($resultRound >= 1.5) {
+                $roundTime_11++;
+            }
+        }
+        if ($value >= 2) {
+            $workingTime_12++;
         }
 
-        $procent01 = round((($var01 / $resultCount) * 100), 2);
-        $procent02 = round((($var02 / $resultCount) * 100), 2);
-        $procent03 = round((($var03 / $resultCount) * 100), 2);
-        $procent04 = round((($var04 / $resultCount) * 100), 2);
-        $procent05 = round((($var05 / $resultCount) * 100), 2);
-        $procent06 = round((($var06 / $resultCount) * 100), 2);
-        $procent07 = round((($var07 / $resultCount) * 100), 2);
-        $procent08 = round((($var08 / $resultCount) * 100), 2);
-        $procent09 = round((($var09 / $resultCount) * 100), 2);
-        $procent115 = round((($var115 / $resultCount) * 100), 2);
-        $procent1152 = round((($var1152 / $resultCount) * 100), 2);
-      }
-  } elseif ($urlLog == '') {}
-   
+        $frequencyRange_01 = round((($roundTime_01 / $resultCount) * 100), 2);
+        $frequencyRange_02 = round((($roundTime_02 / $resultCount) * 100), 2);
+        $frequencyRange_03 = round((($roundTime_03 / $resultCount) * 100), 2);
+        $frequencyRange_04 = round((($roundTime_04 / $resultCount) * 100), 2);
+        $frequencyRange_05 = round((($roundTime_05 / $resultCount) * 100), 2);
+        $frequencyRange_06 = round((($roundTime_06 / $resultCount) * 100), 2);
+        $frequencyRange_07 = round((($roundTime_07 / $resultCount) * 100), 2);
+        $frequencyRange_08 = round((($roundTime_08 / $resultCount) * 100), 2);
+        $frequencyRange_09 = round((($roundTime_09 / $resultCount) * 100), 2);
+        $frequencyRange_10 = round((($roundTime_10 / $resultCount) * 100), 2);
+        $frequencyRange_11 = round((($roundTime_11 / $resultCount) * 100), 2);
 
-  if ($urlLog != NULL) {
-    $summ = array_sum($arrayLog);         
+    }
+} elseif ($urlLog == '') {}
+
+if ($urlLog != null) {
+    $summ = array_sum($arrayLog);
     $m = $summ / $resultCount;
-    $m = round($m, 2); // Среднее значение
-    
+    $averageValue = round($m, 2); // Среднее значение
+
     $dispersionArray = array();
     foreach ($arrayLog as $value) {
-          $dispersionArray[] = pow($value - $m, 2 );
+        $dispersionArray[] = pow($value - $averageValue, 2);
     }
-    $summDispersionArray = array_sum($dispersionArray); 
+    $summDispersionArray = array_sum($dispersionArray);
     $dispersion = round($summDispersionArray / ($resultCount - 1), 4); // Дисперсия
-    $rO = round(sqrt($dispersion), 2); // Среднеквадратическое отклонение
-  } elseif ($urlLog == '') {}
+    $standardDeviation = round(sqrt($dispersion), 2); // Среднеквадратическое отклонение
+} elseif ($urlLog == '') {}
 
-  if ($urlLog != NULL) {
+if ($urlLog != null) {
     $fileData = "../files/logFiles/timeGameLog/timeGameLog_$idGameTimeLog[0].txt";
     $timeStartFinishGame = file($fileData, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
 
@@ -133,7 +146,32 @@
     $resultSec = $day + $h + $i + $s;
     $estimatedIt = round($resultSec / 1, 0);
 
-  } elseif ($urlLog == '') {}
+} elseif ($urlLog == '') {}
 
-?>
-
+echo json_encode(array(
+    'workingTime_01' => $workingTime_01,
+    'workingTime_02' => $workingTime_02,
+    'workingTime_03' => $workingTime_03,
+    'workingTime_04' => $workingTime_04,
+    'workingTime_05' => $workingTime_05,
+    'workingTime_06' => $workingTime_06,
+    'workingTime_07' => $workingTime_07,
+    'workingTime_08' => $workingTime_08,
+    'workingTime_09' => $workingTime_09,
+    'workingTime_10' => $workingTime_10,
+    'workingTime_11' => $workingTime_11,
+    'workingTime_12' => $workingTime_12,
+    'frequencyRange_01' => $frequencyRange_01,
+    'frequencyRange_02' => $frequencyRange_02,
+    'frequencyRange_03' => $frequencyRange_03,
+    'frequencyRange_04' => $frequencyRange_04,
+    'frequencyRange_05' => $frequencyRange_05,
+    'frequencyRange_06' => $frequencyRange_06,
+    'frequencyRange_07' => $frequencyRange_07,
+    'frequencyRange_08' => $frequencyRange_08,
+    'frequencyRange_09' => $frequencyRange_09,
+    'frequencyRange_10' => $frequencyRange_10,
+    'frequencyRange_11' => $frequencyRange_11,
+    'averageValue' => $averageValue,
+    'standardDeviation' => $standardDeviation,
+));
