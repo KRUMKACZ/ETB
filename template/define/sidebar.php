@@ -1,4 +1,4 @@
-<div class="d-flex flex-column flex-shrink-0 p-3 text-white bg-dark slide-bar">
+
   <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
     <svg class="bi me-2" width="40" height="32" fill="currentColor">
       <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#bug-fill"></use>
@@ -80,4 +80,3 @@
       <li><a class="dropdown-item" href="#">Выйти</a></li>
     </ul>
   </div>
-</div>

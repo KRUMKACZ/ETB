@@ -6,10 +6,8 @@
     <link rel="icon" type="image/png" href="../image/ico.png" />
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
-
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
+    <link rel="stylesheet" href="../css/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/bootstrap/bootstrap-theme.min.css">
 
     <!-- Optional own CSS -->
     <link rel="stylesheet" href="../css/common-style.css">
@@ -18,8 +16,8 @@
     <link rel="stylesheet" href="../css/remodal.css">
 
     <!-- Latest compiled and minified JavaScript -->
+    <script src="../js/bootstrap/bootstrap.min.js"></script>
     <script src="../js/autoUrl.js"></script>
-    <script src="../js/bootstrap.min.js"></script>
     <script src="../js/sweetalert.js"></script>
     <script src="../js/post_header.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
@@ -47,23 +45,26 @@
 </script>
 
 <body>
+
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-md-3 col-lg-2 d-md-block sidebar collapse">
-                <div class="position-sticky pt-3">
+        <div class="row flex-nowrap">
+
+            <div class="col-auto col-md-3 col-xl-2 px-sm-2 d-md-block sidebar collapse sidebar-1">
+                <div class="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white min-vh-100 bg-dark slide-bar">
                     <?php include_once 'define/sidebar.php';?>
                 </div>
             </div>
 
-            <div class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="col py-3">
                 <!--Body content-->
-                <div id="content-ajax" class="row container-padding">
+                <div id="content-ajax" class="container-padding">
                 </div>
                 <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php';?>
             </div>
         </div>
     </div>
-    <script src="../../js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <script src="../../js/bootstrap/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
     <script src="../js/commonScripts.js"></script>
 </body>
 </html>

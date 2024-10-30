@@ -1,9 +1,9 @@
 EnTeleBot
 Viruss1850
-https://kuzbass.en.cx/gameengines/encounter/play/78172?json=1
-https://kuzbass.en.cx/
--1002185133973
+https://arena.en.cx/gameengines/encounter/play/69094?json=1
+https://arena.en.cx/
 -1001052555938
-https://kuzbass.en.cx/gameengines/encounter/play/78172
-78172
+-1001052555938
+https://arena.en.cx/gameengines/encounter/play/69094
+69094
 000000
