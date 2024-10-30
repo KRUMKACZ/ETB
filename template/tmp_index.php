@@ -7,7 +7,7 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="../css/bootstrap/bootstrap.min.css">
-    <link rel="stylesheet" href="../css/bootstrap/bootstrap-theme.min.css">
+    <link rel="stylesheet" href="../css/bootstrap/bootstrap.rtl.min.css">
 
     <!-- Optional own CSS -->
     <link rel="stylesheet" href="../css/common-style.css">
@@ -20,7 +20,7 @@
     <script src="../js/autoUrl.js"></script>
     <script src="../js/sweetalert.js"></script>
     <script src="../js/post_header.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
 </head>
 
 <script>
