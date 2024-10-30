@@ -1,14 +1,13 @@
 body {
-    font-family: 'Century Gothic', 'FontAwesome', sans-serif;
-    background-color: #33363d;
-    color: white;
-    margin: 0;
+    font-family: "Century Gothic", "FontAwesome", sans-serif !important;
+    background-color: #33363d !important;
+    color: white !important;
+    margin: 0 !important;
 }
 
 .container-padding {
     padding: 20px 0px 0px 0px;
 }
-
 
 .slide-bar {
     position: fixed;
@@ -17,7 +16,7 @@ body {
     left: 0;
     z-index: 100;
     padding: 48px 0 0;
-    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.1);
 }
 
 .sidebar-1 {
@@ -29,38 +28,37 @@ body {
 }
 
 .nav-pills .nav-link.active,
-.nav-pills .show>.nav-link {
+.nav-pills .show > .nav-link {
     background-color: #444b55;
 }
 
-.nav>li:hover,
-.nav>li:hover,
-.nav>li:hover {
+.nav > li:hover,
+.nav > li:hover,
+.nav > li:hover {
     background: #444b55;
     cursor: pointer;
     outline: none;
     border-radius: 6px;
 }
 
-.nav>li:active,
-.nav>li:active,
-.nav>li:active {
+.nav > li:active,
+.nav > li:active,
+.nav > li:active {
     background: #575f6b;
     outline: none;
 }
 
-
 .line_top {
     position: relative;
     background-color: #2b2e33;
-    border-bottom: 1px #4F545F solid;
+    border-bottom: 1px #4f545f solid;
     width: 100%;
     height: 100px;
     padding: 1px 0px 3px 20px;
 }
 
 .text_logo {
-    color: #EEEEEE;
+    color: #eeeeee;
     font-size: 24px;
     width: 600px;
     height: 30px;
@@ -125,7 +123,7 @@ body {
 .setting-form input {
     color: #777777;
     height: 24px;
-    border: 1px solid #BBBBBB;
+    border: 1px solid #bbbbbb;
     padding: 1px 20px 1px 10px;
     font-weight: bold;
     font-size: 16px;
@@ -136,21 +134,21 @@ body {
 }
 
 input:focus {
-    border: 1px solid #CF003F;
+    border: 1px solid #cf003f;
     outline: none;
 }
 
 .setting-form input:focus:invalid,
 .setting-form textarea:focus:invalid {
     background: #fff url(../image/invalid.png) no-repeat 98% center;
-    border: 1px solid #CF003F;
+    border: 1px solid #cf003f;
     outline: none;
 }
 
 .setting-form input:focus:valid,
 .setting-form textarea:focus:valid {
     background: #fff url(../image/valid.png) no-repeat 98% center;
-    border: 1px solid #5CD053;
+    border: 1px solid #5cd053;
     outline: none;
 }
 
@@ -185,7 +183,7 @@ button.bot-start:active {
     outline: none;
 }
 
-input[type=number] {
+input[type="number"] {
     -moz-appearance: textfield;
 }
 
