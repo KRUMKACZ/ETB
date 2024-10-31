@@ -6,7 +6,7 @@ body {
 }
 
 .container-padding {
-    padding: 20px 0px 0px 0px;
+    padding: 0px 0px 0px 20px;
 }
 
 .slide-bar {
@@ -21,6 +21,7 @@ body {
 
 .sidebar-1 {
     min-width: 310px;
+    max-width: 310px;
 }
 
 .me-2 {
@@ -46,6 +47,10 @@ body {
 .nav > li:active {
     background: #575f6b;
     outline: none;
+}
+
+.dropdown-item {
+    text-align: left;
 }
 
 .line_top {
@@ -114,8 +119,11 @@ body {
     height: 50px;
 }
 
-.fotterStyle {
-    padding: 50px 0px 20px 40px;
+.copyright {
+    padding: 0px 0px 0px 0px;
+    word-break: break-all;
+    max-width: 285px;
+    font-size: 12px;
 }
 
 /* Style main file */

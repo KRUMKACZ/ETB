@@ -1,4 +1,3 @@
-
   <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto text-white text-decoration-none">
     <svg class="bi me-2" width="40" height="32" fill="currentColor">
       <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#bug-fill"></use>
@@ -64,6 +63,11 @@
       </a>
     </li>
   </ul>
+
+  <div id="copyright" class="copyright">
+          © 2016 - 2024 ARENA.EN.CX <a href="/template/define/news.php"><?php echo $vEnTeleBot; ?></a>
+  </div>
+
   <hr>
   <div class="dropdown">
     <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
