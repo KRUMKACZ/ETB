@@ -6,27 +6,23 @@ $(function() {
         $.ajax({
             url: '../script/main.php',
             cache: false,
-            timeout: 3500,
+            timeout: 2500,
             success: function(data) {
                 $("#result").html(data);
-                clearTimeout(timerId);
+                clearTimeout(controlTimerId);
                 timer();
             },
             error: function(xhr) {
-                //alert("Ошибка: " + xhr.status + " " + xhr.statusText);
+                alert("Ошибка: " + xhr.status + " " + xhr.statusText);
             }
         });
 
         ////////////////////////////////////////////////////////////////////////
-        // Контр таймер
+        // Контр таймер при тайм-ауте
 
-        function reloadLocation() {
-            location.reload(true);
-            //alert("Контр таймер"); // УБРАТЬ СООБЩЕНИЕ ПОСЛЕ ТЕСТИРОВАНИЯ СКРИПТА!!!!!!!!!!
-        }
-        var timerId = setTimeout(AjaxContent, 4000); // reloadLocation
+        var controlTimerId = setTimeout(AjaxContent, 3000); // reloadLocation
 
-        // Контр таймер
+        // Контр таймер при тайм-ауте
         ////////////////////////////////////////////////////////////////////////
         //return false;
     }
@@ -39,11 +35,10 @@ $(function() {
 </script>
 <!-- Timer -->
 
-<div id="result">
+<div id="result" class="result">
 </div>
 
 <div class="row">
     <div class="col-6">
-        <button id="endGame" class="submit submit-stop-monitoring" name="timeLog" type="submit" value="">Остановить
-            мониторинг</button>
+        <button id="endGame" class="submit submit-stop-monitoring" name="timeLog" type="submit" value="">Остановить мониторинг</button>
     </div>
