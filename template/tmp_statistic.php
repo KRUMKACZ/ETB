@@ -134,10 +134,10 @@ for ($i = 2; $i < $numFilesLog; $i++) {
                 <select class="select" name="arrayLog">
                     <option></option>
                     <?php
-foreach ($urlArray as $value) {
-    echo "<option>" . $value . "</option>";
-}
-?>
+                        foreach ($urlArray as $value) {
+                             echo "<option>" . $value . "</option>";
+                        }
+                    ?>
                 </select>
                 <br>
             </div>

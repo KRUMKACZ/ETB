@@ -39,7 +39,12 @@ function userRequestCommand($text, $chatId)
 
         case '/info': // Информация по игре
         case '/info@' . NAME_BOT:
-            $data['text'] = '⚠️ Всем привет! Информация по игре отсутствует';
+            /*$data['text'] = '⚠️ Всем привет! Информация по игре отсутствует';*/
+            $data = array(
+                'chat_id' => $chatId,
+                'message_thread_id' => 215, // Параметр для отдельной ветки чата
+                'text' => 'Информация по игре отсутствует',
+            );
             requestToTelegram($data);
             break;
 

@@ -15,6 +15,14 @@
       </a>
     </li>
     <li>
+      <a href="/template/define/aut_logs.php" class="nav-link text-white">
+        <svg class="bi me-2" width="16" height="16" fill="currentColor">
+          <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#box-arrow-in-right"></use>
+        </svg>
+        Лог авторизаций
+      </a>
+    </li>
+    <li>
       <a href="/template/tmp_ngrok.php" class="nav-link text-white">
         <svg class="bi me-2" width="16" height="16" fill="currentColor">
           <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#wrench"></use>
@@ -75,12 +83,11 @@
       <strong>EnTeleBot</strong>
     </a>
     <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
-      <li><a class="dropdown-item" href="#">Новый проект...</a></li>
       <li><a class="dropdown-item" href="#">Настройка</a></li>
       <li><a class="dropdown-item" href="#">Профиль</a></li>
       <li>
         <hr class="dropdown-divider">
       </li>
-      <li><a class="dropdown-item" href="#">Выйти</a></li>
+      <li><a class="dropdown-item" href="logout.php">Выйти</a></li>
     </ul>
   </div>
