@@ -17,6 +17,9 @@ jobs:
           persist-credentials: false
       - run: |
           php -v
+          php bin/check-php.php --runtime-only
           php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 && extension_loaded("mbstring") && extension_loaded("curl") ? 0 : 1);'
           find . -name '*.php' -type f -print0 | xargs -0 -n1 php -d error_reporting=-1 -l
           php -d error_reporting=-1 tests/game_rules.php
+          php -d error_reporting=-1 tests/php84.php
+          php -d error_reporting=-1 tests/monitor.php

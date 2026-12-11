@@ -8,7 +8,9 @@
     }
 
     // Чтение содержимого файла
-    $logs = file_get_contents($logFile);
+    $logs = file_get_contents($logFile) ?: '';
+    $logs = preg_replace('/ \| Password:.*$/m', '', $logs);
+    $logs = htmlspecialchars($logs, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
     // Разбиение на строки
     $logEntries = explode("\n", trim($logs));

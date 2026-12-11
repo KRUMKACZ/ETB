@@ -6,7 +6,7 @@ function fetchPage($url, $isResource = false) {
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_setopt($ch, CURLOPT_USERAGENT, $config['user_agent']);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $config['headers']);
     
     // Куки для авторизации
     curl_setopt($ch, CURLOPT_COOKIEFILE, $config['cookie_file']);
@@ -17,6 +17,10 @@ function fetchPage($url, $isResource = false) {
     }
 
     $response = curl_exec($ch);
+    if (!is_string($response)) {
+        http_response_code(502);
+        return '';
+    }
 
     // Если это ресурс, нужно убрать заголовки HTTP
     if ($isResource) {

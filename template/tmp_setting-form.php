@@ -5,7 +5,7 @@
     <div class="col-md-8">
       <div class="col-sm">Логин [по умолчанию EnTeleBot]</div>
       <div class="col-sm">
-        <input class="inpit-main-form" name="login" type="text" maxlength="20" value="EnTeleBot" required />
+        <input class="inpit-main-form" name="login" type="text" maxlength="20" value="" required />
       </div>
     </div>
   </div>
@@ -14,7 +14,7 @@
     <div class="col-md-8">
       <div class="col-sm">Пароль</div>
       <div class="col-sm">
-        <input class="inpit-main-form" name="password" type="password" maxlength="20" value="Viruss1850" required />
+        <input class="inpit-main-form" name="password" type="password" maxlength="20" value="" required />
       </div>
     </div>
   </div>
@@ -68,7 +68,7 @@
     <div class="col-md-8">
       <div class="col-sm">Ключ доступа к боту</div>
       <div class="col-sm">
-        <input class="inpit-main-form" name="keyBot" type="text" value="13kApp" required />
+        <input class="inpit-main-form" name="keyBot" type="text" value="" required />
       </div>
     </div>
   </div>

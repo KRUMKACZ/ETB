@@ -1,8 +1,13 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    return;
+}
 set_time_limit(0);
 $runnerLock = fopen(__DIR__ . '/../files/runner.lock', 'c');
 if (!$runnerLock || !flock($runnerLock, LOCK_EX | LOCK_NB)) {
-    return;
+    fwrite(STDERR, "ETB: runner.lock unavailable or already held.\n");
+    exit(1);
 }
 
 while (true) {

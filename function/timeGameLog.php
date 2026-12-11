@@ -1,6 +1,9 @@
 <?php
 $fileData = '../files/data.txt';
-$fileDataArray = file($fileData, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
+$fileDataArray = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : []; // Вносим данный из файла в массив
+if (!isset($fileDataArray[7])) {
+    return;
+}
 $numberGame = $fileDataArray[7];
 
 function teleToLog($numberGame)

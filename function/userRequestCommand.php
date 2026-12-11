@@ -12,7 +12,7 @@ function userRequestCommand($text, $chatId)
 {
 
     global $newUser, $exitUser, $jsonObj, $replyToMessageId;
-    $config = 'files/config.txt';
+    $config = __DIR__ . '/../files/config.txt';
 
     $cipher = array();
     $cipher[] = 'http://fotohost.by/images/2017/07/27/morze_code.jpg';
@@ -78,14 +78,14 @@ function userRequestCommand($text, $chatId)
 
         case '': // Приветствие при добавлении пользователя
             if ($exitUser != null) {
-                require_once 'arrays/answersBot.php';
+                require __DIR__ . '/../arrays/answersBot.php';
                 $randNum = mt_rand(0, $quoteExitCount);
                 $data['text'] = $quoteExit[$randNum];
                 $data['reply_to_message_id'] = $replyToMessageId;
 
                 requestToTelegram($data);
             } elseif ($newUser != null) {
-                require_once 'arrays/answersBot.php';
+                require __DIR__ . '/../arrays/answersBot.php';
                 $randNum = mt_rand(0, $quoteCount);
 
                 if ($newUser == "WilSoN684") {

@@ -12,6 +12,12 @@ function autoloder($class)
 
 spl_autoload_register('autoloder'); // Загружаем автолодер для классов
 
+foreach (['login', 'password', 'serverGame', 'nomberGame', 'nomberLevel', 'idСhat', 'idСhatCore', 'keyBot', 'teamId'] as $field) {
+    if (!is_string($_POST[$field] ?? null) || preg_match('/[\r\n]/', $_POST[$field])) {
+        echo json_encode(['msg' => 'ERROR']);
+        return;
+    }
+}
 $login = ($_POST['login']); // Логин
 $password = ($_POST['password']); // Пароль
 $serverGame = ($_POST['serverGame']); // Сервер игры
@@ -22,11 +28,13 @@ $idСhatCore = ($_POST['idСhatCore']); // ID штабного чата Telegram
 $keyBot = ($_POST['keyBot']); // Ключ доступа к боту
 $teamId = ($_POST['teamId']); // Id команды в движке
 
+$serverGame = rtrim($serverGame, '/') . '/';
 $linkJson = $serverGame . "gameengines/encounter/play/" . $nomberGame . "?json=1";
 $linkGame = $serverGame . "gameengines/encounter/play/" . $nomberGame;
 $date = array($login, $password, $linkJson, $serverGame, $idСhat, $idСhatCore, $linkGame, $nomberGame, $teamId);
 
-if (in_array($keyBot, $dataKeyBot)) {
+if (is_array($dataKeyBot ?? null) && in_array($keyBot, $dataKeyBot)
+    && $login !== '' && $password !== '' && $serverGame !== '/' && ctype_digit($nomberGame) && $idСhat !== '') {
     $linkFileData = '../files/data.txt'; // Адрес файла
     $writeArrayData = new fWriteDb($linkFileData); // Создаем экземпляр класса и передаем ему адрес файла
     $writeArrayData->writeArray($date); // Записываем номер уровня в файл

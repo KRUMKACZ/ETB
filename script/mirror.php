@@ -2,7 +2,10 @@
 
 include_once '../config/brauserConfig.php';
 $fileData = '../files/data.txt';
-$fileDataArray = file($fileData, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
+$fileDataArray = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : []; // Вносим данный из файла в массив
+if (empty($fileDataArray[6])) {
+    return;
+}
 $url = $fileDataArray[6]; // Получаем ссылку на Json движка из массива
 
 $request = curl_init('http://etb/script/proxy.php');

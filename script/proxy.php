@@ -160,7 +160,7 @@ class Proxy
             Proxy::exitWithError("($code) $message in $file at line $line");
         }, E_ALL);
 
-        set_exception_handler(function (Exception $ex) {
+        set_exception_handler(function (Throwable $ex) {
             Proxy::exitWithError("{$ex->getMessage()} in {$ex->getFile()} at line {$ex->getLine()}");
         });
     }
@@ -309,18 +309,12 @@ class Proxy
             $data = array();
 
             if (!empty($_FILES)) {
-                if (!static::hasCURLFileSupport()) {
-                    curl_setopt($request, CURLOPT_SAFE_UPLOAD, false);
-                }
-
                 foreach ($_FILES as $fileName => $file) {
-                    $filePath = realpath($file['tmp_name']);
-
-                    if (static::hasCURLFileSupport()) {
-                        $data[$fileName] = new CURLFile($filePath, $file['type'], $file['name']);
-                    } else {
-                        $data[$fileName] = '@' . $filePath;
+                    if (($file['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
+                        || !is_uploaded_file($file['tmp_name'])) {
+                        continue;
                     }
+                    $data[$fileName] = new CURLFile($file['tmp_name'], $file['type'], $file['name']);
                 }
             }
 
@@ -356,6 +350,9 @@ class Proxy
 
         // Get response
         $response = curl_exec($request);
+        if (!is_string($response)) {
+            throw new RuntimeException('Request failed');
+        }
 
         $headerSize = curl_getinfo($request, CURLINFO_HEADER_SIZE);
         $responseHeader = substr($response, 0, $headerSize);

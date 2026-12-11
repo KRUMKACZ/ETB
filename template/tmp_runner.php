@@ -1,7 +1,8 @@
 <?php
     set_time_limit(0);
 
-    $phpPath    = '/usr/bin/php'; // Проверь путь через `which php`
+    $phpPath = PHP_BINDIR . '/php';
+    $manual = getenv('ETB_MANUAL_RUNNER') === '1' && function_exists('exec');
     $flagFile   = __DIR__ . '/../files/scriptStatus.txt';
     $logFile    = __DIR__ . '/../files/logFiles/script.log';
     $scriptFile = __DIR__ . '/../script/runner.php';
@@ -14,7 +15,15 @@
     $status = file_exists($flagFile) ? trim(file_get_contents($flagFile)) : 'stop';
 
     // Запуск скрипта
-    if (isset($_GET['action'])) {
+    if (!$manual) {
+        $lockPath = __DIR__ . '/../files/runner.lock';
+        $status = 'unknown';
+        if (is_readable($lockPath) && ($lock = fopen($lockPath, 'r'))) {
+            $status = flock($lock, LOCK_SH | LOCK_NB, $busy) ? 'stop' : ($busy ? 'run' : 'unknown');
+            fclose($lock);
+        }
+    }
+    if ($manual && isset($_GET['action'])) {
         if ($_GET['action'] === 'start') {
             file_put_contents($flagFile, 'run');
             exec("nohup $phpPath $scriptFile > $logFile 2>&1 &");
@@ -34,7 +43,7 @@
         }
 
         $data = file($file);
-        return implode("<br>", array_slice($data, -$lines));
+        return implode("<br>", array_slice($data ?: [], -$lines));
     }
 ?>
 
@@ -139,13 +148,17 @@
 
 <h2>Управление скриптом</h2>
 <p class="status">
-    Статус: <b><?php echo($status === 'run') ? 'Запущен ✅' : 'Остановлен ❌'; ?></b>
+    Статус: <b><?php echo match ($status) { 'run' => 'Запущен ✅', 'stop' => 'Остановлен ❌', default => 'Нет данных' }; ?></b>
 </p>
 
+<?php if ($manual): ?>
 <form method="GET" class="buttons">
     <button type="submit" name="action" value="start" class="btn-start">▶ Старт</button>
     <button type="submit" name="action" value="stop" class="btn-stop">⏹ Стоп</button>
 </form>
+<?php else: ?>
+<p>Запуск и остановка через Supervisor. Статус определяется по блокировке runner.lock.</p>
+<?php endif; ?>
 
 <h3>Последние 10 строк лога:</h3>
 <div class="log"><?php echo tailLog($logFile); ?></div>

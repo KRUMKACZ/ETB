@@ -162,18 +162,13 @@ public $elementum = array(
 
     public function numElementum($elementumText)
     {
-    $chars = preg_split('/ /', $elementumText, NULL, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
+    $chars = preg_split('/ /', $elementumText, -1, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
     $count = count($chars); // Кол-во символов в массиве
     $result = array();
     
-    for ($i = 0; $i < $count; $i++ ) {
-        if ($chars[$i] <= 128) {
-                $result[] = $this->elementum[$chars[$i]];
-            } 
-            if ($chars[$i] > 128) {
-                $result[] = "-";
-            }
-        }
+    foreach ($chars as $number) {
+        $result[] = $this->elementum[$number] ?? '-';
+    }
 
         $result = implode("\n\r", $result);
         

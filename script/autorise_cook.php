@@ -5,7 +5,10 @@
 <?php
     $link_db = '../files/data.txt'; // Открываем файл
                                     // Чтение из файла
-    $array    = file($link_db, FILE_IGNORE_NEW_LINES);
+    $array    = is_readable($link_db) ? file($link_db, FILE_IGNORE_NEW_LINES) : [];
+    if (!isset($array[3])) {
+        return;
+    }
     $login    = $array[0];
     $password = $array[1];
     $aut      = "Login.aspx";
@@ -35,8 +38,8 @@
     //Установите эту опцию в ненулевое значение, если вы хотите, чтобы шапка/header ответа включалась в вывод.
     curl_setopt($curl, CURLOPT_HEADER, 1);
     //Внимание, важный момент, сертификатов, естественно, у нас нет, так что все отключаем
-    curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);                            // не проверять SSL сертификат
-    curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);                            // не проверять Host SSL сертификата
+    curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
     curl_setopt($curl, CURLOPT_RETURNTRANSFER, 0);                            // Включать вид страницы при создании куков
     curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1);                            // разрешаем редиректы
                                                                               //Настойка опций cookie

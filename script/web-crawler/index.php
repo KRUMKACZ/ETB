@@ -7,7 +7,11 @@ $config = require __DIR__ . '/config.php';
 $url = isset($_GET['url']) ? $_GET['url'] : $config['start_url'];
 
 // Определяем MIME-тип контента
-$ext = pathinfo(parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION);
+if (!is_string($url) || $url === '') {
+    http_response_code(400);
+    return;
+}
+$ext = pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION);
 $contentTypes = [
     'css' => 'text/css',
     'js' => 'application/javascript',

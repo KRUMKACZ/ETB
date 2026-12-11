@@ -106,6 +106,7 @@ function calculationStat(statisticForm, url) {
             botWorkingTime(answer);
             botfrequencyRange(answer);
             standardDeviation(answer);
+            showTimeGame(answer);
         }
     });
 }
@@ -116,14 +117,7 @@ botfrequencyRange(answer = 0);
     </script>
 
     <?php
-$dir = '../files/logFiles/gamesLog/';
-$urlFilesLog = scandir($dir);
-$numFilesLog = count($urlFilesLog);
-
-$urlArray = array();
-for ($i = 2; $i < $numFilesLog; $i++) {
-    $urlArray[] = $dir . $urlFilesLog[$i];
-}
+$urlArray = array_map('basename', glob(__DIR__ . '/../files/logFiles/gamesLog/logGames_*.txt') ?: []);
 ?>
 
     <div class="col-md-6">
@@ -135,7 +129,7 @@ for ($i = 2; $i < $numFilesLog; $i++) {
                     <option></option>
                     <?php
                         foreach ($urlArray as $value) {
-                             echo "<option>" . $value . "</option>";
+                             echo "<option>" . htmlspecialchars($value, ENT_QUOTES, "UTF-8") . "</option>";
                         }
                     ?>
                 </select>
@@ -177,10 +171,11 @@ for ($i = 2; $i < $numFilesLog; $i++) {
             <p>Абсолютное время работы скрипта и кол-во запросов</p>
             <div class="ct-chart ct-golden-section statFert" id="TimeGame" style="color: #fff;"></div>
             <script type="text/javascript">
+            function showTimeGame(stats) {
             var data = {
-                labels: ['Время игры', 'Расчетное к-во запросов', 'Кол-во запросов ботом'],
+                labels: ['Время игры (с)', 'Максимум циклов при паузе 1,5 с', 'Циклов в журнале'],
                 series: [
-                    [<?php echo $resultSec ?>, <?php echo $estimatedIt ?>, <?php echo $resultCount ?>]
+                    [stats.duration, stats.duration == null ? null : Math.ceil(stats.duration / 1.5), stats.resultCount]
                 ]
             };
 
@@ -199,6 +194,7 @@ for ($i = 2; $i < $numFilesLog; $i++) {
             };
 
             new Chartist.Bar('#TimeGame', data, options);
+            }
             </script>
         </div>
 

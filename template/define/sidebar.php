@@ -81,7 +81,7 @@
   </ul>
 
   <div id="copyright" class="copyright">
-          © 2016 - 2025 ARENA.EN.CX <a href="/template/define/news.php"><?php echo $vEnTeleBot; ?></a>
+          © 2016 - 2025 ARENA.EN.CX <a href="/template/define/news.php"><?php echo $vEnTeleBot ?? '4.0.3'; ?></a>
   </div>
 
   <hr>

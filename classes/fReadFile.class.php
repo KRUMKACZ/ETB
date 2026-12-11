@@ -1,23 +1,16 @@
 <?php
 class fReadFile
 {
-    public $file; // Адрес файла
-    public $fReadResult; // Результат чтения файла
+    public $fReadResult;
 
-    public function __construct($fileLink)
-    {
-        $this->file = $fileLink; // Записываем путь к файлу в переменную
-    }
+    public function __construct(public string $file) {}
 
-    public function read()
+    public function read(): void
     {
-        if (file_get_contents($this->file) === FALSE) { // Получаем содержиме файла и проверяем на пустоту
-            echo "Не могу прочитать файл ($this->file)";
-            exit;
+        $contents = file_get_contents($this->file);
+        if ($contents === false) {
+            throw new RuntimeException('Не удалось прочитать файл состояния.');
         }
-        $this->fReadResult = file_get_contents($this->file); // Записываем результат чтения в переменную
+        $this->fReadResult = $contents;
     }
-
 }
-
-?>

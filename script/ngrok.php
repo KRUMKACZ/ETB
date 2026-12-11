@@ -5,7 +5,10 @@
   <?php 
   include_once('../config/telegramConfig.php');
 
-  $ngrok = ($_POST['ngrok']);
+  if (!is_string($_POST['ngrok'] ?? null) || !defined('API_URL')) {
+      return;
+  }
+  $ngrok = $_POST['ngrok'];
   $setWebhook = 'setWebhook?url=';
   $bot = API_URL . $setWebhook ;
   $phpSend = '/codesend.php';

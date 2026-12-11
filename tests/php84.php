@@ -1,0 +1,79 @@
+<?php
+if (PHP_SAPI !== 'cli') {
+    return;
+}
+error_reporting(E_ALL);
+set_error_handler(static function ($severity, $message, $file, $line) {
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
+$count = 0;
+function verify(bool $ok): void
+{
+    global $count;
+    if (!$ok) {
+        throw new RuntimeException('Failed at line ' . debug_backtrace()[0]['line']);
+    }
+    ++$count;
+}
+function requestToTelegram(array $data): bool
+{
+    global $last;
+    $last = $data['text'];
+    return true;
+}
+$root = dirname(__DIR__);
+foreach (glob($root . '/classes/*.php') as $path) {
+    require_once $path;
+}
+require_once $root . '/function/statistics.php';
+require_once $root . '/function/sectorsCount.php';
+require_once $root . '/function/sectorsOpenCount.php';
+require_once $root . '/script/curl.php';
+
+$alphabet = new alfabet(1);
+$alphabet->numAlf('1 0 34');
+verify(str_contains($last, 'A--'));
+$alphabet->alfRu('ЯЁ!');
+verify(str_contains($last, 'Я'));
+$alphabet->alfEn('AZ?');
+verify(str_contains($last, 'Z'));
+(new elementum(1))->numElementum('1 128 0');
+verify(str_contains($last, 'Водород') && substr_count($last, '-') === 2);
+(new cesar(1))->cesaRus('Я');
+verify(str_contains($last, '0: Я'));
+(new cesar(1))->cesar('ABC');
+verify(str_contains($last, '1: BCD'));
+verify(is_string(sectorsCount(null)));
+verify(is_string(sectorsOpenCount(null)));
+foreach ([false, '{}', '{"message":{"photo":[]}}'] as $raw) {
+    $msg = new jsonTelegram($raw);
+    $msg->jsonDecode();
+    verify($msg->text === '');
+}
+$stats = etbStatistics([]);
+verify($stats['averageValue'] == 0 && $stats['resultCount'] === 0);
+$stats = etbStatistics(['bad', '2.0', '', -1]);
+verify($stats['standardDeviation'] == 0 && $stats['frequencyRange_12'] == 100);
+$stats = etbStatistics([0.1, 0.3, 0.5]);
+verify($stats['standardDeviation'] === 0.2 && $stats['averageValue'] === 0.3);
+verify($stats['workingTime_03'] === 1);
+$file = tempnam(sys_get_temp_dir(), 'ETB');
+try {
+    $writer = new fWriteDb($file);
+    $writer->write('abc');
+    new fWriteDb($file);
+    verify(file_get_contents($file) === 'abc');
+    $writer->writeArray([' foo ', 'bar']);
+    $reader = new fReadFile($file);
+    $reader->read();
+    verify($reader->fReadResult === "foo\r\nbar\r\n");
+    (new writeLogFile($file))->write('end');
+    verify(str_ends_with(file_get_contents($file), "end\n"));
+    $client = curl::app('file://');
+    if (in_array('file', curl_version()['protocols'], true) && DIRECTORY_SEPARATOR === '/') {
+        verify($client->request($file)['html'] === file_get_contents($file));
+    }
+} finally {
+    unlink($file);
+}
+echo "PHP " . PHP_VERSION . " compatibility OK: $count\n";

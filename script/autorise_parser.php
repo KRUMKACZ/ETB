@@ -17,8 +17,8 @@ function curl_get($url) {
 		CURLOPT_TIMEOUT => 2,
 		CURLOPT_COOKIEFILE => realpath('../files/cookies.txt'),
 		CURLOPT_RETURNTRANSFER => 1,
-		CURLOPT_SSL_VERIFYPEER => 0, // Отключаем проверку SSL-сертификата
-        CURLOPT_SSL_VERIFYHOST => 0  // Отключаем проверку имени хоста
+		CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2
 	));
 	$result = curl_exec($curl); 
 	return $result; 

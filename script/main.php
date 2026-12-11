@@ -4,18 +4,21 @@
 
     ///////////////////////////////////////////////////////////////////////////
     // Подключаем функции, классы и файлы с настройками
-    include_once realpath(__DIR__ . '/autorise.php');
-    include_once realpath(__DIR__ . '/../config/telegramConfig.php');
-    include_once realpath(__DIR__ . '/../config/brauserConfig.php');
+    require_once __DIR__ . '/autorise.php';
+    require_once __DIR__ . '/../config/telegramConfig.php';
+    require_once __DIR__ . '/../config/brauserConfig.php';
 
-    include_once realpath(__DIR__ . '/../function/functionParser.php');
-    include_once realpath(__DIR__ . '/../function/requestToTelegram.php');
-    include_once realpath(__DIR__ . '/../function/sectorsCount.php');
-    include_once realpath(__DIR__ . '/../function/statusGame.php');
+    require_once __DIR__ . '/../function/functionParser.php';
+    require_once __DIR__ . '/../function/requestToTelegram.php';
+    require_once __DIR__ . '/../function/sectorsCount.php';
+    require_once __DIR__ . '/../function/statusGame.php';
 require_once __DIR__ . '/../classes/jsonParser.class.php';
 
 // Панель и фоновый процесс не должны обрабатывать один снимок одновременно.
 $files = __DIR__ . '/../files/';
+if (!is_dir($files) || !is_writable($files)) {
+    throw new RuntimeException('Каталог состояния недоступен.');
+}
 $tickLock = fopen($files . 'monitor.lock', 'c');
 if (!$tickLock || !flock($tickLock, LOCK_EX | LOCK_NB)) {
     return;

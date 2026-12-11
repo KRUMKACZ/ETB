@@ -13,7 +13,7 @@ class jsonTelegram
 
     public function __construct($content) // Получаем ссылку на движок
     {
-        $this->jsonTelegram = json_decode($content); // Декодируем Json и записываем в свойство класса
+        $this->jsonTelegram = is_string($content) ? json_decode($content) : null; // Декодируем Json и записываем в свойство класса
     }
 
     public function jsonDecode() // При вызове метода записываем в свойсва класса нужные данные

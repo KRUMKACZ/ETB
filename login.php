@@ -6,17 +6,17 @@
     $logFile = 'files/logFiles/auth_log.txt';
 
     // Функция для записи логов в файл
-    function logAttempt($username, $password, $aut)
+    function logAttempt($username, $aut)
     {
         global $logFile;
         // Получаем текущую дату и время
         $date = date('d-m-Y H:i:s');
 
         // Формируем строку для записи
-        $logString = "$aut | Date: $date | Login: $username | Password: $password\n";
+        $logString = "$aut | Date: $date | Login: $username\n";
 
         // Читаем текущие данные файла
-        $existingLogs = file_get_contents($logFile);
+        $existingLogs = is_readable($logFile) ? file_get_contents($logFile) : '';
 
         // Добавляем новую строку в начало
         $newLogs = $logString . $existingLogs;
@@ -27,20 +27,20 @@
 
     // Обработка формы
     $error = '';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $username = $_POST['username'] ?? '';
-        $password = $_POST['password'] ?? '';
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        $username = is_string($_POST['username'] ?? null) ? $_POST['username'] : '';
+        $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
         if (authenticate($username, $password)) {
             // Устанавливаем флаг авторизации в сессии
             $aut = 'true';
-            logAttempt($username, $password, $aut); // Записываем результат авторизации true
+            logAttempt($username, $aut); // Записываем результат авторизации true
             $_SESSION['authenticated'] = true;
             header('Location: index.php'); // Перенаправление на главную страницу
             exit();
         } else {
             $aut = 'false';
-            logAttempt($username, $password, $aut); // Записываем результат авторизации false
+            logAttempt($username, $aut); // Записываем результат авторизации false
             $error = 'Incorrect login or password!';
         }
     }
@@ -53,8 +53,11 @@
         }
 
         $credentials = file(CREDENTIALS_FILE, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        foreach ($credentials as $line) {
-            list($storedUsername, $storedPassword) = explode(':', trim($line));
+        foreach ($credentials ?: [] as $line) {
+            if (!str_contains($line, ':')) {
+                continue;
+            }
+            [$storedUsername, $storedPassword] = explode(':', trim($line), 2);
             if ($username === $storedUsername && $password === $storedPassword) {
                 return true;
             }

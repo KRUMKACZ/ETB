@@ -3,23 +3,23 @@
 // Подключаем функции, классы и файлы с настройками
 
 require_once __DIR__ . '/function/gameRules.php';
-include_once 'function/command.php';
-include_once 'function/requestToTelegram.php';
-include_once 'function/sendCodeReturningResult.php';
-include_once 'function/sectorsCount.php';
-include_once 'function/sectorsOpenCount.php';
-include_once 'function/functionParser.php';
-include_once 'function/sendUserCode.php';
-include_once 'function/sendUserBonusCode.php';
-include_once 'function/userRequestCommand.php';
+require_once __DIR__ . '/function/command.php';
+require_once __DIR__ . '/function/requestToTelegram.php';
+require_once __DIR__ . '/function/sendCodeReturningResult.php';
+require_once __DIR__ . '/function/sectorsCount.php';
+require_once __DIR__ . '/function/sectorsOpenCount.php';
+require_once __DIR__ . '/function/functionParser.php';
+require_once __DIR__ . '/function/sendUserCode.php';
+require_once __DIR__ . '/function/sendUserBonusCode.php';
+require_once __DIR__ . '/function/userRequestCommand.php';
 
-include_once 'config/telegramConfig.php';
-include_once 'config/brauserConfig.php';
-include_once 'script/autorise.php';
+require_once __DIR__ . '/config/telegramConfig.php';
+require_once __DIR__ . '/config/brauserConfig.php';
+require_once __DIR__ . '/script/autorise.php';
 
 function autoloder($class)
 {
-    $file = "classes/{$class}.class.php";
+    $file = __DIR__ . "/classes/{$class}.class.php";
     if (file_exists($file)) {
         require_once $file;
     }
@@ -48,7 +48,7 @@ if (!is_int($chatId) || ($text === '' && !$newUser && !$exitUser)) {
     return;
 }
 $urlFileData = __DIR__ . '/files/data.txt';
-$arrayFileData = file($urlFileData, FILE_IGNORE_NEW_LINES);
+$arrayFileData = is_readable($urlFileData) ? file($urlFileData, FILE_IGNORE_NEW_LINES) : [];
 if (!isset($arrayFileData[8])) {
     return;
 }
@@ -181,7 +181,8 @@ if ($chatId == -4075794597) { // Отправка информационного
         requestToTelegram($data);
     }
 } else {
-    $mode = trim((string) file_get_contents(__DIR__ . '/files/config.txt'));
+    $modePath = __DIR__ . '/files/config.txt';
+    $mode = is_readable($modePath) ? trim((string) file_get_contents($modePath)) : 'off';
     $bonus = $mode === 'bonus';
     $code = etbCode($textAttention, $replyToMessage);
     if ($code === null || (!$bonus && $mode !== 'on')

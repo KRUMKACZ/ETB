@@ -28,7 +28,7 @@ class jsonParser
 
     public function __construct($fileData)
     {
-        $this->fileDataArray = file($fileData, FILE_IGNORE_NEW_LINES);
+        $this->fileDataArray = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : [];
         if (empty($this->fileDataArray[2])) {
             return;
         }
@@ -52,7 +52,7 @@ class jsonParser
         $this->LevelName = $level->Name ?? '';
         $this->LevelNumber = $level->Number ?? null;
         $this->LevelId = $level->LevelId ?? null;
-        $this->timeout = $level->Timeout ?? 0;
+        $this->timeout = is_numeric($level->Timeout ?? null) ? (int) $level->Timeout : 0;
         $this->hasAnswerBlockRule = $level->HasAnswerBlockRule ?? false;
         $task = $level->Tasks[0] ?? $level->Task ?? null;
         $this->task = $task->TaskTextFormatted ?? $task->TaskText ?? null;
@@ -60,10 +60,10 @@ class jsonParser
 
     public function jsonHelps($linkFileHelp, $chatId)
     {
-        $last = (int) file_get_contents($linkFileHelp);
+        $last = is_file($linkFileHelp) ? (int) file_get_contents($linkFileHelp) : 0;
         $hints = [];
         foreach ((array) ($this->json->Level->Helps ?? []) as $hint) {
-            if (isset($hint->Number, $hint->HelpText) && trim($hint->HelpText) !== '') {
+            if (isset($hint->Number) && is_string($hint->HelpText ?? null) && trim($hint->HelpText) !== '') {
                 $hints[(int) $hint->Number] = $hint->HelpText;
             }
         }
@@ -87,10 +87,10 @@ class jsonParser
 
     public function messagesAdmin($path, $chatId)
     {
-        $last = (int) file_get_contents($path);
+        $last = is_file($path) ? (int) file_get_contents($path) : 0;
         $messages = [];
         foreach ((array) ($this->json->Level->Messages ?? []) as $message) {
-            if (isset($message->MessageId, $message->MessageText)) {
+            if (isset($message->MessageId) && is_string($message->MessageText ?? null)) {
                 $messages[(int) $message->MessageId] = $message;
             }
         }

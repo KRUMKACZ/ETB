@@ -2,13 +2,16 @@
 
 function sectorsOpenCount($json) {
 	
-        $sectorsOpen = $json->Level->Sectors; // Необходимо закрыть
+        $sectorsOpen = $json->Level->Sectors ?? []; // Необходимо закрыть
         $sectorsOpenCount = array();
 
-        if ($sectorsOpen) {
+        if (is_array($sectorsOpen) && $sectorsOpen) {
         	foreach ($sectorsOpen as $value) {
-        		$Order = $value->Order;
-        		$Answer = $value->Answer;
+        		if (!isset($value->Order)) {
+                    continue;
+                }
+                $Order = $value->Order;
+        		$Answer = $value->Answer ?? null;
         		if ($Answer == NULL) {
         			$sectorsOpenCount[] = $Order;
         		}

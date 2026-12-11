@@ -70,7 +70,7 @@ class cesar
         $cesarResult = array();
         for ($K = 0; $K < 33; $K++) {
             $X = mb_strtoupper($cesarText);
-            $chars = preg_split('//u', $X, null, PREG_SPLIT_NO_EMPTY);
+            $chars = preg_split('//u', $X, -1, PREG_SPLIT_NO_EMPTY);
             $N = 33; // Кол-во символов в общем массиве
             $b = "";
             $n = mb_strlen($X); // Кол-во символов во входной строке

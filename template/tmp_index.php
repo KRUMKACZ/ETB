@@ -23,7 +23,7 @@
     <script src="../js/jquery-3.7.1.min.js"></script>
 </head>
 
-<?php $vEnTeleBot = '4.0 250401';?>
+<?php $vEnTeleBot = '4.0.3';?>
 
 <script>
     window.addEventListener('load', () => {

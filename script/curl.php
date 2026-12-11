@@ -35,7 +35,10 @@ class curl{
 	public function request($url) {
 		curl_setopt($this->ch, CURLOPT_URL, $this->make_url($url));
 		$data = curl_exec($this->ch);
-		return $this->process_result($data);
+		if (!is_string($data)) {
+            throw new RuntimeException('Запрос не вернул строку ответа.');
+        }
+        return $this->process_result($data);
 	}
 	
 	public function config_load() {
@@ -47,7 +50,7 @@ class curl{
 	}
 	
 	private function make_url($url) {
-		if($url[0] != '/')
+		if (!str_starts_with($url, '/'))
 			$url = '/' . $url;
 		
 		return $this->host . $url;
@@ -63,12 +66,15 @@ class curl{
 		$start = $h_end_n; // h_end_n int
 		$p = $p_n;		 // \n
 		
-		if($h_end_n === false || $h_end_rn < $h_end_n) {
+		if($h_end_n === false || ($h_end_rn !== false && $h_end_rn < $h_end_n)) {
 			$start = $h_end_rn;
 			$p = $p_rn;
 		}
 		
-		$headers_part = substr($data, 0, $start);
+		if ($start === false) {
+            return ['headers' => [], 'html' => $data];
+        }
+        $headers_part = substr($data, 0, $start);
 		$body_part = substr($data, $start + strlen($p) * 2);
 		
 		$lines = explode($p,$headers_part);
