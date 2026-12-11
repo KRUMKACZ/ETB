@@ -21,7 +21,7 @@ class jsonParser
     public $urlImage; // Ссылки на картинки из задания (массив)
     public $countURLimage; // Ко-во картинок
     public $coordinates; // Координаты
-
+    
     private $vowels = array("<br/>", "<br>");
 
     public function __construct($fileData) // Получаем ссылку на движок
@@ -36,7 +36,7 @@ class jsonParser
             $this->countHints = count($this->json->Level->Helps); // Кол-во подсказок в уровне
         }
     }
-
+    
     public function jsonDecode() // При вызове метода записываем в свойсва класса нужные данные
 
     {

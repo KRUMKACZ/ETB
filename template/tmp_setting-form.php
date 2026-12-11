@@ -48,9 +48,9 @@
 
   <div class="row padding_input">
     <div class="col-md-8">
-      <div class="col-sm">ID полевого чата Telegram [по умолчанию ID чата (-1001052555938)]</div>
+      <div class="col-sm">ID полевого чата Telegram [по умолчанию ID чата (-4653149616)]</div>
       <div class="col-sm">
-        <input class="inpit-main-form" name="idСhat" type="number" maxlength="3" value="-1001052555938" required />
+        <input class="inpit-main-form" name="idСhat" type="number" maxlength="3" value="-4653149616" required />
       </div>
     </div>
   </div>
@@ -59,7 +59,7 @@
     <div class="col-md-8">
       <div class="col-sm">ID штабного чата Telegram</div>
       <div class="col-sm">
-        <input class="inpit-main-form" name="idСhatCore" type="number" maxlength="3" value="-1001052555938" required />
+        <input class="inpit-main-form" name="idСhatCore" type="number" maxlength="3" value="-4246761868" required />
       </div>
     </div>
   </div>

@@ -70,10 +70,18 @@
         Запустить бота
       </a>
     </li>
+    <li>
+      <a href="/template/tmp_runner.php" id="startGame" class="nav-link text-white">
+        <svg class="bi me-2" width="16" height="16" fill="currentColor">
+          <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#cpu"></use>
+        </svg>
+        Запустить бота test function
+      </a>
+    </li>
   </ul>
 
   <div id="copyright" class="copyright">
-          © 2016 - 2024 ARENA.EN.CX <a href="/template/define/news.php"><?php echo $vEnTeleBot; ?></a>
+          © 2016 - 2025 ARENA.EN.CX <a href="/template/define/news.php"><?php echo $vEnTeleBot; ?></a>
   </div>
 
   <hr>

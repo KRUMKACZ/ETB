@@ -6,8 +6,9 @@ function curl_get($url) {
 		CURLOPT_URL => $url,
 		CURLOPT_HTTPHEADER => HEADER_BRAUSER,
 		CURLOPT_TIMEOUT => 2,
-		CURLOPT_COOKIEFILE => realpath($_SERVER['DOCUMENT_ROOT'].'/files/cookies.txt'),
+		CURLOPT_COOKIEFILE => realpath(__DIR__ .'/../files/cookies.txt'),
 		CURLOPT_RETURNTRANSFER => 1,
+		CURLOPT_FOLLOWLOCATION => 1 // Разрешить переход по редиректу
 	));
 	$result = curl_exec($curl);
 	return $result;
