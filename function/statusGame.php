@@ -36,6 +36,20 @@ function statusGame($event)
             $event = "Игрок (команда) еще не допущены к игре!";
             break;
 
+        case 10:
+            return 'У игрока нет команды.';
+        case 12:
+            return 'В игре нет уровней.';
+        case 16:
+        case 18:
+        case 21:
+            return 'Уровень снят.';
+        case 19:
+            return 'Автопереход.';
+        case 20:
+            return 'Все сектора закрыты.';
+        case 22:
+            return 'Время уровня истекло.';
         case 11: // Игрок не принят в команду
             $event = "Игрок не принят в команду!";
             break;

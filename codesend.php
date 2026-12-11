@@ -2,6 +2,7 @@
 /////////////////////////////////////////////////////////////////////////////////////
 // Подключаем функции, классы и файлы с настройками
 
+require_once __DIR__ . '/function/gameRules.php';
 include_once 'function/command.php';
 include_once 'function/requestToTelegram.php';
 include_once 'function/sendCodeReturningResult.php';
@@ -43,33 +44,23 @@ $newUser = $updateTelegram->newUser; // Получаем имя вошедшег
 $exitUser = $updateTelegram->exitUser; // Получаем имя вышедшего из чата
 $replyToMessageId = $updateTelegram->replyToMessageId; // ID цитируемого ботом сообщения
 
-// Обработка данный из Telegram
-/////////////////////////////////////////////////////////////////////////////////////
-
-/////////////////////////////////////////////////////////////////////////////////////
-// Подключение классов
-
-$configFile = 'files/config.txt'; // Путь к файлу состояния отправки кодов on/off
-$urlFileData = 'files/data.txt'; // Путь к файлу настроек движка
-
-$readFile = new fReadFile($configFile); // Создаем копию классла
-$readFile->read(); // Получаем данные из движка в обькты
-
-$onOffBonus = $readFile->fReadResult;
-
-$sendUserCode = new jsonParser($urlFileData); // Создаем копию классла
-$sendUserCode->jsonDecode(); // Получаем данные из движка в обькты
-
-$arrayFileData = $sendUserCode->fileDataArray; // Массив из файла с настройками игры
-$jsonObj = $sendUserCode->json; // Получаем декодированный json движка
-$levelNumber = $sendUserCode->LevelNumber; // Получаем номер уровня
-$levelId = $sendUserCode->LevelId; //Получаем ID поля ввода
-$hasAnswerBlock = $sendUserCode->hasAnswerBlockRule; // Проверка движка на блокировку ответов
-
-$domenUrl = $arrayFileData[3]; // Адрес домена
-$idGameChat = $arrayFileData[4]; // Id игрового чата
-$idCoreChat = $arrayFileData[5]; // Id штабного чата
-$teamId = $arrayFileData[8]; // Id команды в движке
+if (!is_int($chatId) || ($text === '' && !$newUser && !$exitUser)) {
+    return;
+}
+$urlFileData = __DIR__ . '/files/data.txt';
+$arrayFileData = file($urlFileData, FILE_IGNORE_NEW_LINES);
+if (!isset($arrayFileData[8])) {
+    return;
+}
+$idGameChat = $arrayFileData[4];
+$idCoreChat = $arrayFileData[5];
+$domenUrl = $arrayFileData[3];
+$teamId = $arrayFileData[8];
+$allowed = etbAllowedChat($chatId, $idGameChat, $idCoreChat);
+if (!$allowed && $chatId !== -4075794597 && !in_array($text, ['/chatid', '/chatid@' . strtolower(NAME_BOT)], true)) {
+    return;
+}
+$jsonObj = null;
 // Подключение классов
 /////////////////////////////////////////////////////////////////////////////////////
 
@@ -86,8 +77,14 @@ $coordLocation = new coordLocation($chatId);
 
 $command = commands(); // Функция вызова доступных команд
 
-$commMessegeReg = "/\w+/"; // Регулярка для разбивки сообщения на части
-preg_match($commMessegeReg, $text, $commMessege); // Поиск команды в сообщении
+if (preg_match('~^(/\w+)@(\w+)$~uD', $text, $match)) {
+    if ($match[2] !== strtolower(NAME_BOT)) {
+        return;
+    }
+    $text = $match[1];
+}
+preg_match('~^/(\w+)(?:\s|$)~u', $text, $match);
+$commMessege = [$match[1] ?? ''];
 
 if ($chatId == -4075794597) { // Отправка информационного сообщения из info чата
     $chatid = array();
@@ -104,7 +101,14 @@ if ($chatId == -4075794597) { // Отправка информационного
         );
         requestToTelegram($data);
     }
-} elseif (in_array($text, $command)) {
+} elseif (in_array($text, $command, true)) {
+    if ($text === '/opensectors') {
+        $jsonObj = (new jsonParser($urlFileData))->json;
+        if (($jsonObj->Event ?? null) !== 0 || !is_array($jsonObj->Level->Sectors ?? null)) {
+            sendInChat($chatId, 'Сектора сейчас недоступны.');
+            return;
+        }
+    }
     userRequestCommand($text, $chatId);
 } elseif ($commMessege[0] == 'loc') { // Определение координат локации по адресу
     $adress = ltrim($text, "/loc");
@@ -176,41 +180,29 @@ if ($chatId == -4075794597) { // Отправка информационного
         );
         requestToTelegram($data);
     }
-} elseif ($onOffBonus == 'on') { // Включение отправки кодов в основное поле
-    if ($chatId == $idGameChat or $idCoreChat) { // Проверка входящего запроса из чата игры или из личного чата
-        if ($hasAnswerBlock == false and !$replyToMessage) { // Проверка на блокировку и цитирование в чате
-            sendUserCode($text, $chatId, $levelNumber, $levelId);
-        }
-
-        if ($hasAnswerBlock == true and !$replyToMessage) { // Проверка на блокировку и цитирование в чате
-            $codesend_off = "🔒 На уровне настроена блокировка ввода. Отправка из чата заблокирована автоматически! \nПри необходимости, включите отправку кодов в <b>бонусное поле</b> через меню бота.";
-            $data = array(
-                'text' => $codesend_off,
-                'chat_id' => $chatId,
-                'parse_mode' => 'HTML',
-            );
-            requestToTelegram($data);
-        }
-    } else {
-        $data = array(
-            'text' => "❗️ Отправка кодов доступна только из игрового чата!",
-            'chat_id' => $chatId,
-            'parse_mode' => 'HTML',
-        );
-        requestToTelegram($data);
+} else {
+    $mode = trim((string) file_get_contents(__DIR__ . '/files/config.txt'));
+    $bonus = $mode === 'bonus';
+    $code = etbCode($textAttention, $replyToMessage);
+    if ($code === null || (!$bonus && $mode !== 'on')
+        || !etbAllowedChat($chatId, $idGameChat, $idCoreChat, $bonus)) {
+        return;
     }
-
-} elseif ($onOffBonus == 'bonus') { // Включение отправки кодов в бонусное поле
-    if ($chatId == $idGameChat) { //Проверка входящего запроса из чата игры
-        sendUserBonusCode($text, $chatId, $levelNumber, $levelId);
+    $parser = new jsonParser($urlFileData);
+    // Настройки могли измениться, пока поступало сообщение.
+    if ($parser->fileDataArray !== $arrayFileData) {
+        return;
+    }
+    $jsonObj = $parser->json;
+    $reason = etbRefusal($jsonObj, $bonus);
+    if ($reason !== null) {
+        sendInChat($chatId, $reason);
+        return;
+    }
+    $level = $jsonObj->Level;
+    if ($bonus) {
+        sendUserBonusCode($code, $chatId, $level->Number, $level->LevelId);
     } else {
-        $data = array(
-            'text' => "❗️ Отправка бонусных кодов доступна только из игрового чата!",
-            'chat_id' => $chatId,
-            'parse_mode' => 'HTML',
-        );
-        requestToTelegram($data);
+        sendUserCode($code, $chatId, $level->Number, $level->LevelId);
     }
 }
-
-exit();

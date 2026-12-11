@@ -11,7 +11,9 @@ function curl_get($url) {
 		CURLOPT_FOLLOWLOCATION => 1 // Разрешить переход по редиректу
 	));
 	$result = curl_exec($curl);
-	return $result;
+    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+    curl_close($curl);
+    return $status === 200 ? $result : false;
 }
 ?>
 

@@ -18,17 +18,14 @@ class jsonTelegram
 
     public function jsonDecode() // При вызове метода записываем в свойсва класса нужные данные
     {
-        $this->chatId = $this->jsonTelegram->message->chat->id; // ID чата
-
-        $text = trim($this->jsonTelegram->message->text); // Обрезаем проблеы по краям сообщения
-        $text = mb_strtolower($text, 'UTF-8'); // Переводим команду в нижний регистр
-        $this->text = $text; // Присваеваем значение переменной обьекта
-
-        $this->textAttention = $this->jsonTelegram->message->text; // Получаем сообщения для проверки на INFO чат
-        $this->replyToMessage = $this->jsonTelegram->message->reply_to_message; // Проверка кода на цитирование
-        $this->newUser = $this->jsonTelegram->message->new_chat_participant->first_name; // Получаем имя вошедшего в чат
-        $this->exitUser = $this->jsonTelegram->message->left_chat_member->first_name; // Получаем имя вышедшего из чата 
-        $this->replyToMessageId = $this->jsonTelegram->message->message_id; // ID цитируемого ботом сообщения
+        $message = $this->jsonTelegram->message ?? null;
+        $this->chatId = $message->chat->id ?? null;
+        $this->textAttention = is_string($message->text ?? null) ? $message->text : '';
+        $this->text = mb_strtolower(trim($this->textAttention), 'UTF-8');
+        $this->replyToMessage = $message->reply_to_message ?? null;
+        $this->newUser = $message->new_chat_participant->first_name ?? null;
+        $this->exitUser = $message->left_chat_member->first_name ?? null;
+        $this->replyToMessageId = $message->message_id ?? null;
     }
 
 }

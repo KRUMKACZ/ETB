@@ -1,67 +1,27 @@
 <?php
 
-function sendUserCode($text, $chatId, $levelNumber, $levelId) 
-{   
-   global $arrayFileData;
-     $codeTelegram = ltrim($text, "/"); // Содержит чистый код полученый из телеграм
+require_once __DIR__ . '/gameRules.php';
 
-     $postCode = [ 
-       'LevelId' => $levelId,
-       'LevelNumber' => $levelNumber,
-       'LevelAction.Answer' => $codeTelegram
-   ];
-
-     $url = $arrayFileData[2]; // Ссылка для отправки кода [2] в json [6] прямая
-     $agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/67.0.3396.99 Safari/537.36'; // Агент запроса
-
-     $resultCodeCorrect = sendCodeReturningResult($postCode, $url, $agent); // Отправка кода и возврат json ответа
-     $json = json_decode($resultCodeCorrect); // Декодирование ответа POST запроса
-     $IsCorrectAnswer = $json->EngineAction->LevelAction->IsCorrectAnswer; // Проверка валидности кода
-     $BonusAction = $json->EngineAction->BonusAction->IsCorrectAnswer; // Проверка валидности кода из бонусного сектора
-
-     $sectorsCount = sectorsCount($json); // Подсчет кол-ва закрытых/незакрытых секторов
-
-     if ($IsCorrectAnswer or $BonusAction) {
-        $code_true = "✅ <b>\"$codeTelegram\"</b> <b>$sectorsCount</b>";
-        $data = array(
-            'text' => $code_true,
-            'chat_id' => $chatId,
-            'parse_mode' => 'HTML',
-        );
-        requestToTelegram($data);
-    } 
-    else {
-        $code_false = "⛔️ <b>\"$codeTelegram\"</b> <b>$sectorsCount</b>";
-        $data = array(
-            'text' => $code_false,
-            'chat_id' => $chatId,
-            'parse_mode' => 'HTML',
-        );
-        requestToTelegram($data);
-    }
-
-    
-/////////////////////////////////////////////////////////////////////////////////////
-// Логирование  
-/*
-   function teleToLog($log) {
-        $myFile = './files/log.txt';
-        $fh = fopen($myFile, 'a') or die('can\'t open file');
-        if ((is_array($log)) or (is_object($log)) or $log) {
-            $updateArray = print_r($log, TRUE);
-            fwrite($fh, $updateArray . "\n");
-        } else {
-            fwrite($fh, $log . "Лог пуст!" . "\n");
+function sendUserCode($text, $chatId, $levelNumber, $levelId, $bonus = false)
+{
+    global $arrayFileData, $jsonObj;
+    $field = $bonus ? 'BonusAction.Answer' : 'LevelAction.Answer';
+    $payload = ['LevelId' => $levelId, 'LevelNumber' => $levelNumber, $field => $text];
+    $response = sendCodeReturningResult($payload, $arrayFileData[2]);
+    $model = is_string($response) ? json_decode($response) : null;
+    $combined = ($jsonObj->Level->HasAnswerBlockRule ?? null) === false;
+    $result = etbVerdict($model, $levelId, $bonus, $text, $combined);
+    $label = $bonus ? 'Бонус' : 'Код';
+    $code = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    if ($result === null) {
+        $message = "⚠️ $label <b>$code</b> — результат неизвестен. Проверьте историю в Encounter перед повторным вводом.";
+    } else {
+        $message = ($result ? '✅ ' : '⛔️ ') . "$label <b>$code</b>" . ($result ? ' принят.' : ' не принят.');
+        if ($model->Event === 0 && ($model->Level->LevelId ?? null) === $levelId
+            && isset($model->Level->RequiredSectorsCount, $model->Level->SectorsLeftToClose)
+            && is_array($model->Level->Sectors ?? null)) {
+            $message .= "\n" . sectorsCount($model);
         }
-        fclose($fh);
     }
-    teleToLog($sendUserCode);
-*/
- // Логирование   
- /////////////////////////////////////////////////////////////////////////////////////
-
-
-    exit();
+    return sendInChat($chatId, $message);
 }
-
-?>

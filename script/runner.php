@@ -1,11 +1,15 @@
 <?php
 set_time_limit(0);
+$runnerLock = fopen(__DIR__ . '/../files/runner.lock', 'c');
+if (!$runnerLock || !flock($runnerLock, LOCK_EX | LOCK_NB)) {
+    return;
+}
 
 while (true) {
-
-    // Выполняем внешний файл
-    include 'main.php';
-    
-    // Ожидание 1,5 секунду перед следующей итерацией
-    sleep(1.5);
+    try {
+        include __DIR__ . '/main.php';
+    } catch (Throwable $error) {
+        error_log('ETB monitor: ' . get_class($error) . ' at ' . basename($error->getFile()) . ':' . $error->getLine());
+    }
+    usleep(1500000);
 }

@@ -6,7 +6,7 @@ function sendPhotoInChat($chatId, $imageUrl)
         'chat_id' => $chatId,
         'photo' => $imageUrl,
     );
-    requestToTelegram($data, 'sendPhoto');
+    return requestToTelegram($data, 'sendPhoto');
 }
 
 function sendInChatCoordinates($chatId, $coordinates)
@@ -16,7 +16,7 @@ function sendInChatCoordinates($chatId, $coordinates)
         'longitude' => $coordinates[4],
         'chat_id' => $chatId,
     );
-    requestToTelegram($data, 'sendLocation');
+    return requestToTelegram($data, 'sendLocation');
 }
 
 function sendInChatMarkDown($chatId, $data)
@@ -26,7 +26,7 @@ function sendInChatMarkDown($chatId, $data)
         'chat_id' => $chatId,
         'parse_mode' => 'MARKDOWN',
     );
-    requestToTelegram($data);
+    return requestToTelegram($data);
 }
 
 function sendInChat($chatId, $data)
@@ -36,5 +36,5 @@ function sendInChat($chatId, $data)
         'chat_id' => $chatId,
         'parse_mode' => 'HTML',
     );
-    requestToTelegram($data);
+    return requestToTelegram($data);
 }

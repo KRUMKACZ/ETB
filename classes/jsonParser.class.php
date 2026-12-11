@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../function/gameRules.php';
+
 class jsonParser
 {
     public $fileDataArray; // Массив данных из файла
@@ -24,68 +26,87 @@ class jsonParser
     
     private $vowels = array("<br/>", "<br>");
 
-    public function __construct($fileData) // Получаем ссылку на движок
-
+    public function __construct($fileData)
     {
-        $fileDataArray = file($fileData, FILE_IGNORE_NEW_LINES); // Вносим данный из файла в массив
-        $this->fileDataArray = $fileDataArray; // Записываем массив в свойство класса
-        $urlJson = $fileDataArray[2]; // Получаем ссылку на Json движка из массива
-        $jsonGet = curl_get($urlJson); // Получаем Json
-        $this->json = json_decode($jsonGet); // Декодируем Json и записываем в свойство класса
-        if (is_array($this->json->Level->Helps) or is_object($this->json->Level->Helps)) {
-            $this->countHints = count($this->json->Level->Helps); // Кол-во подсказок в уровне
+        $this->fileDataArray = file($fileData, FILE_IGNORE_NEW_LINES);
+        if (empty($this->fileDataArray[2])) {
+            return;
+        }
+        // Только GET. На переходе запрашиваем новый уровень один раз за цикл.
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $raw = curl_get($this->fileDataArray[2]);
+            $this->json = is_string($raw) ? json_decode($raw) : null;
+            if (!etbTransition($this->json->Event ?? null)) {
+                break;
+            }
         }
     }
-    
-    public function jsonDecode() // При вызове метода записываем в свойсва класса нужные данные
 
+    public function jsonDecode()
     {
-        $this->LevelName = $this->json->Level->Name; // Имя уровня
-        $this->LevelNumber = $this->json->Level->Number; // Номер уровня
-        $this->LevelId = $this->json->Level->LevelId;
-        $this->Event = $this->json->Event;
-        $this->timeout = $this->json->Level->Timeout;
-        $this->hasAnswerBlockRule = $this->json->Level->HasAnswerBlockRule;
-        $this->task = $this->json->Level->Tasks[0]->TaskTextFormatted;
+        $this->Event = $this->json->Event ?? null;
+        $level = $this->json->Level ?? null;
+        if ($this->Event !== 0 || !is_object($level)) {
+            return;
+        }
+        $this->LevelName = $level->Name ?? '';
+        $this->LevelNumber = $level->Number ?? null;
+        $this->LevelId = $level->LevelId ?? null;
+        $this->timeout = $level->Timeout ?? 0;
+        $this->hasAnswerBlockRule = $level->HasAnswerBlockRule ?? false;
+        $task = $level->Tasks[0] ?? $level->Task ?? null;
+        $this->task = $task->TaskTextFormatted ?? $task->TaskText ?? null;
     }
 
     public function jsonHelps($linkFileHelp, $chatId)
     {
-
-        if ($this->countHints > 0) {
-            $readFileHelps = new fReadFile($linkFileHelp); // Создаем новый обьект
-            $readFileHelps->read(); // Вызываем метод считывания файла
-
-            for ($i = 0; $i < $this->countHints; $i++) {
-                if ($this->json->Level->Helps[$i]->HelpText == true and $this->json->Level->Helps[$i]->Number > $readFileHelps->fReadResult) {
-                    $fileWrite = new fWriteDb($linkFileHelp);
-                    $fileWrite->write($this->json->Level->Helps[$i]->Number);
-
-                    $this->formatText($this->json->Level->Helps[$i]->HelpText); // Вызываем метод форматирования
-
-                    $numHelp = $i + 1;
-                    $hintText = "🚑 <b>#Подсказка $numHelp</b> \n $this->formatText";
-                    sendInChat($chatId, $hintText);
-
-                    if ($this->coordinates[0]) {
-                        sendInChat($chatId, $this->coordinates[0]); // Отправка координат в чат
-                    }
-
-                    exit();
-                }
+        $last = (int) file_get_contents($linkFileHelp);
+        $hints = [];
+        foreach ((array) ($this->json->Level->Helps ?? []) as $hint) {
+            if (isset($hint->Number, $hint->HelpText) && trim($hint->HelpText) !== '') {
+                $hints[(int) $hint->Number] = $hint->HelpText;
             }
         }
-
+        ksort($hints, SORT_NUMERIC);
+        foreach ($hints as $number => $body) {
+            if ($number <= $last) {
+                continue;
+            }
+            $this->formatText($body);
+            if (!sendInChat($chatId, "🚑 <b>#Подсказка $number</b>\n" . $this->formatText)) {
+                break;
+            }
+            if (file_put_contents($linkFileHelp, (string) $number, LOCK_EX) === false) {
+                break;
+            }
+            if (!empty($this->coordinates[0])) {
+                sendInChat($chatId, $this->coordinates[0]);
+            }
+        }
     }
 
-    public function messagesAdmin()
+    public function messagesAdmin($path, $chatId)
     {
-        if ($this->json->Level != null) {
-            $messageNum = count($this->json->Level->Messages);
-            $messageNum = $messageNum - 1;
-            $this->ownerLogin = $this->json->Level->Messages[$messageNum]->OwnerLogin;
-            $this->messageId = $this->json->Level->Messages[$messageNum]->MessageId;
-            $this->messageText = $this->json->Level->Messages[$messageNum]->MessageText;
+        $last = (int) file_get_contents($path);
+        $messages = [];
+        foreach ((array) ($this->json->Level->Messages ?? []) as $message) {
+            if (isset($message->MessageId, $message->MessageText)) {
+                $messages[(int) $message->MessageId] = $message;
+            }
+        }
+        ksort($messages, SORT_NUMERIC);
+        foreach ($messages as $id => $message) {
+            if ($id <= $last) {
+                continue;
+            }
+            $owner = htmlspecialchars($message->OwnerLogin ?? 'Автор', ENT_QUOTES, 'UTF-8');
+            $this->formatText($message->MessageText);
+            if (!sendInChat($chatId, "💬 <b>Сообщение автора</b>\n<b>$owner:</b> " . $this->formatText)) {
+                break;
+            }
+            if (file_put_contents($path, (string) $id, LOCK_EX) === false) {
+                break;
+            }
         }
     }
 
