@@ -24,7 +24,7 @@ function etbCode($text, $reply)
         return null;
     }
     // Не пересылать команды, адресованные другим ботам.
-    return preg_match('/^\w+@\w+(?:\s|$)/u', $m[1]) ? null : $m[1];
+    return preg_match('/^\w+@\w+(?:\s|$)/u', $m[1]) ? null : mb_strtolower($m[1], 'UTF-8');
 }
 
 function etbRefusal($model, $bonus)
@@ -64,7 +64,8 @@ function etbVerdict($model, $id, $bonus, $code, $combined = false)
     $result = null;
     foreach ($fields as $field) {
         $item = $action->$field ?? null;
-        if (isset($item->Answer) && $item->Answer !== $code) {
+        if (isset($item->Answer) && (!is_string($item->Answer)
+            || mb_strtolower($item->Answer, 'UTF-8') !== mb_strtolower($code, 'UTF-8'))) {
             continue;
         }
         $flag = $item->IsCorrectAnswer ?? null;

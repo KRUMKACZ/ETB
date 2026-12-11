@@ -38,7 +38,8 @@ check(etbAllowedChat(-200, '-100', '-200'));
 check(!etbAllowedChat(-300, '-100', '-200'));
 check(!etbAllowedChat(-200, '-100', '-200', true));
 check(etbAllowedChat(-100, '-100', '-200', true));
-check(etbCode('/MiXeD 123', null) === 'MiXeD 123');
+check(etbCode('/MiXeD 123', null) === 'mixed 123');
+check(etbCode('/ЁЖ  ŁÓDŹ-42', null) === 'ёж  łódź-42');
 foreach (['', '/', 'разговор', '/foo@OtherBot', '//code', '/ test'] as $s) {
     check(etbCode($s, null) === null);
 }
@@ -78,12 +79,15 @@ check(etbVerdict($model, 33, false, 'X') === null);
 $arrayFileData = [2 => 'mock'];
 $ok = true;
 $response = '<html>login</html>';
-sendUserCode('A&B', -100, '2', 33);
-check(count($requests) === 1 && $requests[0]['LevelAction.Answer'] === 'A&B');
-check(strpos($sent[0], 'неизвестен') !== false && strpos($sent[0], 'A&amp;B') !== false);
+sendUserCode(etbCode('/A&B', null), -100, '2', 33);
+check(count($requests) === 1 && $requests[0]['LevelAction.Answer'] === 'a&b');
+check(strpos($sent[0], 'неизвестен') !== false && strpos($sent[0], 'a&amp;b') !== false);
+$action->BonusAction->Answer = 'БОНУС X';
 $response = json_encode($model);
-sendUserBonusCode('X', -100, '2', 33);
-check(count($requests) === 2 && isset($requests[1]['BonusAction.Answer']));
+sendUserBonusCode(etbCode('/БоНус X', null), -100, '2', 33);
+check(count($requests) === 2 && $requests[1]['BonusAction.Answer'] === 'бонус x');
+check(strpos($sent[1], '✅') === 0);
+check(etbVerdict($model, 33, true, 'бонус y') === null);
 $config = tempnam(sys_get_temp_dir(), 'etb');
 $marker = tempnam(sys_get_temp_dir(), 'etb');
 try {
