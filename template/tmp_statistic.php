@@ -1,39 +1,121 @@
-<!DOCTYPE html>
-<html>
-
-<head>
-    <title>EnTeleBot</title>
-    <link rel="icon" type="image/png" href="../image/ico.png" />
-    <!-- Latest compiled and minified CSS -->
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
-
-    <!-- Optional theme -->
-    <link rel="stylesheet" href="../css/statistic.css">
-    <link rel="stylesheet" href="../css/news-style.css">
-
-    <!-- Новый стиль -->
-    <link rel="stylesheet" href="../css/bootstrap-theme.min.css">
-
-    <!-- Latest compiled and minified JavaScript -->
-    <script src="../js/bootstrap.min.js"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-
-    <link rel="stylesheet" href="../libraries/chartistJs/chartist.css">
     <script src="../libraries/chartistJs/chartist.min.js"></script>
     <script src="../libraries/chartistJs/plugin/chartist-plugin-pointlabels.js"></script>
 
-</head>
+    <script>
+function botWorkingTime() {
+    new Chartist.Line('#statistics', {
+        labels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2],
+        series: [
+            [
+                workingTime_01 = answer.workingTime_01,
+                workingTime_02 = answer.workingTime_02,
+                workingTime_03 = answer.workingTime_03,
+                workingTime_04 = answer.workingTime_04,
+                workingTime_05 = answer.workingTime_05,
+                workingTime_06 = answer.workingTime_06,
+                workingTime_07 = answer.workingTime_07,
+                workingTime_08 = answer.workingTime_08,
+                workingTime_09 = answer.workingTime_09,
+                workingTime_10 = answer.workingTime_10,
+                workingTime_11 = answer.workingTime_11,
+                workingTime_12 = answer.workingTime_12
+            ]
+        ]
+    });
+}
 
-<body>
+function botfrequencyRange() {
+    new Chartist.Line('#statisticsFertilize', {
+        labels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2],
+        series: [
+            [
+                frequencyRange_01 = answer.frequencyRange_01,
+                frequencyRange_02 = answer.frequencyRange_02,
+                frequencyRange_03 = answer.frequencyRange_03,
+                frequencyRange_04 = answer.frequencyRange_04,
+                frequencyRange_05 = answer.frequencyRange_05,
+                frequencyRange_06 = answer.frequencyRange_06,
+                frequencyRange_07 = answer.frequencyRange_07,
+                frequencyRange_08 = answer.frequencyRange_08,
+                frequencyRange_09 = answer.frequencyRange_09,
+                frequencyRange_10 = answer.frequencyRange_10,
+                frequencyRange_11 = answer.frequencyRange_11,
+                frequencyRange_12 = answer.frequencyRange_12
+            ]
+        ]
+    }, {
+        high: 100,
+        low: 0,
+        fullWidth: true,
+        plugins: [
+            Chartist.plugins.ctPointLabels({
+                textAnchor: ' ', // middle
+                fill: 'white',
+            })
+        ]
+    });
+}
+
+function standardDeviation() {
+    let data = {
+        labels: ['M', 'Sqrt'],
+        series: [
+            [
+                averageValue = answer.averageValue,
+                standardDeviation = answer.standardDeviation
+            ]
+        ]
+    };
+
+    let options = {
+        high: 1.5,
+        seriesBarDistance: 15,
+        plugins: [
+            Chartist.plugins.ctPointLabels({
+                textAnchor: ' ', // middle
+                fill: 'white',
+                labelOffset: {
+                    x: 0,
+                    y: -170
+                },
+            })
+        ]
+    };
+
+    new Chartist.Bar('#standardDeviation', data, options);
+}
+
+$(document).ready(function() {
+    $("#calculation").click(
+        function() {
+            calculationStat('statisticForm', 'statistics.php');
+            return false;
+        }
+    );
+});
+
+function calculationStat(statisticForm, url) {
+    $.ajax({
+        url: '../script/statistics.php',
+        type: 'POST',
+        dataType: "html",
+        cache: false,
+        data: jQuery("#" + statisticForm).serialize(),
+        success: function(response) {
+            answer = jQuery.parseJSON(response);
+            botWorkingTime(answer);
+            botfrequencyRange(answer);
+            standardDeviation(answer);
+        }
+    });
+}
+
+botWorkingTime(answer = 0);
+botfrequencyRange(answer = 0);
+//standardDeviation();
+    </script>
 
     <?php
-include_once 'define/header.php';
-include_once '../script/statistics.php';
-?>
-
-    <div class="container">
-        <div class="row content_statistic">
-            <?php
 $dir = '../files/logFiles/gamesLog/';
 $urlFilesLog = scandir($dir);
 $numFilesLog = count($urlFilesLog);
@@ -43,188 +125,81 @@ for ($i = 2; $i < $numFilesLog; $i++) {
     $urlArray[] = $dir . $urlFilesLog[$i];
 }
 ?>
-            <div class="col-md-6">
-                <form class="myform" name="myform" method="post" action="<?=$_SERVER['self'];?>">
 
-                    <div class="fileform">
-                        <div class="selectbutton">Файл логов:</div>
-                        <br>
-                        <select class="select" name="arrayLog" />
-                        <option></option>
-
-                        <?php
-foreach ($urlArray as $value) {
-    echo "<option>" . $value . "</option>";
-}
-?>
-                        </select>
-
-                        <br>
-                    </div>
-
-                    <p><button class="send_buttom" name="send" type="submit">Расчитать</button></p>
-                </form>
-            </div>
-
-            <div class="col-md-6"></div>
-        </div>
-
-        <div class="row content_statistic">
-            <div class="col-md-8">
-                <p>Время выполнения скрипта (сек.)</p>
-                <div class="ct-chart ct-golden-section" id="statistics" style="color: #fff;"></div>
-                <script>
-                var res02 = "<?php echo $result02 ?>";
-                var res03 = "<?php echo $result03 ?>";
-                var res04 = "<?php echo $result04 ?>";
-                var res05 = "<?php echo $result05 ?>";
-                var res06 = "<?php echo $result06 ?>";
-                var res07 = "<?php echo $result07 ?>";
-                var res08 = "<?php echo $result08 ?>";
-                var res09 = "<?php echo $result09 ?>";
-                var res115 = "<?php echo $result115 ?>";
-                var res1152 = "<?php echo $result1152 ?>";
-                var res2 = "<?php echo $result2 ?>";
-
-                new Chartist.Line('#statistics', {
-                    labels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2],
-                    series: [
-                        [<?php echo $result01 ?>, <?php echo $result02 ?>,
-                            res03, res04, res05, res06, res07, res08, res09,
-                            res115, res1152, res2
-                        ]
-                    ]
-                });
-                </script>
-            </div>
-
-            <div class="col-md-4">
+    <div class="col-md-6">
+        <form id="statisticForm" class="statistic-form" name="statisticForm" method="post" action="">
+            <div class="fileform">
+                <div class="selectbutton">Файл логов:</div>
                 <br>
+                <select class="select" name="arrayLog">
+                    <option></option>
+                    <?php
+                        foreach ($urlArray as $value) {
+                             echo "<option>" . $value . "</option>";
+                        }
+                    ?>
+                </select>
                 <br>
-                <p>Total: <input class='styleCoordes' placeholder="<?php echo $resultCount ?>" readonly></input></p>
-
-                <p> 0.1 s.: <input class='styleCoordes' placeholder="<?php echo $result01 ?>"></input></p>
-                <p> 0.2 s.: <input class='styleCoordes' placeholder="<?php echo $result02 ?>"></input></p>
-                <p> 0.3 s.: <input class='styleCoordes' placeholder="<?php echo $result03 ?>"></input></p>
-                <p> 0.4 s.: <input class='styleCoordes' placeholder="<?php echo $result04 ?>"></input></p>
-                <p> 0.5 s.: <input class='styleCoordes' placeholder="<?php echo $result05 ?>"></input></p>
-                <p> 0.6 s.: <input class='styleCoordes' placeholder="<?php echo $result06 ?>"></input></p>
-                <p> 0.7 s.: <input class='styleCoordes' placeholder="<?php echo $result07 ?>"></input></p>
-                <p> 0.8 s.: <input class='styleCoordes' placeholder="<?php echo $result08 ?>"></input></p>
-                <p> 0.9 s.: <input class='styleCoordes' placeholder="<?php echo $result09 ?>"></input></p>
-                <p> 1 - 1,5 s.: <input class='styleCoordes' placeholder="<?php echo $result115 ?>"></input></p>
-                <p> 1,51 - 2 s.: <input class='styleCoordes' placeholder="<?php echo $result1152 ?>"></input></p>
-                <p> 2+ s.: <input class='styleCoordes' placeholder="<?php echo $result2 ?>"></input></p>
             </div>
+        </form>
+        <p><button id="calculation" class="send_buttom" name="send" type="submit">Расчитать</button></p>
+    </div>
 
+    <div class="col-md-6"></div>
+    </div>
+
+    <div class="row content_statistic">
+        <div class="col-md-12">
+            <p>Время выполнения скрипта (сек.)</p>
+            <div id="statistics" class="ct-chart ct-golden-section" style="color: #fff;"></div>
         </div>
+    </div>
 
-        <div class="row content_statistic">
-            <div class="col-md-6">
-                <p>Полигон частот %</p>
-                <div class="ct-chart ct-golden-section statFert" id="statisticsFertilize" style="color: #fff;"></div>
-                <script>
-                var procent01 = "<?php echo $procent01 ?>";
-                var procent02 = "<?php echo $procent02 ?>";
-                var procent03 = "<?php echo $procent03 ?>";
-                var procent04 = "<?php echo $procent04 ?>";
-                var procent05 = "<?php echo $procent05 ?>";
-                var procent06 = "<?php echo $procent06 ?>";
-                var procent07 = "<?php echo $procent07 ?>";
-                var procent08 = "<?php echo $procent08 ?>";
-                var procent09 = "<?php echo $procent09 ?>";
-                var procent115 = "<?php echo $procent115 ?>";
-                var procent1152 = "<?php echo $procent1152 ?>";
+    <div class="row content_statistic">
 
-                new Chartist.Line('#statisticsFertilize', {
-                    labels: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 3],
-                    series: [
-                        [procent01, procent02, procent03, procent04, procent05, procent06,
-                            procent07, procent08, procent09, procent115, procent1152
-                        ]
-                    ],
-                }, {
-                    high: 100,
-                    low: 0,
-                    fullWidth: true,
-                    plugins: [
-                        Chartist.plugins.ctPointLabels({
-                            textAnchor: ' ', // middle
-                            fill: 'white',
-                        })
-                    ]
-                });
-                </script>
-            </div>
-
-
-            <div class="col-md-6">
-                <p>Среднее значение и среднеквадратическое отклонение</p>
-                <div class="ct-chart ct-golden-section statFert" id="rO" style="color: #fff;"></div>
-                <script type="text/javascript">
-                var data = {
-                    labels: ['M', 'Sqrt'],
-                    series: [
-                        [<?php echo $m ?>, <?php echo $rO ?>]
-                    ]
-                };
-
-                var options = {
-                    high: 1.5,
-                    seriesBarDistance: 15,
-                    plugins: [
-                        Chartist.plugins.ctPointLabels({
-                            textAnchor: ' ', // middle
-                            fill: 'white',
-                            labelOffset: {
-                                x: 0,
-                                y: -170
-                            },
-                        })
-                    ]
-                };
-
-                new Chartist.Bar('#rO', data, options);
-                </script>
+        <div class="col-md-6">
+            <p>Полигон частот %</p>
+            <div id="statisticsFertilize" class="ct-chart ct-golden-section statFert" style="color: #fff;">
             </div>
         </div>
 
-        <div class="row content_statistic">
-            <div class="col-md-6">
-                <p>Абсолютное время работы скрипта и кол-во запросов</p>
-                <div class="ct-chart ct-golden-section statFert" id="TimeGame" style="color: #fff;"></div>
-                <script type="text/javascript">
-                var data = {
-                    labels: ['Время игры', 'Расчетное к-во запросов', 'Кол-во запросов ботом'],
-                    series: [
-                        [<?php echo $resultSec ?>, <?php echo $estimatedIt ?>, <?php echo $resultCount ?>]
-                    ]
-                };
-
-                var options = {
-                    seriesBarDistance: 15,
-                    plugins: [
-                        Chartist.plugins.ctPointLabels({
-                            textAnchor: ' ', // middle
-                            fill: 'white',
-                            labelOffset: {
-                                x: 0,
-                                y: -170
-                            },
-                        })
-                    ]
-                };
-
-                new Chartist.Bar('#TimeGame', data, options);
-                </script>
+        <div class="col-md-6">
+            <p>Среднее значение и среднеквадратическое отклонение</p>
+            <div id="standardDeviation" class="ct-chart ct-golden-section statFert" style="color: #fff;">
             </div>
         </div>
-
-
-        <?php include_once $_SERVER['DOCUMENT_ROOT'] . '/template/define/footer.php'; ?>
 
     </div>
 
-</body>
+    <div class="row content_statistic">
 
-</html>
+        <div class="col-md-6">
+            <p>Абсолютное время работы скрипта и кол-во запросов</p>
+            <div class="ct-chart ct-golden-section statFert" id="TimeGame" style="color: #fff;"></div>
+            <script type="text/javascript">
+            var data = {
+                labels: ['Время игры', 'Расчетное к-во запросов', 'Кол-во запросов ботом'],
+                series: [
+                    [<?php echo $resultSec ?>, <?php echo $estimatedIt ?>, <?php echo $resultCount ?>]
+                ]
+            };
+
+            var options = {
+                seriesBarDistance: 15,
+                plugins: [
+                    Chartist.plugins.ctPointLabels({
+                        textAnchor: ' ', // middle
+                        fill: 'white',
+                        labelOffset: {
+                            x: 0,
+                            y: -170
+                        },
+                    })
+                ]
+            };
+
+            new Chartist.Bar('#TimeGame', data, options);
+            </script>
+        </div>
+
+    </div>

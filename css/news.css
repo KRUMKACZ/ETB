@@ -1,5 +1,4 @@
-﻿
-body {
+﻿body {
     font-family: Century Gothic;
     background-color: #33363d;
     margin: 0;
@@ -8,18 +7,21 @@ body {
 .line_top {
     position: relative;
     background-color: #2b2e33;
-    border-bottom: 1px  #4F545F solid;
+    border-bottom: 1px #4f545f solid;
     width: 100%;
     height: 100px;
 }
 .text_logo {
-     color: #EEEEEE;
-     font-size: 24px;
-     width: 600px;
-     height: 30px;
-     margin: auto;
-     position: absolute;
-     top: -15px; left: 0; bottom: 0; right: 0;
+    color: #eeeeee;
+    font-size: 24px;
+    width: 600px;
+    height: 30px;
+    margin: auto;
+    position: absolute;
+    top: -15px;
+    left: 0;
+    bottom: 0;
+    right: 0;
 }
 .mouse_style {
     font-size: 16px;
@@ -30,12 +32,12 @@ body {
     margin-left: 45px;
     padding: 1px 0px 3px 0px;
 }
-      
+
 .content {
     color: #000;
     font-size: 14px;
-    background-color: #EEEEEE;
-    border: 1px solid #FFFFFF;
+    background-color: #eeeeee;
+    border: 1px solid #ffffff;
     border-radius: 5px;
     width: 600px;
     height: 500px;
@@ -45,7 +47,10 @@ body {
 
 .codesend {
     position: absolute;
-    top: 175px; left: 15px; bottom: 0; right: 0;
+    top: 175px;
+    left: 15px;
+    bottom: 0;
+    right: 0;
 }
 
 .vers {
@@ -54,12 +59,12 @@ body {
     padding: 5px 10px 5px 10px;
 }
 
-
-
-
 .autor {
     font-size: 12px;
     position: absolute;
-    top: 480px; left: 0; bottom: 0; right: 0;
+    top: 480px;
+    left: 0;
+    bottom: 0;
+    right: 0;
     text-align: center;
 }

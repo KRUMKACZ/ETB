@@ -4,14 +4,17 @@ class writeLogFile
     public $fp; // Соединение с файлом
     public $file; // Адрес файла
 
-    public function __construct($file)
-    {
-        $this->file = $file; // Устанавливаем переменную с адресом
-        if(!is_writable($this->file)) { // Проверка возможности записи файла
-            $this->fp = fopen($this->file, 'a') or die('can\'t open file'); // Создаем новый файл при его отсутствии
-        }
+    public function __construct($file) {
+    if (empty($file)) {
+        die("Ошибка: Путь к файлу лога не указан!");
+    }
+    $this->file = $file;
+    
+    if (!is_writable($this->file)) { 
+        $this->fp = fopen($this->file, 'a') or die("Ошибка: Не могу открыть файл ($this->file)");
+    }
 
-        $this->fp = fopen($this->file, 'a'); // Открываем соединение с файлом и возможностью записи
+    $this->fp = fopen($this->file, 'a'); // Открываем соединение с файлом и возможностью записи
     }
 
     public function __destruct()
@@ -21,7 +24,7 @@ class writeLogFile
 
     public function write($text) // Передаем переменную для записи
     {
-        if (fwrite($this->fp, $text . "\n") === FALSE) { // Перезаписываем файл получеными данными
+        if (fwrite($this->fp, $text . "\n") === false) { // Перезаписываем файл получеными данными
             echo "Не могу произвести запись в файл ($this->file)";
             exit;
         }

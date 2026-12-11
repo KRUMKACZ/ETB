@@ -68,6 +68,7 @@ $hasAnswerBlock = $sendUserCode->hasAnswerBlockRule; // Проверка дви�
 
 $domenUrl = $arrayFileData[3]; // Адрес домена
 $idGameChat = $arrayFileData[4]; // Id игрового чата
+$idCoreChat = $arrayFileData[5]; // Id штабного чата
 $teamId = $arrayFileData[8]; // Id команды в движке
 // Подключение классов
 /////////////////////////////////////////////////////////////////////////////////////
@@ -176,7 +177,7 @@ if ($chatId == -4075794597) { // Отправка информационного
         requestToTelegram($data);
     }
 } elseif ($onOffBonus == 'on') { // Включение отправки кодов в основное поле
-    if ($chatId == $idGameChat or $chatId == '50159336') { //Проверка входящего запроса из чата игры или из личного чата
+    if ($chatId == $idGameChat or $idCoreChat) { // Проверка входящего запроса из чата игры или из личного чата
         if ($hasAnswerBlock == false and !$replyToMessage) { // Проверка на блокировку и цитирование в чате
             sendUserCode($text, $chatId, $levelNumber, $levelId);
         }

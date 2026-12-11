@@ -14,6 +14,8 @@
 			->set(CURLOPT_POSTFIELDS, "socialAssign=0&Login=$login&Password=$password&EnButton1=%D0%92%D1%85%D0%BE%D0%B4&ddlNetwork=1")
 			->set(CURLOPT_RETURNTRANSFER, 0)
 			->set(CURLOPT_FOLLOWLOCATION, 1)
-			->set(CURLOPT_COOKIEJAR,  $_SERVER['DOCUMENT_ROOT'] . '/files/cookies.txt');
+			->set(CURLOPT_COOKIEJAR,  $_SERVER['DOCUMENT_ROOT'] . '/files/cookies.txt')
+			->set(CURLOPT_SSL_VERIFYPEER, 0) // Отключаем проверку SSL-сертификата
+            ->set(CURLOPT_SSL_VERIFYHOST, 0); // Отключаем проверку имени хоста
 	$data = $c->request($aut);
 ?>
