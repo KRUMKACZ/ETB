@@ -1,16 +1,7 @@
 <?php
 
-include_once '../arrays/keys.php';
-
-function autoloder($class)
-{
-    $file = "../classes/{$class}.class.php";
-    if (file_exists($file)) {
-        require_once $file;
-    }
-}
-
-spl_autoload_register('autoloder'); // Загружаем автолодер для классов
+require_once __DIR__ . '/../arrays/keys.php';
+require_once __DIR__ . '/../classes/fWriteDb.class.php';
 
 foreach (['login', 'password', 'serverGame', 'nomberGame', 'nomberLevel', 'idСhat', 'idСhatCore', 'keyBot', 'teamId'] as $field) {
     if (!is_string($_POST[$field] ?? null) || preg_match('/[\r\n]/', $_POST[$field])) {
@@ -35,15 +26,15 @@ $date = array($login, $password, $linkJson, $serverGame, $idСhat, $idСhatCore,
 
 if (is_array($dataKeyBot ?? null) && in_array($keyBot, $dataKeyBot)
     && $login !== '' && $password !== '' && $serverGame !== '/' && ctype_digit($nomberGame) && $idСhat !== '') {
-    $linkFileData = '../files/data.txt'; // Адрес файла
+    $linkFileData = __DIR__ . '/../files/data.txt'; // Адрес файла
     $writeArrayData = new fWriteDb($linkFileData); // Создаем экземпляр класса и передаем ему адрес файла
     $writeArrayData->writeArray($date); // Записываем номер уровня в файл
 
-    $levelFile = '../files/level.txt'; // Адрес файла
+    $levelFile = __DIR__ . '/../files/level.txt'; // Адрес файла
     $fileWriteLevel = new fWriteDb($levelFile); // Создаем экземпляр класса и передаем ему адрес файла
     $fileWriteLevel->write($nomberLevel); // Записываем номер уровня в файл
 
-    $messageIdFile = '../files/messageId.txt'; // Адрес файла
+    $messageIdFile = __DIR__ . '/../files/messageId.txt'; // Адрес файла
     $messageId = new fWriteDb($messageIdFile); // Создаем экземпляр класса и передаем ему адрес файла
     $messageId->write('0'); // Записываем номер уровня в файл
 

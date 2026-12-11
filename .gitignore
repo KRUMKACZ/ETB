@@ -1,0 +1,7 @@
+/config/telegramConfig.php
+/config/brauserConfig.php
+/arrays/credentials.txt
+/files/*.lock
+/files/*.txt
+/files/logFiles/*
+!/files/logFiles/taskLog/

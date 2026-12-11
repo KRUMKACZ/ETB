@@ -53,7 +53,7 @@ class curl{
 		if (!str_starts_with($url, '/'))
 			$url = '/' . $url;
 		
-		return $this->host . $url;
+		return rtrim($this->host, '/') . $url;
 	}
 	
 	private function process_result($data) {

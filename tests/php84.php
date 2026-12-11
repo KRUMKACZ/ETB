@@ -76,4 +76,14 @@ try {
 } finally {
     unlink($file);
 }
+foreach (['template/tmp_runner.php', 'template/tmp_statistic.php', 'template/tmp_setting-form.php'] as $view) {
+    ob_start();
+    include "$root/$view";
+    verify(strlen(ob_get_clean()) > 0);
+}
+$_POST = [];
+ob_start();
+require "$root/script/statistics.php";
+$empty = json_decode(ob_get_clean(), true, 512, JSON_THROW_ON_ERROR);
+verify($empty['resultCount'] === 0 && $empty['duration'] === null);
 echo "PHP " . PHP_VERSION . " compatibility OK: $count\n";
