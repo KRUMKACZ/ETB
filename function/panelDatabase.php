@@ -38,7 +38,7 @@ final class EtbDatabase
         }
     }
 
-    public function connect(bool $create = false): PDO
+    public function connect(bool $create = false, int $timeoutMs = 5000): PDO
     {
         $this->paths($create);
         $db = new PDO('sqlite:' . $this->file, null, null, [
@@ -46,6 +46,7 @@ final class EtbDatabase
             PDO::ATTR_TIMEOUT => 5,
             PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE | ($create ? PDO::SQLITE_OPEN_CREATE : 0),
         ]);
+        $db->exec('PRAGMA busy_timeout=' . max(0, $timeoutMs));
         $db->exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL');
         return $db;
     }

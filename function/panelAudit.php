@@ -105,8 +105,7 @@ function etbAuditConnection(): ?PDO
 {
     $store = new EtbDatabase();
     if (!@is_file($store->file)) return null;
-    $db = $store->connect();
-    $db->exec('PRAGMA busy_timeout=500');
+    $db = $store->connect(false, 500);
     return (int)$db->query('PRAGMA user_version')->fetchColumn() >= 2 ? $db : null;
 }
 
