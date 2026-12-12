@@ -284,3 +284,15 @@
     .et-history li small {margin:0}
     .et-history li p {font-size:14px}
 }
+
+.et-hook {--accent:var(--mint);display:grid;grid-template-columns:32px minmax(0,1fr) 32px;align-items:start;gap:12px;padding:16px;margin-top:18px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;background:var(--bg)}
+.et-hook[hidden] {display:none}
+.et-hook[data-state=error] {--accent:#ffa197}
+.et-hook[data-state=warning] {--accent:#ffd081}
+.et-hook[data-state=pending] {--accent:#76c7ff}
+.et-hook strong {color:var(--accent);font-size:15px}
+.et-hook p {margin:4px 0 0;overflow-wrap:anywhere}
+.et-hook span,.et-hook button {display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;font-size:20px}
+.et-hook span {color:var(--accent);background:#ffffff0d;font-weight:600}
+.et-hook button {background:none;color:var(--soft)}
+.et-hook button:hover {color:var(--ink);background:var(--line)}

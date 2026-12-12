@@ -25,6 +25,19 @@ jobs:
           php -d error_reporting=-1 tests/monitor.php
           php -d error_reporting=-1 tests/mirror.php
           php -d error_reporting=-1 tests/auth.php
+          bot=$(mktemp -d)
+          mkdir -p "$bot/config" "$bot/files" "$bot/script"
+          cp -r classes function codesend.php "$bot/"
+          cp script/autorise.php "$bot/script/"
+          cp config/brauserConfig.example.php "$bot/config/brauserConfig.php"
+          echo '<?php define("NAME_BOT", "demobot");' > "$bot/config/telegramConfig.php"
+          echo '<?php function requestToTelegram($data, $method = "sendMessage") {echo json_encode($data); return true;}' > "$bot/function/requestToTelegram.php"
+          printf 'demo\ntest\nx\nhttps://demo.invalid/\n-101\n-102\nx\n1\n2\n' > "$bot/files/data.txt"
+          php -d display_errors=1 -S 127.0.0.1:17808 -t "$bot" > "$bot/server.log" 2>&1 &
+          botserver=$!
+          trap 'kill "$botserver"' EXIT
+          sleep 1
+          php tests/telegram.php
   panel:
     runs-on: ubuntu-latest
     timeout-minutes: 5

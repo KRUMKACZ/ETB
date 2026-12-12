@@ -102,6 +102,20 @@ frame.onload = async () => {
         check(get('#ngrokUrl').form.action.endsWith('/script/ngrok.php'), 'webhook');
         check(get('#coordsButton').onclick, 'copy handler');
         bounds('ngrok');
+        for (const state of ['success', 'warning', 'error']) {
+            frame.contentWindow.fetch = async (_, options) => {
+                check(options.body.get('csrf') && options.body.get('ngrok') === 'https://demo.example/', 'hook body');
+                return {json: async () => ({state, title: 'Telegram', message: 'https://demo.example/codesend.php'})};
+            };
+            get('#ngrokUrl').value = 'https://demo.example/';
+            get('#ngrokUrl').form.requestSubmit();
+            await waitFor('.et-hook[data-state="' + state + '"]');
+            check(!get('.et-hook').hidden && get('#ngrokUrl').value, 'hook feedback');
+            bounds('webhook ' + state);
+            get('.et-hook button').click();
+            check(get('.et-hook').hidden, 'dismiss');
+        }
+        frame.contentWindow.fetch = originalFetch;
         get('a[href="/template/tmp_statistic.php"]').click();
         await waitFor('#gameLog');
         check(get('#statisticForm').onsubmit, 'statistics handler');

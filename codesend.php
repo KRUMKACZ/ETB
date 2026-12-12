@@ -49,17 +49,30 @@ if (!is_int($chatId) || ($text === '' && !$newUser && !$exitUser)) {
 }
 $urlFileData = __DIR__ . '/files/data.txt';
 $arrayFileData = is_readable($urlFileData) ? file($urlFileData, FILE_IGNORE_NEW_LINES) : [];
+$idGameChat = $arrayFileData[4] ?? '';
+$idCoreChat = $arrayFileData[5] ?? '';
+$allowed = etbAllowedChat($chatId, $idGameChat, $idCoreChat);
+$private = $chatId > 0 && ($updateTelegram->jsonTelegram->message->chat->type ?? '') === 'private';
+$text = etbCommandText($text);
+if ($text === null) {
+    return;
+}
+if ($chatId !== -4075794597) {
+    if (($allowed || $private || $text === '/chatid') && etbLocalCommand($text, $chatId)) {
+        return;
+    }
+    if (!$allowed) {
+        if ($private && in_array($text, ['/help', '/start'], true)) {
+            sendInChat($chatId, "В личном чате доступны:\n/chatid — ID чата\n/abc — алфавит\n/elem 27 20 49 — элементы\n/alf 1 2 3 — алфавитный конвертер\n/cesar абв — шифр Цезаря");
+        }
+        return;
+    }
+}
 if (!isset($arrayFileData[8])) {
     return;
 }
-$idGameChat = $arrayFileData[4];
-$idCoreChat = $arrayFileData[5];
 $domenUrl = $arrayFileData[3];
 $teamId = $arrayFileData[8];
-$allowed = etbAllowedChat($chatId, $idGameChat, $idCoreChat);
-if (!$allowed && $chatId !== -4075794597 && !in_array($text, ['/chatid', '/chatid@' . strtolower(NAME_BOT)], true)) {
-    return;
-}
 $jsonObj = null;
 // Подключение классов
 /////////////////////////////////////////////////////////////////////////////////////
@@ -68,21 +81,12 @@ $jsonObj = null;
 // Обработка команд
 
 $bodo = new bodo($chatId); // Создаем копию класса
-$cesar = new cesar($chatId); // Создаем копию класса
-$alfabet = new alfabet($chatId); // Создаем копию класса
 $anagramm = new anagramm($chatId); // Создаем копию класса
-$elementum = new elementum($chatId); // Создаем копию класса
 $invite = new invite($chatId, $domenUrl, $teamId); // Создаем копию класса
 $coordLocation = new coordLocation($chatId);
 
 $command = commands(); // Функция вызова доступных команд
 
-if (preg_match('~^(/\w+)@(\w+)$~uD', $text, $match)) {
-    if ($match[2] !== strtolower(NAME_BOT)) {
-        return;
-    }
-    $text = $match[1];
-}
 preg_match('~^/(\w+)(?:\s|$)~u', $text, $match);
 $commMessege = [$match[1] ?? ''];
 
@@ -122,46 +126,10 @@ if ($chatId == -4075794597) { // Отправка информационного
     $bodoDeCode = $bodo->bodoDeCode; // Получаем декодированное значение
     sendInChat($chatId, $bodoDeCode); // Отправляем декодированный Бодо в чат
 
-} elseif ($commMessege[0] == 'cesar') { // Запрашиваем метод "ширфа Цезаря"
-    $cesarText = ltrim($text, "/cesar");
-
-    $patter = "|[a-z]|is";
-    if (preg_match($patter, $cesarText)) {
-        $cesar->cesar($cesarText); // Запрашиваем метод "ширфа Цезаря"
-    }
-
-    $patter = "|[а-яё]|is";
-    if (preg_match($patter, $cesarText)) {
-        $cesar->cesaRus($cesarText); // Запрашиваем метод "ширфа Цезаря"
-    }
-
-} elseif ($commMessege[0] == 'alf') { // Перевод цифр в буквы алфавита
-    $alfText = ltrim($text, "/alf");
-    $alfText = trim($alfText, ' ');
-
-    $patter = "|[0-9]+|is";
-    if (preg_match($patter, $alfText)) {
-        $alfabet->numAlf($alfText); // Перевод цифр в буквы алфавита
-    }
-
-    $patter = "|[a-z]|is";
-    if (preg_match($patter, $alfText)) {
-        $alfabet->alfEn($alfText); // Перевод букв в цифры En
-    }
-
-    $patter = "|[а-яё]|is";
-    if (preg_match($patter, $alfText)) {
-        $alfabet->alfRu($alfText); // Перевод букв в цифры Ru
-    }
-
 } elseif ($commMessege[0] == 'anag') { // Анаграмматор
     $anagText = ltrim($text, "/anag");
     $anagText = trim($anagText, ' ');
     $anagramm->anag($anagText); // Вызов метода анаграммирования
-} elseif ($commMessege[0] == 'elem') { // Таблица менделеева
-    $elementumText = ltrim($text, "/elem");
-    $elementumText = trim($elementumText, ' ');
-    $elementum->numElementum($elementumText); // Вызов метода выдачи хим. элементов
 } elseif ($commMessege[0] == 'inv') { // Получение инвайта
     if ($chatId == $idGameChat) { //Проверка входящего запроса из чата игры
         $loginInvite = ltrim($text, "/inv");

@@ -13,7 +13,7 @@ require_once __DIR__ . '/../function/panelGuard.php';
     <link rel="stylesheet" href="/css/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/css/statistic.css">
     <link rel="stylesheet" href="/css/remodal.css">
-    <link rel="stylesheet" href="/css/common-style.css?v=409">
+    <link rel="stylesheet" href="/css/common-style.css?v=410">
     <script src="/js/jquery-3.7.1.min.js"></script>
     <script src="/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/js/sweetalert.js"></script>
