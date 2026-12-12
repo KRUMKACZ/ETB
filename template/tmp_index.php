@@ -11,9 +11,8 @@ require_once __DIR__ . '/../function/panelGuard.php';
     <link rel="icon" href="/image/ico.png">
     <link rel="stylesheet" href="/css/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/css/statistic.css">
-    <link rel="stylesheet" href="/libraries/chartistJs/chartist.css">
     <link rel="stylesheet" href="/css/remodal.css">
-    <link rel="stylesheet" href="/css/common-style.css?v=405">
+    <link rel="stylesheet" href="/css/common-style.css?v=406">
     <script src="/js/jquery-3.7.1.min.js"></script>
     <script src="/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/js/sweetalert.js"></script>

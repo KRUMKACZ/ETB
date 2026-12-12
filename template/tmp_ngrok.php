@@ -1,22 +1,22 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
 ?>
-<div class="row">
-    <div class="col-6">
-        <form class="myform" name="myform" method="post" action="../script/ngrok.php">
-            <p><i><input class="input" type="text" name="ngrok" id="" placeholder="URL Forwarding"></i></p>
-            <p><button class="send_buttom" name="send" type="submit">Установить</button></p>
-        </form>
+<section class="et-section et-tool">
+    <h2><span>1</span>Запуск ngrok</h2>
+    <label for="coords">Команда для консоли</label>
+    <div class="et-tool-row">
+        <textarea id="coords" rows="1" readonly spellcheck="false">ngrok http --host-header=ETB 80</textarea>
+        <button id="coordsButton" class="send_buttom" type="button" aria-live="polite">Копировать</button>
     </div>
-
-    <div class="col-6">
-        <p>В консоли Ngrok необходимо прописать:</p>
-        <textarea id='coords' class='styleCoordes' readonly>ngrok http --host-header=ETB 80</textarea>
-        <div id='coordsButton' class='styleCoordesButton' type='button'>Copy</div>
-        <br>
-        <br>
-        <p>Сервер с SSL серитификатом установить через форму слева (/ в конце обязателен!!!)</p>
-        <p>Пример: <i style="color: #00FF00;"> https://0ddd-5-173-139-87.ngrok-free.app/</i></p>
+    <p>Если у сервера уже есть публичный HTTPS-адрес, переходите сразу ко второму шагу.</p>
+</section>
+<form class="et-section et-tool myform" name="myform" method="post" action="/script/ngrok.php">
+    <h2><span>2</span>Привязка Telegram</h2>
+    <label for="ngrokUrl">Публичный адрес сервера</label>
+    <div class="et-tool-row">
+        <input class="input" type="text" inputmode="url" name="ngrok" id="ngrokUrl" placeholder="https://example.ngrok-free.app/" aria-describedby="ngrokHint" spellcheck="false" autocapitalize="off">
+        <button class="send_buttom et-primary" name="send" type="submit">Установить</button>
     </div>
-</div>
-<script src="../js/ngrok.js"></script>
+    <p id="ngrokHint">Вставьте HTTPS-адрес из строки Forwarding или адрес своего сервера. В конце обязательно добавьте <code>/</code></p>
+</form>
+<script src="/js/ngrok.js?v=406"></script>

@@ -25,11 +25,4 @@ $c = curl::app($arrayFileData[3])
     ->set(CURLOPT_SSL_VERIFYPEER, true)
     ->set(CURLOPT_SSL_VERIFYHOST, 2);
 $data = $c->request($aut);
-echo '<iframe sandbox=""
-    style="width:100%; height:800px; border:none;"
-    srcdoc="' . htmlspecialchars(
-    $data['html'],
-    ENT_QUOTES | ENT_SUBSTITUTE,
-    'UTF-8'
-) . '">
-</iframe>';
+require __DIR__ . '/../template/cookiePreview.php';

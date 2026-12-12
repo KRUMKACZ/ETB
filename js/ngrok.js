@@ -1,31 +1,20 @@
-coordsButton.onclick = function () {
-    coords.select();
-    document.execCommand('copy');
-    coords.append('');
-};
-
-$('textarea.styleCoordes').css({
-    'background-color': 'transparent',
-    'width': '420px',
-    'height': '28px',
-    'border': '1px solid #26ac9d',
-    'float': 'left',
-    'color': '#00FF00',
-    'line-height': '22px',
-    'fontSize': '14px',
-    'text-align': 'center',
-    'resize': 'none'
-});
-
-$('div.styleCoordesButton').css({
-    'width': '62px',
-    'height': '28px',
-    'background-color': 'transparent',
-    'border': '1px solid #26ac9d',
-    'color': '#FFF',
-    'float': 'left',
-    'cursor': 'pointer',
-    'fontSize': '14px',
-    'text-align': 'center',
-    'line-height': '26px'
-});
+(() => {
+    const field = document.getElementById('coords');
+    const button = document.getElementById('coordsButton');
+    let timer;
+    button.onclick = async () => {
+        let copied = false;
+        try {
+            await navigator.clipboard.writeText(field.value);
+            copied = true;
+        } catch {
+            // В локальном Open Server по HTTP Clipboard API может быть недоступен.
+            field.focus();
+            field.select();
+            try { copied = document.execCommand('copy'); } catch {}
+        }
+        button.textContent = copied ? 'Скопировано' : 'Нажмите Ctrl+C';
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.textContent = 'Копировать'; }, 2500);
+    };
+})();

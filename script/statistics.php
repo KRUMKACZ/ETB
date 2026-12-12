@@ -13,13 +13,7 @@ if (is_string($input) && preg_match('/^logGames_[0-9]+\.txt$/D', basename($input
         $timePath = __DIR__ . "/../files/logFiles/timeGameLog/timeGameLog_$id.txt";
         if (is_file($timePath) && is_readable($timePath)) {
             $times = file($timePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-            if (isset($times[0], $times[1])) {
-                $start = strtotime($times[0]);
-                $end = strtotime($times[1]);
-                if ($start !== false && $end !== false && $end >= $start) {
-                    $duration = $end - $start;
-                }
-            }
+            $duration = etbMonitoringDuration($times ?: []);
         }
     }
 }

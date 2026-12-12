@@ -82,6 +82,17 @@ verify($stats['standardDeviation'] == 0 && $stats['frequencyRange_12'] == 100);
 $stats = etbStatistics([0.1, 0.3, 0.5]);
 verify($stats['standardDeviation'] === 0.2 && $stats['averageValue'] === 0.3);
 verify($stats['workingTime_03'] === 1);
+$stats = etbStatistics([0.19, 0.2, 1.49, 1.5, 1.99, 2, 'invalid', -1]);
+verify($stats['resultCount'] === 6 && abs($stats['totalSeconds'] - 7.37) < 0.00001);
+foreach ([1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1] as $i => $count) {
+    verify($stats[sprintf('workingTime_%02d', $i + 1)] === $count);
+    verify($stats[sprintf('frequencyRange_%02d', $i + 1)] === round(100 * $count / 6, 2));
+}
+$times = ['2026-01-01 23:59:58', '2026-01-02 00:00:02', '2026-01-02 00:01:00', '2026-01-02 00:01:30'];
+verify(etbMonitoringDuration($times) === 34);
+verify(etbMonitoringDuration(array_slice($times, 0, 3)) === null);
+verify(etbMonitoringDuration(array_reverse($times)) === null);
+verify(etbMonitoringDuration(['invalid', $times[1]]) === null);
 $file = tempnam(sys_get_temp_dir(), 'ETB');
 try {
     $writer = new fWriteDb($file);

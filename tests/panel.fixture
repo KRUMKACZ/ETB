@@ -62,6 +62,7 @@ frame.onload = async () => {
         get('#keyBot').value = 'demo';
         get('.et-reveal').click();
         check(get('#password').type === 'text', 'reveal');
+        const originalFetch = frame.contentWindow.fetch;
         frame.contentWindow.fetch = async (_, options) => {
             check(options.body.get('nomberGame') === '731' && options.body.get('idСhatCore'), 'payload');
             return {ok:true, json:async () => ({msg:'SUCCESS'})};
@@ -75,6 +76,51 @@ frame.onload = async () => {
         check(get('#login').value === 'demo' && !get('#home').hidden, 'preserve');
         form.reset();
         check(!get('#login').value, 'reset');
+        frame.contentWindow.fetch = originalFetch;
+        const waitFor = async selector => {
+            for (let i = 0; i < 120; i++) {
+                if (get(selector)) return;
+                await new Promise(resolve => setTimeout(resolve, 25));
+            }
+            throw Error(selector);
+        };
+        function bounds(section) {
+            for (const width of [320, 390, 691, 861, 1366]) {
+                frame.width = width;
+                void frame.offsetWidth;
+                const box = get('#content-ajax');
+                check(box.scrollWidth <= box.clientWidth && doc.documentElement.scrollWidth <= width, section + width);
+            }
+        }
+        get('a[href="/template/tmp_ngrok.php"]').click();
+        await waitFor('#coords');
+        check(get('#coords').value === 'ngrok http --host-header=ETB 80', 'command');
+        check(get('#ngrokUrl').form.action.endsWith('/script/ngrok.php'), 'webhook');
+        bounds('ngrok');
+        get('a[href="/template/tmp_statistic.php"]').click();
+        await waitFor('#gameLog');
+        get('#gameLog').value = 'logGames_731.txt';
+        get('#statisticForm').requestSubmit();
+        await waitFor('#et-bins .et-bin');
+        check(get('#et-count').textContent === '4' && get('#et-duration').textContent === '1 мин 0 с', 'metrics');
+        check(doc.querySelectorAll('#et-bins .et-bin').length === 12, 'distribution');
+        bounds('statistics');
+        get('a[href="/script/createCook.php"]').click();
+        await waitFor('.et-preview');
+        check(get('.et-preview').getAttribute('sandbox') === '', 'sandbox');
+        bounds('preview');
+        // Inspect only the synthetic HTML in an isolated test frame.
+        const sample = doc.createElement('iframe');
+        sample.setAttribute('sandbox', 'allow-same-origin');
+        sample.style.width = '280px';
+        sample.srcdoc = get('.et-preview').srcdoc;
+        await new Promise(resolve => {
+            sample.onload = resolve;
+            doc.body.append(sample);
+        });
+        const table = sample.contentDocument.querySelector('table');
+        check(table.getBoundingClientRect().right <= sample.clientWidth, 'preview table');
+        check(table.scrollWidth <= table.clientWidth + 1, 'preview text');
         report.textContent = 'ETB_OK';
     } catch (e) {
         report.textContent = 'ETB_FAIL ' + e.message;
