@@ -9,7 +9,7 @@ def request(method, path, data=None, expected=200):
     global cookie
     conn = http.client.HTTPConnection("127.0.0.1", 17809, timeout=8)
     conn.request(method, path, urlencode(data) if data else None, {
-        "Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie})
+        "Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie, "User-Agent": "Firefox/140.0 (Windows)", "X-Forwarded-For": "203.0.113.1"})
     response = conn.getresponse()
     assert response.status == expected, (method, path, response.status)
     header = response.getheader("Set-Cookie")
@@ -36,6 +36,16 @@ request("POST", "/login.php", credentials, 303)
 assert cookie and cookie != before
 page = request("GET", "/index.php")
 assert "settingForm" in page
+audit = request("GET", "/template/define/aut_logs.php")
+assert "127.0.0.1" in audit and "203.0.113.1" not in audit
+assert "Firefox · Windows" in audit and "demo" in audit
+assert "Неверный логин или пароль" in audit and "Форма устарела" in audit
+assert all(value not in audit for value in ["old-secret", "local-fixture-only", "invalid", form])
+assert audit.count('<article') == 25
+older = request("GET", "/template/define/aut_logs.php?page=2")
+assert "legacy1<" in older and "old-secret" not in older and older.count('<article') == 5
+errors = request("GET", "/template/define/aut_logs.php?filter=bad")
+assert "demo" not in errors and errors.count('<article') == 2
 request("GET", "/logout.php", expected=403)
 request("POST", "/logout.php", {"csrf":form}, 403)
 request("POST", "/logout.php", {"csrf":token(page)}, 303)

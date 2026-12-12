@@ -37,6 +37,9 @@ jobs:
           site=$(mktemp -d)
           cp -r css js image libraries template "$site/"
           mkdir -p "$site/arrays" "$site/files/logFiles" "$site/function"
+          for i in {1..27}; do
+            echo "true | Date: 12-12-2026 10:00:00 | Login: legacy$i | Password: old-secret" >> "$site/files/logFiles/auth_log.txt"
+          done
           cp function/panel*.php "$site/function/"
           cp index.php login.php logout.php "$site/"
           printf 'demo:local-fixture-only\n' > "$site/arrays/credentials.txt"

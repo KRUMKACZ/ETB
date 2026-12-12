@@ -120,10 +120,20 @@ frame.onload = async () => {
         const result = await fetch('/result.php');
         get('#content-ajax').innerHTML = await result.text();
         check(get('.et-session h2.is-good') && get('.et-http code').textContent === '302 → 200', 'cookie result');
-        const preview = get('#content-ajax iframe');
-        check(preview && preview.getAttribute('sandbox') === '' && preview.srcdoc.includes('Выход'), 'preview');
-        check(!/hiddenData|action=logout|<script/i.test(preview.srcdoc), 'preview filtering');
+        const preview = get('.et-profile');
+        check(preview && preview.textContent.includes('Test Player'), 'profile');
+        check(!/outerMenu|hiddenData|action=logout|<script|Выход/i.test(preview.innerHTML), 'preview filtering');
         bounds('cookie success');
+        get('#content-ajax').innerHTML = await (await fetch('/result.php?bad=1')).text();
+        check(get('.et-profile .et-denied') && !get('.et-profile').textContent.includes('outerMenu'), 'login error');
+        bounds('login failure');
+        get('#nav a[href="/template/define/aut_logs.php"]').click();
+        await waitFor('.et-attempt');
+        bounds('audit');
+        get('.et-audit a[href$="filter=bad"]').click();
+        await waitFor('.et-audit a[aria-current][href$="filter=bad"]');
+        check(doc.querySelectorAll('.et-attempt').length === 2, 'audit filter');
+        bounds('audit filtered');
         report.textContent = 'ETB_OK';
     } catch (e) {
         report.textContent = 'ETB_FAIL ' + e.message + ' ' + e.stack.split('\n').slice(-1)[0];

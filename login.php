@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/function/panelSession.php';
 require_once __DIR__ . '/function/panelAuth.php';
+require_once __DIR__ . '/function/panelAudit.php';
 etbSession();
 header("Content-Security-Policy: default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'; object-src 'none'");
 header('Referrer-Policy: no-referrer');
@@ -14,6 +15,7 @@ $error = '';
 $username = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!etbCheckToken()) {
+        etbLogLogin(403);
         http_response_code(403);
         $error = 'Форма устарела. Введите данные ещё раз.';
     } else {
@@ -31,20 +33,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         } finally {
             restore_error_handler();
         }
-        if ($result === 200 || $result === 401) {
-            $name = $result === 200 ? preg_replace('/[\x00-\x1f\x7f|]/', '', $username) : '—';
-            $log = ($result === 200 ? 'true' : 'false') . ' | Date: ' . date('d-m-Y H:i:s') . ' | Login: ' . $name . "\n";
-            $logPath = __DIR__ . '/files/logFiles/auth_log.txt';
-            if (is_dir(dirname($logPath)) && @file_put_contents($logPath, $log, FILE_APPEND | LOCK_EX) === false) {
-                error_log('ETB: журнал авторизации недоступен.');
-            }
-        }
         if ($result === 200 && session_regenerate_id(true)) {
+            etbLogLogin(200, $username);
             $_SESSION = ['authenticated' => true, 'lastSeen' => time(), 'csrf' => bin2hex(random_bytes(32))];
             header('Location: /index.php', true, 303);
             exit;
         }
-        http_response_code($result === 200 ? 503 : $result);
+        $result = $result === 200 ? 503 : $result;
+        etbLogLogin($result);
+        http_response_code($result);
         $error = match ($result) {
             401 => 'Неверный логин или пароль.',
             429 => 'Слишком много попыток. Попробуйте через 5 минут.',

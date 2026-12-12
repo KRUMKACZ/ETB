@@ -1,96 +1,59 @@
 <?php
 require_once __DIR__ . '/../../function/panelGuard.php';
-    // Путь к файлу с логами
-    $logFile = __DIR__ . '/../../files/logFiles/auth_log.txt';
-
-    // Проверка, существует ли файл с логами
-    if (! file_exists($logFile)) {
-        die("Лог-файл не найден.");
-    }
-
-    // Чтение содержимого файла
-    $logs = file_get_contents($logFile) ?: '';
-    $logs = preg_replace('/ \| Password:.*$/m', '', $logs);
-    $logs = htmlspecialchars($logs, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-
-    // Разбиение на строки
-    $logEntries = explode("\n", trim($logs));
-
-    // Обратный порядок для отображения последних попыток авторизации в начале
-    $logEntries = array_reverse($logEntries);
+require_once __DIR__ . '/../../function/panelAudit.php';
+header('Cache-Control: no-store');
+$labels = ['all' => 'Все попытки', 'ok' => 'Успешные', 'bad' => 'Неудачные'];
+$filter = in_array($_GET['filter'] ?? '', ['ok', 'bad'], true) ? $_GET['filter'] : 'all';
+$page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
+[$counts, $rows, $page, $pages, $unreadable] = etbAuditPage(__DIR__ . '/../../files/logFiles/auth_log.txt', $filter, $page);
+$esc = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
-
-<!DOCTYPE html>
-<html lang='en'>
-<head>
-<meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1.0'>
-<title>Authorization Logs</title>
-<style>
-        body {
-
-            background-color: #f9f9f9;
-            margin: 0;
-            padding: 0;
-        }
-        h2 {
-            text-align: left;
-            color: fff;
-            margin-bottom: 30px;
-        }
-        .container-aut {
-            padding: 20px 20px 20px 0px;
-
-        }
-        .log-entry {
-            border-bottom: 1px solid #ddd;
-            padding: 10px 0px 0px 0px;
-            margin-bottom: 5px;
-        }
-        .log-entry:last-child {
-            border-bottom: none;
-        }
-        .log-entry span {
-            font-weight: bold;
-        }
-      </style>
-</head>
-<body>
-
-<div class='container-aut'>
-<h2>Authorization Attempts</h2>
-
-<?php
-    $iconTrue = '<svg class="bi me-2" style="color: #fff;" width="18" height="18" fill="currentColor">
-                    <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#arrow-right-square"></use>
-                 </svg>';
-        
-    $iconFalse = '<svg class="bi me-2" width="18" height="18" fill="currentColor">
-                    <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#backspace-reverse"></use>
-                 </svg>';
-
-    if (count($logEntries) > 0) {
-        // Перебор записей в логе
-        foreach ($logEntries as $logEntry) {
-            $taf = trim(substr($logEntry, 0, 5));
-            if ($taf == 'true') {
-            $logEntry = mb_substr($logEntry, 7);
-            echo "<div class='log-entry'>";
-            echo "<p>" . $iconTrue . " " . $logEntry . "</p>";
-            echo "</div>"; 
-            } else {
-            $logEntry = mb_substr($logEntry, 8);
-            echo "<div class='log-entry'>";
-            echo "<p>" . $iconFalse . " " . $logEntry . "</p>";
-            echo "</div>";
-            };
-            
-        }
-    } else {
-        echo "<p>No log entries found.</p>";
-    }
-?>
-
-</div>
-</body>
-</html>
+<section class="et-tool et-audit">
+    <nav class="et-metrics" aria-label="Фильтр входов в панель">
+        <?php foreach ($labels as $key => $label): ?>
+            <a href="/template/define/aut_logs.php?filter=<?= $key ?>" <?= $filter === $key ? 'aria-current="page"' : '' ?>>
+                <?= $label ?><strong><?= $counts[$key] ?></strong>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <div class="et-section">
+        <div class="et-session-top">
+            <h2>Входы в панель</h2>
+            <a href="/template/define/aut_logs.php?filter=<?= $filter ?>">Обновить</a>
+        </div>
+        <?php if (!$rows): ?>
+            <p><?= $unreadable ? 'Не удалось прочитать журнал. Проверьте права доступа.' : 'Нет записей для отображения.' ?></p>
+        <?php else: ?>
+            <p>Сначала новые записи. Время указано по часам сервера.</p>
+            <?php foreach ($rows as $entry):
+                $success = $entry['result'] === 200;
+                $ip = $entry['ip'] ?? '';
+                $location = in_array($ip, ['127.0.0.1', '::1'], true) ? 'Локальный сервер' : ($entry['country'] ?? '');
+                $date = str_replace('T', ' ', $entry['date']);
+            ?>
+                <article class="et-attempt">
+                    <div>
+                        <b class="<?= $success ? 'et-accepted' : 'et-denied' ?>"><?= ETB_LOGIN_RESULTS[$entry['result']] ?></b>
+                        <small><?= $esc($date) ?></small>
+                    </div>
+                    <div>
+                        <b><?= $esc($ip ?: 'IP не записан') ?></b>
+                        <small><?= $esc($location ?: ($entry['transport'] ?? 'Старая запись')) ?>
+                            <?= $location && isset($entry['transport']) ? ' · ' . $esc($entry['transport']) : '' ?></small>
+                    </div>
+                    <div>
+                        <b><?= $success ? $esc(($entry['user'] ?? '') ?: '—') : '—' ?></b>
+                        <small><?= isset($entry['browser'], $entry['os']) ? $esc($entry['browser'] . ' · ' . $entry['os']) : 'Устройство неизвестно' ?></small>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+            <?php if ($pages > 1): ?>
+                <nav aria-label="Страницы журнала" class="et-audit-pages">
+                    <?php if ($page > 1): ?><a href="/template/define/aut_logs.php?filter=<?= $filter ?>&amp;page=<?= $page - 1 ?>">← Новее</a><?php endif; ?>
+                    <span><?= $page ?> из <?= $pages ?></span>
+                    <?php if ($page < $pages): ?><a href="/template/define/aut_logs.php?filter=<?= $filter ?>&amp;page=<?= $page + 1 ?>">Старее →</a><?php endif; ?>
+                </nav>
+            <?php endif; ?>
+        <?php endif; ?>
+    </div>
+</section>

@@ -22,7 +22,7 @@
         if (!menu.contains(event.target) && !sections.contains(event.target)) openMenu(false);
     });
 
-    function show(link, retry = false) {
+    function show(link, retry = false, url = link.href) {
         openMenu(false);
         if (!retry && link.getAttribute('aria-current') && !content.find('.et-retry').length) return;
         pending?.abort();
@@ -41,7 +41,7 @@
         title.focus({preventScroll: true});
         content.text('Загрузка…');
         if (link.id === 'startGame') $.get('/function/timeGameLog.php');
-        const options = {url: link.href, dataType: 'html', cache: false};
+        const options = {url, dataType: 'html', cache: false};
         if (link.pathname === '/script/createCook.php') {
             options.method = 'POST';
             options.data = {csrf: document.querySelector('.et-account input[name="csrf"]').value};
@@ -60,6 +60,11 @@
                     .on('click', () => show(link)).appendTo(content);
             });
     }
+    content.on('click', '.et-audit a', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(document.querySelector('#nav a[href="/template/define/aut_logs.php"]'), true, this.href);
+    });
     content.on('submit', '.et-cookie-action', event => {
         event.preventDefault();
         show(document.querySelector('#nav a[href="/script/createCook.php"]'), true);
