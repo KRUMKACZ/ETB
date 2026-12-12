@@ -81,6 +81,7 @@ try {
             [$records,$page,$pages] = etbRecordList($db,$table,$game,$page);
             $ready = true;
         }
+    }
     $valid = true;
 } catch (Throwable $e) {
     $notice = $e instanceof InvalidArgumentException ? 'Проверьте значения и обновите список. Запись могла измениться.' : 'Операцию не удалось завершить. Проверьте права на каталоги и доступность SQLite. Повторный импорт продолжится с сохранённых файлов.';

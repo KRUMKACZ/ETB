@@ -180,6 +180,11 @@ frame.onload = async () => {
         get('#statisticForm').requestSubmit();
         await waitFor('#et-bins .et-bin');
         check(get('#et-count').textContent === '4', 'database count');
+        get('#startGame').click();
+        await waitFor('#et-toggle:enabled');
+        check(get('#et-live [data-field="game"]').textContent.includes('731'), 'live game');
+        check(get('#et-toggle').textContent.includes('браузере'), 'passive monitor');
+        bounds('live monitor');
         get('#versions').click();
         await waitFor('.et-history');
         const groups = doc.querySelectorAll('.et-history details');

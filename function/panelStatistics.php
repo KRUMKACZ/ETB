@@ -78,8 +78,11 @@ function etbImportStatistics(PDO $db, string $root = ETB_LOG_DIR): array
             if (isset($obsolete[$name]) && $root === ETB_LOG_DIR
                 && (int)$db->query('PRAGMA user_version')->fetchColumn() === 4
                 && hash_file('sha256', $path) === $obsolete[$name]) {
-                if (!flock($handle, LOCK_EX | LOCK_NB) || is_link($path)
-                    || hash_file('sha256', $path) !== $obsolete[$name] || !unlink($path)) {
+                if (!flock($handle, LOCK_EX | LOCK_NB)) throw new RuntimeException('Log busy');
+                rewind($handle);
+                $check = hash_init('sha256');
+                hash_update_stream($check, $handle);
+                if (is_link($path) || hash_final($check) !== $obsolete[$name] || !unlink($path)) {
                     throw new RuntimeException('Cannot retire old log');
                 }
                 continue;
