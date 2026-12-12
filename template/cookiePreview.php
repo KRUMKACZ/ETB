@@ -24,5 +24,5 @@ body a,body a * {color:#61dec6!important}
 HTML;
 ?>
 <iframe class="et-preview" title="Страница Encounter после авторизации" sandbox=""
-    style="width:100%;box-sizing:border-box"
+    style="width:100%;height:clamp(480px,75vh,1000px);box-sizing:border-box"
     srcdoc="<?= htmlspecialchars($data['html'] . $previewStyle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></iframe>

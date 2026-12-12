@@ -33,6 +33,7 @@ frame.onload = async () => {
             get('form').requestSubmit();
             return;
         }
+        check(get('#copyright'), 'Unexpected navigation ' + doc.location.pathname);
         check(get('#copyright').textContent.includes(new Date().getFullYear()), 'copyright');
         check(get('#nav a[href="/script/mirror.php"]').target === '_blank', 'mirror');
         check(get('#settingForm').elements.length >= 9, 'settings');
@@ -99,6 +100,7 @@ frame.onload = async () => {
         bounds('ngrok');
         get('a[href="/template/tmp_statistic.php"]').click();
         await waitFor('#gameLog');
+        check(get('#statisticForm').onsubmit, 'statistics handler');
         get('#gameLog').value = 'logGames_731.txt';
         get('#statisticForm').requestSubmit();
         await waitFor('#et-bins .et-bin');
@@ -123,7 +125,7 @@ frame.onload = async () => {
         check(table.scrollWidth <= table.clientWidth + 1, 'preview text');
         report.textContent = 'ETB_OK';
     } catch (e) {
-        report.textContent = 'ETB_FAIL ' + e.message;
+        report.textContent = 'ETB_FAIL ' + e.message + ' ' + e.stack.split('\n').slice(-1)[0];
     }
 };
 </script>
