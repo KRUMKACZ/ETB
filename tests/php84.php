@@ -28,6 +28,14 @@ verify(is_array(HEADER_BRAUSER) && curl_setopt($probe, CURLOPT_HTTPHEADER, HEADE
 verify(is_string(HEADER_CODE_SEND) && curl_setopt($probe, CURLOPT_USERAGENT, HEADER_CODE_SEND));
 verify(in_array('User-Agent: ' . HEADER_CODE_SEND, HEADER_BRAUSER, true));
 unset($probe);
+
+// Только тестовая строка. Запросы к Telegram не выполняются.
+putenv('ETB_BOT_TOKEN=mock-test-token');
+require_once $root . '/config/telegramConfig.example.php';
+require_once $root . '/function/command.php';
+verify(BOT_TOKEN === 'mock-test-token');
+verify(API_URL === 'https://api.telegram.org/botmock-test-token/');
+verify(in_array('/help@newentelebot', commands(), true));
 foreach (glob($root . '/classes/*.php') as $path) {
     require_once $path;
 }
