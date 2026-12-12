@@ -44,6 +44,17 @@ require_once $root . '/function/sectorsCount.php';
 require_once $root . '/function/sectorsOpenCount.php';
 require_once $root . '/script/curl.php';
 
+foreach (['https://example.invalid', 'https://example.invalid/'] as $host) {
+    $client = curl::app($host);
+    $makeUrl = new ReflectionMethod($client, 'make_url');
+    if (PHP_VERSION_ID < 80100) {
+        $makeUrl->setAccessible(true);
+    }
+    foreach (['Login.aspx', '/Login.aspx', '//Login.aspx'] as $path) {
+        verify($makeUrl->invoke($client, $path) === 'https://example.invalid/Login.aspx');
+    }
+}
+
 $alphabet = new alfabet(1);
 $alphabet->numAlf('1 0 34');
 verify(str_contains($last, 'A--'));

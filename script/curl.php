@@ -50,10 +50,7 @@ class curl{
 	}
 	
 	private function make_url($url) {
-		if (!str_starts_with($url, '/'))
-			$url = '/' . $url;
-		
-		return rtrim($this->host, '/') . $url;
+		return rtrim($this->host, '/') . '/' . ltrim($url, '/');
 	}
 	
 	private function process_result($data) {
