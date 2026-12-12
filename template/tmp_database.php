@@ -1,13 +1,14 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
 require_once __DIR__ . '/../function/panelDatabase.php';
+require_once __DIR__ . '/../function/panelAudit.php';
 header('Cache-Control: no-store');
 $action = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['action'] ?? '') : '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !etbCheckToken()) {
     http_response_code(403);
     exit;
 }
-$rows = ['Хранилище бота' => 'Файлы'];
+$rows = ['Данные игры' => 'Файлы'];
 $notice = 'Данные игры пока сохраняются в файлах. Создание базы их не изменяет.';
 $buttons = [];
 $valid = false;
@@ -19,12 +20,12 @@ try {
     $rows['Окружение'] = $store->environment;
     $rows['База'] = $store->file;
     $rows['SQLite в PHP'] = (new PDO('sqlite::memory:'))->query('SELECT sqlite_version()')->fetchColumn();
-    if ($action === 'init') {
-        $store->migrate(true);
-        $notice = 'База и схема готовы. Данные игры не переносились.';
+    if ($action === 'init' || $action === 'migrate') {
+        $store->migrate($action === 'init');
     }
     if (!is_file($store->file)) {
         $rows['Состояние'] = 'База ещё не создана';
+        $notice = 'Нажмите «Создать базу». Панель создаст таблицы из SQL-файлов и импортирует журнал входов. Исходный файл сохранится.';
         $buttons['init'] = 'Создать базу';
     } else {
         $db = $store->connect();
@@ -32,12 +33,26 @@ try {
         $rows['Журнал'] = strtoupper($db->query('PRAGMA journal_mode')->fetchColumn());
         $rows['Размер'] = number_format(filesize($store->file) / 1024, 1, ',', ' ') . ' КиБ';
         $buttons = ['check' => 'Проверить базу', 'backup' => 'Создать копию'];
-        if ($action === 'check') {
+        if ((int)$rows['Версия схемы'] < 2) {
+            $buttons = ['migrate' => 'Обновить схему и перенести журнал', 'backup' => 'Создать копию'];
+            $notice = 'Для переноса журнала обновите схему. Перед обновлением будет создана резервная копия.';
+        } else {
+            $buttons['import-auth'] = 'Импортировать журнал';
+            $rows['Журнал входов'] = 'SQLite';
+            $notice = 'Если база была недоступна, импортируйте новые строки из файла. Повторный импорт не создаёт дубликаты.';
+        }
+        if (in_array($action, ['init', 'migrate', 'import-auth'], true)) {
+            $store->check();
+            $stats = etbImportAudit($db);
+            $notice = sprintf('Журнал входов в SQLite. Добавлено %d, уже в базе %d, некорректных строк %d. Исходный файл сохранён.',
+                $stats['added'], $stats['duplicate'], $stats['invalid']);
+        } elseif ($action === 'check') {
             $store->check();
             $notice = 'Схема, целостность базы и связи между таблицами проверены.';
         } elseif ($action === 'backup') {
             $notice = 'Копия проверена и сохранена в backups/' . basename($store->backup());
         }
+        $rows['Записей о входах'] = $db->query('SELECT count(*) FROM auth_logs')->fetchColumn();
     }
     $valid = true;
 } catch (Throwable $e) {

@@ -4,6 +4,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require_once __DIR__ . '/../function/panelDatabase.php';
+require_once __DIR__ . '/../function/panelAudit.php';
 umask(0077);
 try {
     $store = new EtbDatabase();
@@ -12,6 +13,11 @@ try {
         case 'init':
         case 'migrate':
             $store->migrate($action === 'init');
+            // После установки импортируем старые записи, включая резервные.
+            // fall through
+        case 'import-auth':
+            $store->check();
+            echo json_encode(etbImportAudit($store->connect()), JSON_THROW_ON_ERROR), PHP_EOL;
             break;
         case 'check':
             $store->check();
@@ -23,7 +29,7 @@ try {
         case 'status':
             break;
         default:
-            throw new InvalidArgumentException('Usage: php bin/database.php init|migrate|check|backup|status');
+            throw new InvalidArgumentException('Usage: php bin/database.php init|migrate|check|backup|import-auth|status');
     }
     echo $store->environment, ' ', $store->file, PHP_EOL;
     $db = $store->connect();

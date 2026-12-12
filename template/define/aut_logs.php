@@ -5,7 +5,7 @@ header('Cache-Control: no-store');
 $labels = ['all' => 'Все попытки', 'ok' => 'Успешные', 'bad' => 'Неудачные'];
 $filter = in_array($_GET['filter'] ?? '', ['ok', 'bad'], true) ? $_GET['filter'] : 'all';
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
-[$counts, $rows, $page, $pages, $unreadable] = etbAuditPage(__DIR__ . '/../../files/logFiles/auth_log.txt', $filter, $page);
+[$counts, $rows, $page, $pages, $unreadable, $source] = etbAuditPage(ETB_AUDIT_FILE, $filter, $page);
 $esc = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <section class="et-tool et-audit">
@@ -18,7 +18,7 @@ $esc = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_S
     </nav>
     <div class="et-section">
         <div class="et-session-top">
-            <h2>Входы в панель</h2>
+            <h2>Входы в панель · <?= $source ?></h2>
             <a href="/template/define/aut_logs.php?filter=<?= $filter ?>">Обновить</a>
         </div>
         <?php if (!$rows): ?>
@@ -33,7 +33,7 @@ $esc = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_S
             ?>
                 <article class="et-attempt">
                     <div>
-                        <b class="<?= $success ? 'et-accepted' : 'et-denied' ?>"><?= ETB_LOGIN_RESULTS[$entry['result']] ?></b>
+                        <b class="<?= $success ? 'et-accepted' : 'et-denied' ?>"><?= ETB_LOGIN_RESULTS[$entry['result']] ?? ETB_LOGIN_RESULTS[0] ?></b>
                         <small><?= $esc($date) ?></small>
                     </div>
                     <div>

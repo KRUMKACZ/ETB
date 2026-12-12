@@ -129,6 +129,7 @@ final class EtbDatabase
         if (self::version($db, $steps) !== count($steps)) {
             throw new RuntimeException('Migration required');
         }
+        $db->query('SELECT import_key FROM auth_logs LIMIT 0');
         foreach (['settings','admin','auth_logs','games','game_sessions','levels','game_state',
                   'hints','events','telegram_updates','answers','telegram_outbox','statistics'] as $table) {
             $db->query("SELECT 1 FROM $table LIMIT 0");

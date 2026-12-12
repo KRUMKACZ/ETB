@@ -26,6 +26,7 @@ jobs:
           php -d error_reporting=-1 tests/mirror.php
           php -d error_reporting=-1 tests/auth.php
           php -d error_reporting=-1 tests/database.php
+          php -d error_reporting=-1 tests/audit.php
           bot=$(mktemp -d)
           mkdir -p "$bot/config" "$bot/files" "$bot/script"
           cp -r classes function codesend.php "$bot/"
@@ -55,6 +56,9 @@ jobs:
             echo "true | Date: 12-12-2026 10:00:00 | Login: legacy$i | Password: old-secret" >> "$site/files/logFiles/auth_log.txt"
           done
           cp function/panel*.php "$site/function/"
+          mkdir -p "$site/config"
+          cp config/db_config.example.php "$site/config/"
+          export ETB_DATA_DIR="$site-missing-db"
           cp index.php login.php logout.php "$site/"
           printf 'demo:local-fixture-only\n' > "$site/arrays/credentials.txt"
           mkdir -p "$site/script" "$site/files/logFiles/gamesLog" "$site/files/logFiles/timeGameLog"
