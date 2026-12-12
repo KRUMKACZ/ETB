@@ -154,9 +154,9 @@ frame.onload = async () => {
         await waitFor(operation('init'));
         for (const name of ['init', 'check', 'backup', 'import-auth']) {
             get(operation(name)).form.querySelector('button').click();
-            await waitFor(operation('check'));
+            await waitFor('#content-ajax [role="status"]');
             const result = get('#content-ajax [role="status"]');
-            check(result && result.classList.contains('is-good'), 'SQLite ' + name);
+            check(result.classList.contains('is-good') && get(operation('check')), 'SQLite ' + name + ' ' + result.textContent);
             if (name === 'import-auth') check(result.textContent.includes('Добавлено 0,'), 'audit duplicates');
         }
         get('#nav a[href="/template/define/aut_logs.php"]').click();

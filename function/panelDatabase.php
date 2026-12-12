@@ -41,10 +41,15 @@ final class EtbDatabase
     public function connect(bool $create = false, int $timeoutMs = 5000): PDO
     {
         $this->paths($create);
+        // PHP 8.5 помечает константы драйвера на базовом классе PDO устаревшими.
+        $driver = class_exists(\Pdo\Sqlite::class) ? \Pdo\Sqlite::class : PDO::class;
+        [$attribute, $readWrite, $createFlag] = $driver === PDO::class
+            ? [PDO::SQLITE_ATTR_OPEN_FLAGS, PDO::SQLITE_OPEN_READWRITE, PDO::SQLITE_OPEN_CREATE]
+            : [$driver::ATTR_OPEN_FLAGS, $driver::OPEN_READWRITE, $driver::OPEN_CREATE];
         $db = new PDO('sqlite:' . $this->file, null, null, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_TIMEOUT => 5,
-            PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READWRITE | ($create ? PDO::SQLITE_OPEN_CREATE : 0),
+            $attribute => $readWrite | ($create ? $createFlag : 0),
         ]);
         $db->exec('PRAGMA busy_timeout=' . max(0, $timeoutMs));
         $db->exec('PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL');

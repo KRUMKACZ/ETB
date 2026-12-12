@@ -49,6 +49,7 @@ jobs:
           persist-credentials: false
       - name: Check responsive layout and form in Chrome
         run: |
+          php -v
           site=$(mktemp -d)
           cp -r css js image libraries template database "$site/"
           mkdir -p "$site/arrays" "$site/files/logFiles" "$site/function"
@@ -83,5 +84,6 @@ jobs:
           curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:17809/panel.html >/dev/null
           python3 tests/auth_http.py
           google-chrome --headless --disable-gpu --virtual-time-budget=10000 --dump-dom http://127.0.0.1:17809/panel.html > "$RUNNER_TEMP/panel-check.html"
+          grep 'tmp_database.php' "$RUNNER_TEMP/etb-php.log" || true
           grep '<output' "$RUNNER_TEMP/panel-check.html"
           grep -q '>ETB_OK</output>' "$RUNNER_TEMP/panel-check.html"
