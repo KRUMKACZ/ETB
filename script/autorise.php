@@ -15,13 +15,3 @@ function curl_get($url) {
     curl_close($curl);
     return $status === 200 ? $result : false;
 }
-?>
-
-
-
-
-
-
-
-
-
