@@ -4,12 +4,12 @@
 /debaget.js
 /libraries/bootstrap-icons-1.11.3/
 
-# Рабочие конфигурации
+# Рабочие конфигурации. Шаблоны *.example.php остаются в Git.
 /config/brauserConfig.php
 /config/telegramConfig.php
 /config/db_config.php
 
-# Локальные ключи и учётные данные
+# Локальные ключи и учётные данные. Сохраняем исходник ответов бота.
 /arrays/*
 !/arrays/answersBot.php
 !/arrays/*.example.*
