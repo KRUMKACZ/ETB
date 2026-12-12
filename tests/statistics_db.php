@@ -28,6 +28,23 @@ try {
     checkStats(etbStatistics(etbStatsSeconds($db,'123'))['resultCount'] === 7);
     file_put_contents($path, "1\n");
     checkStats(etbImportStatistics($db, $dir)['conflicts'] === 1);
+    require_once __DIR__ . '/../function/panelMonitor.php';
+    require_once __DIR__ . '/../function/panelRecords.php';
+    foreach ([100=>'start',110=>'start',120=>'stop',130=>'stop',140=>'start',150=>'finish',160=>'finish',170=>'start'] as $t=>$op) {
+        etbGameClock($db,'123',$op,$t);
+        if ($t === 130) checkStats(etbStatsDuration($db,'123') === 20);
+        if ($t === 140) checkStats(etbStatsDuration($db,'123') === null);
+    }
+    checkStats(etbStatsDuration($db,'123') === 50);
+    etbMonitorSnapshot($db,'123',['state'=>0],'runner');
+    checkStats(etbStatsDuration($db,'123') === 50);
+    [$records] = etbRecordList($db,'statistics',123,1);
+    $edit = ['id'=>$records[0]['id'],'stamp'=>$records[0]['stamp'],'value'=>'88','table'=>'statistics'];
+    etbChangeRecord($store,$db,$edit);
+    try {
+        etbChangeRecord($store,$db,$edit);
+        throw new RuntimeException('Stale edit accepted');
+    } catch (InvalidArgumentException $expected) {}
     $store->check();
     echo "SQLite statistics OK\n";
 } finally {

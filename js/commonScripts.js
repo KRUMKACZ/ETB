@@ -60,7 +60,6 @@
         title.textContent = label;
         title.focus({preventScroll: true});
         content.text('Загрузка…');
-        if (link.id === 'startGame') $.post('/function/timeGameLog.php', {csrf: document.querySelector('.et-account input[name="csrf"]').value});
         const options = {url, dataType: 'html', cache: false};
         if (link.pathname === '/script/createCook.php') {
             options.method = 'POST';
@@ -94,8 +93,4 @@
         event.preventDefault();
         show(link);
     }));
-    $(document).on('click', '#endGame', () => {
-        $.post('/function/timeGameLog.php', {csrf: document.querySelector('.et-account input[name="csrf"]').value});
-        show(document.querySelector('[data-home]'));
-    });
 })();

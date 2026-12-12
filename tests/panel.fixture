@@ -158,7 +158,15 @@ frame.onload = async () => {
             const result = get('#content-ajax [role="status"]');
             check(result.classList.contains('is-good') && get(operation('check')), 'SQLite ' + name + ' ' + result.textContent);
             if (name === 'init') bounds('database');
-            if (name === 'view') check(get('.db-profile').textContent.includes('60 с'), 'database details');
+            if (name === 'view') {
+                check(doc.querySelectorAll('.db-record').length === 4, 'database rows');
+                const edit = get('.db-record form');
+                edit.elements.namedItem('value').value = '120';
+                edit.requestSubmit();
+                await waitFor('.db-record');
+                check(get('.db-record summary').textContent.includes('120 мс'), 'database edit');
+                bounds('record editor');
+            }
             if (name === 'clean-auth') check(!get(operation('clean-auth')), 'old audit removed');
             if (name === 'import-auth') check(result.textContent.includes('Добавлено 0,'), 'audit duplicates');
         }

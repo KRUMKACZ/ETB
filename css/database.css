@@ -21,3 +21,14 @@
 .et-db .db-controls input[value="clean-auth"] ~ button {background:#3a282d!important;color:#ffb5b5!important;border-color:#694148}
 @media(max-width:850px){.et-db .db-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.et-db .db-controls form,.et-db .db-controls button{width:100%}.et-db .db-summary div{padding:10px}.et-db .db-line{gap:6px}.et-db .db-line span{font-size:13px}}
+
+.et-db .db-record {border-top:1px solid var(--line);margin:0;padding:12px 0}
+.et-db .db-record summary {color:var(--ink);font-variant-numeric:tabular-nums}
+.et-db .db-record[open]>summary {color:var(--mint)}
+.et-db .db-controls label {color:var(--soft);font-size:13px;min-width:0}
+.et-db input:not([type=hidden]),.et-db select {display:block;min-width:0;max-width:100%;background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:8px 11px}
+.et-db input[name=game] {width:140px}
+#et-live .db-heading span {display:inline;width:auto;background:none;font-size:inherit}
+#et-live .db-controls button {background:var(--mint);color:#112720}
+#et-live .db-controls button:disabled {opacity:.65}
+@media(max-width:520px){.et-db .db-controls label,.et-db input:not([type=hidden]),.et-db select {width:100%}}

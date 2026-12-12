@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
-    set_time_limit(0);
+require_once __DIR__ . '/../function/panelMonitor.php';
+if (PHP_SAPI !== 'cli' && !defined('ETB_BROWSER_TICK')) {
+    http_response_code(405);
+    return;
+}
+if (PHP_SAPI === 'cli') set_time_limit(0);
     $start = hrtime(true);
 
     ///////////////////////////////////////////////////////////////////////////
@@ -17,14 +22,20 @@ require_once __DIR__ . '/../classes/jsonParser.class.php';
 
 // Панель и фоновый процесс не должны обрабатывать один снимок одновременно.
 $files = __DIR__ . '/../files/';
-if (!is_dir($files) || !is_writable($files)) {
+if (!is_dir($files)) {
     throw new RuntimeException('Каталог состояния недоступен.');
 }
 $tickLock = fopen($files . 'monitor.lock', 'c');
-if (!$tickLock || !flock($tickLock, LOCK_EX | LOCK_NB)) {
+if (!$tickLock) throw new RuntimeException('Нет доступа к блокировке мониторинга.');
+if (!flock($tickLock, LOCK_EX | LOCK_NB)) {
+    fclose($tickLock);
     return;
 }
 try {
+    $monitorDb = etbMonitorDb();
+    $monitorGame = etbMonitorGame();
+    if ($monitorDb && etbPaused($monitorDb, $monitorGame)) return;
+    if (PHP_SAPI !== 'cli' && etbRunnerActive()) return;
     $jsonObj = new jsonParser($files . 'data.txt');
     $jsonObj->jsonDecode();
     $state = $jsonObj->Event;
@@ -36,8 +47,22 @@ try {
     }
     $statusPath = $files . 'statusGameEvent.txt';
     $previous = is_file($statusPath) ? (int) file_get_contents($statusPath) : null;
-    $levelNumber = $levelNumberName = $timeoutSend = $sectorsCount = '—';
-    $event = statusGame($state);
+    $event = $state === 0 ? 'Игра в активном состоянии' : statusGame($state);
+    if ($monitorDb && $monitorGame === (string)$numberGame && $monitorGame !== '') {
+        try {
+            $activeLevel = $state === 0 ? ($jsonObj->json->Level ?? null) : null;
+            etbMonitorSnapshot($monitorDb, $monitorGame, [
+                'state'=>$state, 'event'=>strip_tags((string)$event),
+                'level'=>$activeLevel->Number ?? null, 'title'=>$activeLevel->Name ?? null,
+                'timeout'=>$activeLevel ? ($jsonObj->timeout ?? null) : null,
+                'remaining'=>$activeLevel->SectorsLeftToClose ?? null,
+                'required'=>$activeLevel->RequiredSectorsCount ?? null,
+                'latency'=>round((hrtime(true)-$start)/1e6)
+            ], PHP_SAPI === 'cli' ? 'runner' : 'browser');
+        } catch (Throwable $e) {
+            error_log('ETB: не удалось обновить состояние мониторинга.');
+        }
+    }
     if (etbFinished($state)) {
         if (!etbFinished($previous) && sendInChat($chatId, 'GAME END')) {
             file_put_contents($statusPath, (string) $state, LOCK_EX);
@@ -57,8 +82,8 @@ try {
             || sendInChat($chatId, 'GAME START'))) {
             file_put_contents($statusPath, '0', LOCK_EX);
         }
-        $event = 'Игра в активном состоянии';
         $levelNumber = $jsonObj->LevelNumber;
+        $sectorsCount = '—';
         $levelNumberName = htmlspecialchars($levelNumber . '. ' . $jsonObj->LevelName, ENT_QUOTES, 'UTF-8');
         $timeoutSend = $jsonObj->timeout > 0
             ? '⏱ Автопереход через ' . round($jsonObj->timeout / 60, 2) . ' мин.'
@@ -114,63 +139,7 @@ try {
         $jsonObj->jsonHelps($hintPath, $chatId);
     }
     $elapsed = (hrtime(true) - $start) / 1e9;
-    require_once __DIR__ . '/../function/panelStatistics.php';
     etbRecordStat((string)$numberGame, $elapsed);
 } finally {
     fclose($tickLock);
 }
-
-if (PHP_SAPI === 'cli') {
-    return;
-}
-?>
-
-<div class="row content-parser">
-    <div class="col-2">
-        Уровень движка:
-    </div>
-    <div class="col-1">
-        <?php echo htmlspecialchars((string) $levelNumber, ENT_QUOTES, 'UTF-8'); ?>
-    </div>
-    <div class="col-2">
-        Статус игры:
-    </div>
-    <div class="col-7">
-        <div id="ajax"></div>
-        <?php echo '<div class="event">' . $event . '</div>'; ?>
-    </div>
-</div>
-
-<div class="row content-level">
-    <div class="col-3">
-        Текущий:
-    </div>
-    <div class="col-5">
-        <?php echo $levelNumberName; ?>
-
-    </div>
-</div>
-
-<div class="row content-timeout">
-    <div class="col-3">
-        Автопереход через:
-    </div>
-    <div class="col-5">
-        <?php echo $timeoutSend; ?>
-    </div>
-</div>
-
-<div class="row content-sectors">
-    <div class="col-3">
-        Кол-во секторов:
-    </div>
-    <div class="col-5">
-        <?php echo $sectorsCount; ?>
-    </div>
-</div>
-
-<div class="row content-time">
-    <div class="col-5">
-        <?php echo 'Сейчас: ' . date('Y-m-d H:i:s A') . "\n"; ?>
-    </div>
-</div>

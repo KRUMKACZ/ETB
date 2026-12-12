@@ -166,7 +166,7 @@ function etbImportAudit(PDO $db, string $file = ETB_AUDIT_FILE): array
         $db->beginTransaction();
         $seen = [];
         while (($line = fgets($handle)) !== false) {
-            if (trim($line) === '') continue;
+            if (trim($line) === '' || ($file === ETB_AUDIT_FILE && preg_match('/^(true|false)\s*\|/i', $line))) continue;
             $entry = etbReadLogin($line);
             if (!$entry || str_contains($entry['date'], "\0") || !etbAuditTime($entry['date'])) {
                 ++$stats['invalid'];
@@ -234,7 +234,7 @@ function etbCleanAudit(EtbDatabase $store): bool
         $verified = 0;
         while (($line = fgets($handle)) !== false) {
             hash_update($hash, $line);
-            if (trim($line) === '') continue;
+            if (trim($line) === '' || ($file === ETB_AUDIT_FILE && preg_match('/^(true|false)\s*\|/i', $line))) continue;
             $entry = etbReadLogin($line);
             if (!$entry || etbAuditInsert($copy, $entry, $seen, true) !== 1) return false;
             ++$verified;

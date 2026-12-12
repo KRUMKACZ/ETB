@@ -137,7 +137,7 @@ final class EtbDatabase
         }
         $db->query('SELECT import_key FROM auth_logs LIMIT 0');
         foreach (['settings','admin','auth_logs','games','game_sessions','levels','game_state',
-                  'hints','events','telegram_updates','answers','telegram_outbox','statistics','monitoring_marks','statistics_imports'] as $table) {
+                  'hints','events','telegram_updates','answers','telegram_outbox','statistics','monitoring_marks','statistics_imports','monitor_state','game_clock','monitor_pause'] as $table) {
             $db->query("SELECT 1 FROM $table LIMIT 0");
         }
     }

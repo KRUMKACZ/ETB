@@ -18,8 +18,8 @@ require_once __DIR__ . '/../function/panelGuard.php';
     <script src="/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/js/sweetalert.js"></script>
     <script src="/js/post_header.js"></script>
-    <link rel="stylesheet" href="/css/database.css?v=413">
-    <script defer src="/js/commonScripts.js?v=413"></script>
+    <link rel="stylesheet" href="/css/database.css?v=420">
+    <script defer src="/js/commonScripts.js?v=420"></script>
     <script defer src="/js/setting.form.js?v=405"></script>
 </head>
 <body class="et-panel">

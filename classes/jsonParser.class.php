@@ -28,7 +28,7 @@ class jsonParser
 
     public function __construct($fileData)
     {
-        $this->fileDataArray = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : [];
+        $this->fileDataArray = is_file($fileData) ? (file($fileData, FILE_IGNORE_NEW_LINES) ?: []) : [];
         if (empty($this->fileDataArray[2])) {
             return;
         }

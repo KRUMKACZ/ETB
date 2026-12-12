@@ -58,6 +58,14 @@ function etbStatsFiles(string $root = ETB_LOG_DIR): array
 // Одна транзакция на файл. Повторный запуск продолжает с проверенной границы.
 function etbImportStatistics(PDO $db, string $root = ETB_LOG_DIR): array
 {
+    // Только точные копии пяти подтверждённых повреждённых журналов.
+    $obsolete = [
+        'logGames_31631.txt' => '8546b019aa80775bf4a450b361f82d874de412eab6dc075fcce32ab4a6ed1d51',
+        'logGames_62612.txt' => '68ce67b9af272f61dae3c31210d5610a5284a518a3f50da7ec9bf37951b6624c',
+        'logGames_63366.txt' => 'cc4c44e13dd2ede6736054dc6578eb58ef880c628ad4e70ab11fd442b4c6d5ca',
+        'timeGameLog_77163.txt' => 'e2dac5360f9940f76025cabd01368e24af8565335d732c1ddd63882b2a17c831',
+        'timeGameLog_78800.txt' => '99dc46a77fd3be24d24f3123e08e19a54c9b3d48e907642b123acec71b325cd9',
+    ];
     $report = ['cycles'=>0, 'marks'=>0, 'rejected'=>0, 'conflicts'=>0];
     $lookup = $db->prepare('SELECT * FROM statistics_imports WHERE filename=?');
     $save = $db->prepare('INSERT OR REPLACE INTO statistics_imports VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)');
@@ -67,6 +75,15 @@ function etbImportStatistics(PDO $db, string $root = ETB_LOG_DIR): array
         try {
             if (!flock($handle, LOCK_SH | LOCK_NB)) throw new RuntimeException('Log busy');
             $name = basename($path);
+            if (isset($obsolete[$name]) && $root === ETB_LOG_DIR
+                && (int)$db->query('PRAGMA user_version')->fetchColumn() === 4
+                && hash_file('sha256', $path) === $obsolete[$name]) {
+                if (!flock($handle, LOCK_EX | LOCK_NB) || is_link($path)
+                    || hash_file('sha256', $path) !== $obsolete[$name] || !unlink($path)) {
+                    throw new RuntimeException('Cannot retire old log');
+                }
+                continue;
+            }
             $db->beginTransaction();
             $lookup->execute([$name]);
             $old = $lookup->fetch(PDO::FETCH_ASSOC);
@@ -137,7 +154,16 @@ function etbStatsSeconds(PDO $db, string $game): Generator
 
 function etbStatsDuration(PDO $db, string $game): ?int
 {
-    $stmt = $db->prepare('SELECT local_time FROM monitoring_marks WHERE game_number=? ORDER BY local_time,id');
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn() >= 4) {
+        $clock = $db->prepare('SELECT started_at, stopped_at FROM game_clock WHERE game_number=?');
+        $clock->execute([$game]);
+        if ($row = $clock->fetch(PDO::FETCH_ASSOC)) {
+            return $row['stopped_at'] === null ? null : $row['stopped_at'] - $row['started_at'];
+        }
+    }
+    $stmt = $db->prepare('SELECT local_time FROM monitoring_marks WHERE game_number=? ORDER BY id');
     $stmt->execute([$game]);
-    return etbMonitoringDuration($stmt->fetchAll(PDO::FETCH_COLUMN));
+    $times = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    if (etbMonitoringDuration($times) === null) return null;
+    return etbMonitoringDuration([$times[0], end($times)]);
 }
