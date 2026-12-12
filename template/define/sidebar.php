@@ -47,7 +47,7 @@
       </a>
     </li>
     <li>
-      <a href="/script/mirror.php" class="nav-link text-white" target="_blank">
+      <a href="/script/mirror.php" class="nav-link text-white" target="_blank" rel="noopener noreferrer">
         <svg class="bi me-2" width="16" height="16" fill="currentColor">
           <use xlink:href="/libraries/bootstrap-icons-1.11.3/bootstrap-icons.svg#symmetry-vertical"></use>
         </svg>

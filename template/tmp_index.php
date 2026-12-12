@@ -37,7 +37,8 @@
         // Ищем именно в parent, чтобы не попали туда другие ссылки
 
         for(let i = 0; i < a.length; i++) { // Перебираем все элементы
-            a[i].addEventListener('click', function () { // При нажатии на кнопку
+            if (a[i].target === '_blank') continue;
+            a[i].addEventListener('click', function (event) { // При нажатии на кнопку
                 event.preventDefault(); // Убираем стандартное действие (Переход по ссылке)
                 let href = a[i].href; // Получаем аттрибут href элемента
                 $("#content-ajax").empty().load(href); // Очищаем элемент и подгружаем нужный файл.
@@ -47,7 +48,7 @@
         let copyright = document.getElementById('copyright'); //Ищем элемент по id nav (Навигационная панель)
         let urlCopyright = copyright.getElementsByTagName('a');
 
-        urlCopyright[0].addEventListener('click', function () { // При нажатии на кнопку
+        urlCopyright[0].addEventListener('click', function (event) { // При нажатии на кнопку
                 event.preventDefault(); // Убираем стандартное действие (Переход по ссылке)
                 let href = urlCopyright[0].href; // Получаем аттрибут href элемента
                 $("#content-ajax").empty().load(href); // Очищаем элемент и подгружаем нужный файл.
