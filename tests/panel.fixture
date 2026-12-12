@@ -149,6 +149,19 @@ frame.onload = async () => {
         await waitFor('.et-audit a[aria-current][href$="filter=bad"]');
         check(doc.querySelectorAll('.et-attempt').length === 2, 'audit filter');
         bounds('audit filtered');
+        get('#nav a[href="/template/tmp_database.php"]').click();
+        const operation = name => '.et-db-action input[name="action"][value="' + name + '"]';
+        await waitFor(operation('init'));
+        for (const name of ['init', 'check', 'backup', 'import-auth']) {
+            get(operation(name)).form.querySelector('button').click();
+            await waitFor(operation('check'));
+            const result = get('#content-ajax [role="status"]');
+            check(result && result.classList.contains('is-good'), 'SQLite ' + name);
+            if (name === 'import-auth') check(result.textContent.includes('Добавлено 0,'), 'audit duplicates');
+        }
+        get('#nav a[href="/template/define/aut_logs.php"]').click();
+        await waitFor('.et-attempt');
+        check(get('.et-audit h2').textContent.includes('SQLite'), 'SQLite audit source');
         get('#versions').click();
         await waitFor('.et-history');
         const groups = doc.querySelectorAll('.et-history details');

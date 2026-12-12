@@ -25,7 +25,8 @@
     content.on('submit', '.et-db-action', function (event) {
         event.preventDefault();
         const data = $(this).serialize();
-        const url = this.action;
+        // Поле name="action" перекрывает DOM-свойство form.action.
+        const url = this.getAttribute('action');
         content.text('Выполняем операцию SQLite…');
         pending = $.ajax({url, method: 'POST', data, dataType: 'html'})
             .done(html => content.html(html))

@@ -50,7 +50,7 @@ jobs:
       - name: Check responsive layout and form in Chrome
         run: |
           site=$(mktemp -d)
-          cp -r css js image libraries template "$site/"
+          cp -r css js image libraries template database "$site/"
           mkdir -p "$site/arrays" "$site/files/logFiles" "$site/function"
           for i in {1..27}; do
             echo "true | Date: 12-12-2026 10:00:00 | Login: legacy$i | Password: old-secret" >> "$site/files/logFiles/auth_log.txt"
