@@ -47,7 +47,10 @@ jobs:
           printf '2026-01-01 10:00:00\n2026-01-01 10:01:00\n' > "$site/files/logFiles/timeGameLog/timeGameLog_731.txt"
           cat > "$site/script/createCook.php" <<'PHP'
           <?php
-          $data['html'] = '<body style="background:green"><table width="1500"><tr><td nowrap>' . str_repeat('example', 80) . '</td><td>OK</td></tr></table></body>';
+          $data['html'] = '<body style="background:green"><table width="1500"><tr><td colspan="3">Header</td></tr>'
+              . '<tr><td width="180">Menu</td><td width="99%" class="center-column" valign="top" id="tdContent">'
+              . '<table width="1500"><tr><td nowrap>' . str_repeat('example', 80) . '</td><td>OK</td></tr></table>'
+              . '</td><td width="180">Links</td></tr></table></body>';
           require __DIR__ . '/../template/cookiePreview.php';
           PHP
           cp tests/panel.fixture "$site/panel.html"

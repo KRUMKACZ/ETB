@@ -14,10 +14,14 @@ body,body * {box-sizing:border-box!important;min-width:0!important;max-width:100
 body :is(div,main,section,header,footer,nav,form,table,tbody,tr,th,td,span,p,font,h1,h2,h3,li,ul) {
     background:transparent!important;color:inherit!important;border-color:#35454d!important}
 body table {width:100%!important;table-layout:fixed!important;border-collapse:collapse}
+/* Внешние таблицы Encounter должны учитывать ширину ячеек и после первой строки. */
+body table:has(#tdContent) {table-layout:auto!important}
+body #tdContent {width:99%!important;height:auto!important}
 body :is(pre,code,textarea) {white-space:pre-wrap!important}
 body img {height:auto!important}
 body a,body a * {color:#61dec6!important}
 @media(max-width:680px) {
+    body #tdContent {width:100%!important}
     body :is(table,tbody,thead,tfoot,tr,th,td) {display:block!important;width:100%!important;height:auto!important;float:none!important}
 }
 </style>

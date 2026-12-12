@@ -127,6 +127,16 @@ frame.onload = async () => {
         const table = sample.contentDocument.querySelector('table');
         check(table.getBoundingClientRect().right <= sample.clientWidth, 'preview table');
         check(table.scrollWidth <= table.clientWidth + 1, 'preview text');
+        const center = sample.contentDocument.getElementById('tdContent');
+        for (const width of [280, 680, 720, 960, 1280]) {
+            sample.style.width = width + 'px';
+            void sample.offsetWidth;
+            const available = table.getBoundingClientRect().width;
+            check(available >= width - 48, 'preview layout ' + width);
+            check(center.getBoundingClientRect().width >= available * (width <= 680 ? .98 : .6),
+                'preview content width ' + width);
+            check(table.scrollWidth <= table.clientWidth + 1, 'preview overflow ' + width);
+        }
         report.textContent = 'ETB_OK';
     } catch (e) {
         report.textContent = 'ETB_FAIL ' + e.message + ' ' + e.stack.split('\n').slice(-1)[0];
