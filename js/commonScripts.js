@@ -22,6 +22,20 @@
         if (!menu.contains(event.target) && !sections.contains(event.target)) openMenu(false);
     });
 
+    content.on('submit', '.et-db-action', function (event) {
+        event.preventDefault();
+        const data = $(this).serialize();
+        const url = this.action;
+        content.text('Выполняем операцию SQLite…');
+        pending = $.ajax({url, method: 'POST', data, dataType: 'html'})
+            .done(html => content.html(html))
+            .fail((xhr, status) => {
+                if (status === 'abort') return;
+                if ([401, 403].includes(xhr.status)) window.location.assign('/login.php');
+                else content.text('Ответ не получен. Откройте раздел заново для проверки.');
+            });
+    });
+
     function show(link, retry = false, url = link.href) {
         openMenu(false);
         if (!retry && link.getAttribute('aria-current') && !content.find('.et-retry').length) return;

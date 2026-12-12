@@ -8,6 +8,7 @@
     <a href="/template/tmp_questtools.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-calc"/></svg>Расчёт уровней</a>
     <a href="/script/createCook.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-cookie"/></svg>Создать cookies</a>
     <h2>Система</h2>
+    <a href="/template/tmp_database.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg>База данных</a>
     <a href="/template/tmp_ngrok.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-link"/></svg>Настройка ngrok</a>
     <a href="/template/define/aut_logs.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-logs"/></svg>Журнал входов</a>
 </nav>

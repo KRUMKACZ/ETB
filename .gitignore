@@ -18,3 +18,10 @@
 /files/**
 !/files/**/
 !/files/**/.gitignore
+
+
+# SQLite
+*.sqlite*
+*.db
+*.db-*
+/backups/
