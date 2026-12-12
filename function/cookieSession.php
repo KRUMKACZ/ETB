@@ -25,7 +25,42 @@ function etbCookieFetch(CurlHandle $client, string $url, array &$report): array
     return [$code, $next, $html];
 }
 
-function etbCheckAccount(string $html): void
+function etbLogoutLink(string $url): bool
+{
+    $path = (string) parse_url($url, PHP_URL_PATH);
+    parse_str(strtolower((string) parse_url($url, PHP_URL_QUERY)), $params);
+    return preg_match('~(?:^|/)(?:logout|logoff|signout)(?:\.aspx)?/?$~i', $path)
+        || ($params['action'] ?? '') === 'logout';
+}
+
+// Разрешаем промежуточный Login.aspx, но не отправляем пароль повторно.
+function etbLoginPage(CurlHandle $client, string $base, array &$report, string &$preview): string
+{
+    $url = $base . 'Login.aspx';
+    for ($i = 0; $i <= 5; ++$i) {
+        [$code, $next, $html] = etbCookieFetch($client, $url, $report);
+        if (trim($html) !== '') {
+            $preview = $html;
+        }
+        if ($code === 200) {
+            return $html;
+        }
+        if ($code === 401 || $code === 403) {
+            throw new RuntimeException('Encounter отклонил вход. Проверьте данные аккаунта и доступ к домену.');
+        }
+        if (!in_array($code, [301, 302, 303, 307, 308], true) || !$next) {
+            throw new RuntimeException("Неожиданный ответ на запрос входа (HTTP $code).");
+        }
+        if (mirrorHost($next) !== $report['host'] || etbLogoutLink($next)) {
+            throw new RuntimeException('Переход остановлен. Сервер направил на другой домен или на выход из аккаунта.');
+        }
+        curl_setopt($client, CURLOPT_HTTPGET, true);
+        $url = $next;
+    }
+    throw new RuntimeException('Слишком много перенаправлений при входе.');
+}
+
+function etbCheckAccount(string $html, string $host): void
 {
     if (trim($html) === '') {
         throw new RuntimeException('Encounter вернул пустую страницу.');
@@ -33,22 +68,24 @@ function etbCheckAccount(string $html): void
     $doc = new DOMDocument();
     $doc->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($doc);
-    if ($xpath->query('//input[translate(@type,"PASSWORD","password")="password"]')->length) {
-        throw new RuntimeException('Encounter снова показал форму входа. Проверьте логин и пароль.');
-    }
     foreach ($xpath->query('//a[@href] | //button') as $node) {
-        $path = (string) parse_url($node->getAttribute('href'), PHP_URL_PATH);
-        if (preg_match('~(?:^|/)(?:logout|logoff|signout)(?:\.aspx)?/?$~i', $path)
-            || preg_match('/^\s*(?:Выход|Выйти|Log\s*out|Sign\s*out)\s*$/iu', $node->textContent)) {
+        $href = $node->getAttribute('href');
+        $domain = strtolower(parse_url($href, PHP_URL_HOST) ?? $host);
+        if ($domain === $host && (etbLogoutLink($href)
+            || preg_match('/^\s*(?:Выход|Выйти|Log\s*out|Sign\s*out)\s*$/iu', $node->textContent))) {
             return;
         }
+    }
+    if ($xpath->query('//input[translate(@type,"PASSWORD","password")="password"]')->length) {
+        throw new RuntimeException('Encounter снова показал форму входа. Проверьте логин и пароль.');
     }
     throw new RuntimeException('Вход не подтверждён. На странице нет признаков активной сессии Encounter.');
 }
 
-function etbCreateSession(array $settings, string $target, callable $clientFactory): array
+function etbCreateSession(array $settings, string $target, callable $clientFactory, string &$preview = ''): array
 {
     $report = ['host' => '', 'http' => [], 'count' => 0, 'step' => 0, 'error' => ''];
+    $preview = '';
     $tmp = $lock = null;
     try {
         if (!isset($settings[0], $settings[1], $settings[3]) || trim($settings[0]) === '' || $settings[1] === '') {
@@ -71,18 +108,9 @@ function etbCreateSession(array $settings, string $target, callable $clientFacto
             'socialAssign' => 0, 'Login' => $settings[0], 'Password' => $settings[1],
             'EnButton1' => 'Вход', 'ddlNetwork' => 1,
         ]));
-        [$code, $next, $html] = etbCookieFetch($client, $base . 'Login.aspx', $report);
-        if ($code === 401 || $code === 403) {
-            throw new RuntimeException('Encounter отклонил вход. Проверьте данные аккаунта и доступ к домену.');
-        }
-        if ($code === 200) {
-            etbCheckAccount($html);
-            $next = $base;
-        } elseif (!in_array($code, [301, 302, 303, 307, 308], true) || !$next) {
-            throw new RuntimeException("Неожиданный ответ на запрос входа (HTTP $code).");
-        }
-        if (mirrorHost($next) !== $host || preg_match('~/login(?:\.aspx)?/?$~i', parse_url($next, PHP_URL_PATH) ?? '')) {
-            throw new RuntimeException('Вход не подтверждён. Сервер направил на другой домен или обратно к форме входа.');
+        $html = etbLoginPage($client, $base, $report, $preview);
+        if (preg_match('~<input\b[^>]*\btype\s*=\s*["\x27]?password\b~i', $html)) {
+            etbCheckAccount($html, $host);
         }
         $report['step'] = 1;
         $rows = curl_getinfo($client, CURLINFO_COOKIELIST);
@@ -103,10 +131,17 @@ function etbCreateSession(array $settings, string $target, callable $clientFacto
         // Новый клиент не наследует пароль или cookies исходного запроса.
         $check = $clientFactory();
         curl_setopt($check, CURLOPT_COOKIEFILE, $tmp);
-        [, $page] = mirrorPage($base, $next, function ($url) use ($check, &$report) {
-            return etbCookieFetch($check, $url, $report);
+        [, $page] = mirrorPage($base, $base, function ($url) use ($check, &$report, &$preview) {
+            if (etbLogoutLink($url)) {
+                throw new RuntimeException('Проверка остановлена перед выходом из аккаунта.');
+            }
+            $response = etbCookieFetch($check, $url, $report);
+            if ($response[0] === 200 && trim($response[2]) !== '') {
+                $preview = $response[2];
+            }
+            return $response;
         });
-        etbCheckAccount($page);
+        etbCheckAccount($page, $host);
         $report['step'] = 4;
         if (!@rename($tmp, $target)) {
             throw new RuntimeException('Не удалось заменить cookies.txt. Проверьте права и блокировку файла.');

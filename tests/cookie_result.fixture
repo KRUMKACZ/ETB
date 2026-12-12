@@ -1,4 +1,5 @@
 <?php
 require_once __DIR__ . '/function/panelGuard.php';
+$preview = '<body><script>hiddenData()</script><a href="/Login.aspx?action=logout">Выход</a><input type="hidden" value="hiddenData"></body>';
 $report = ['host' => 'demo.example', 'step' => 5, 'count' => 2, 'http' => [302, 200], 'error' => ''];
 require __DIR__ . '/template/cookieResult.php';

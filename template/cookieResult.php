@@ -37,3 +37,9 @@ $ok = isset($report) && $report['step'] === 5;
         </form>
     <?php endif; ?>
 </section>
+
+<?php if (!empty($preview)): ?>
+    <?php require __DIR__ . '/cookiePreview.php'; ?>
+<?php elseif (isset($report) && !$ok): ?>
+    <p>Сервер не вернул страницу для предпросмотра.</p>
+<?php endif; ?>

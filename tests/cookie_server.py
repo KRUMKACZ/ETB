@@ -11,16 +11,25 @@ class Handler(BaseHTTPRequestHandler):
         mode = form['Login'][0]
         self.send_response(403 if mode == 'denied' else 302)
         self.send_header('Content-Length', '0')
-        self.send_header('Location', 'https://other.invalid/' if mode == 'external' else '/')
-        if mode != 'missing':
+        self.send_header('Location', 'https://other.invalid/' if mode == 'external' else
+                         '/Login.aspx?continue=1' if mode == 'good' else
+                         '/Login.aspx?action=logout' if mode == 'logout' else '/')
+        if mode not in ('missing', 'good'):
             self.send_header('Set-Cookie', 'stoken=fixture-' + mode + '; Secure; HttpOnly; Path=/')
         self.end_headers()
 
     def do_GET(self):
         cookie = self.headers.get('Cookie', '')
+        if self.path == '/Login.aspx?continue=1':
+            self.send_response(302)
+            self.send_header('Location', '/')
+            self.send_header('Set-Cookie', 'stoken=fixture-good; Secure; HttpOnly; Path=/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if cookie == 'stoken=fixture-good':
-            body = b'<a href="/Logout.aspx">Sign out</a>'
-        elif cookie == 'stoken=fixture-unknown':
+            body = b'<input type="password"><a href="https://localhost/Login.aspx?action=logout">Account</a>'
+        elif cookie == 'stoken=fixture-unknown' or not cookie:
             body = b'<h1>Public page</h1>'
         else:
             body = b'<input type="password">'

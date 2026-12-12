@@ -120,6 +120,9 @@ frame.onload = async () => {
         const result = await fetch('/result.php');
         get('#content-ajax').innerHTML = await result.text();
         check(get('.et-session h2.is-good') && get('.et-http code').textContent === '302 → 200', 'cookie result');
+        const preview = get('#content-ajax iframe');
+        check(preview && preview.getAttribute('sandbox') === '' && preview.srcdoc.includes('Выход'), 'preview');
+        check(!/hiddenData|action=logout|<script/i.test(preview.srcdoc), 'preview filtering');
         bounds('cookie success');
         report.textContent = 'ETB_OK';
     } catch (e) {
