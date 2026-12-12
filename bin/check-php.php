@@ -16,7 +16,7 @@ function etbCheck($label, $success)
 }
 echo PHP_BINARY . ' / PHP ' . PHP_VERSION . PHP_EOL;
 etbCheck('PHP 8.4 CLI (64-bit)', PHP_VERSION_ID >= 80400 && PHP_VERSION_ID < 80500 && PHP_INT_SIZE >= 8);
-foreach (['mbstring', 'curl', 'json', 'ctype', 'session', 'zlib'] as $name) {
+foreach (['dom', 'mbstring', 'curl', 'json', 'ctype', 'session', 'zlib'] as $name) {
     etbCheck($name, extension_loaded($name));
 }
 foreach (['flock', 'usleep', 'set_time_limit', 'curl_init', 'mb_strtolower'] as $name) {
