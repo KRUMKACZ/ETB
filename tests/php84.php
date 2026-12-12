@@ -22,6 +22,12 @@ function requestToTelegram(array $data): bool
     return true;
 }
 $root = dirname(__DIR__);
+require_once $root . '/config/brauserConfig.example.php';
+$probe = curl_init();
+verify(is_array(HEADER_BRAUSER) && curl_setopt($probe, CURLOPT_HTTPHEADER, HEADER_BRAUSER));
+verify(is_string(HEADER_CODE_SEND) && curl_setopt($probe, CURLOPT_USERAGENT, HEADER_CODE_SEND));
+verify(in_array('User-Agent: ' . HEADER_CODE_SEND, HEADER_BRAUSER, true));
+unset($probe);
 foreach (glob($root . '/classes/*.php') as $path) {
     require_once $path;
 }
