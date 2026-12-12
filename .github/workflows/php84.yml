@@ -24,3 +24,22 @@ jobs:
           php -d error_reporting=-1 tests/php84.php
           php -d error_reporting=-1 tests/monitor.php
           php -d error_reporting=-1 tests/mirror.php
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check responsive layout and form in Chrome
+        run: |
+          site=$(mktemp -d)
+          cp -r css js image libraries template "$site/"
+          cp tests/panel.fixture "$site/panel.html"
+          php -S 127.0.0.1:17809 -t "$site" > "$RUNNER_TEMP/etb-php.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:17809/panel.html >/dev/null
+          google-chrome --headless --disable-gpu --virtual-time-budget=6000 --dump-dom http://127.0.0.1:17809/panel.html > "$RUNNER_TEMP/panel-check.html"
+          grep '<output' "$RUNNER_TEMP/panel-check.html"
+          grep -q '>ETB_OK</output>' "$RUNNER_TEMP/panel-check.html"

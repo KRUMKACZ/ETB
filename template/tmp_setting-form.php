@@ -1,91 +1,83 @@
-<script src="../js/setting.form.js"></script>
-
-<form id="settingForm" class="setting-form" name="selectConfig" method="post" action="">
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">Логин [по умолчанию EnTeleBot]</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="login" type="text" maxlength="20" value="" required />
-      </div>
+<div class="et-intro">
+    <h1>Настройки игры</h1>
+    <p>Подключите игру Encounter и укажите чаты Telegram.</p>
+</div>
+<form id="settingForm" method="post" action="/script/setting-form.php">
+    <section class="et-section" aria-labelledby="section0">
+        <h2 id="section0"><span><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-pin"/></svg></span>Игра</h2>
+        <div class="et-fields et-game">
+            <div class="et-field">
+                <label for="urlGame">Ссылка на игру</label>
+                <div class="et-control">
+                    <input id="urlGame" aria-describedby="urlHint" name="serverGame" type="url" maxlength="2048" spellcheck="false" value="https://demo.en.cx/" placeholder="https://demo.en.cx/" autocomplete="off" required>
+                </div>
+            </div>
+            <div class="et-field">
+                <label for="numberGame">Номер игры</label>
+                <div class="et-control">
+                    <input id="numberGame" name="nomberGame" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="28507" placeholder="12345" autocomplete="off" required>
+                </div>
+            </div>
+            <div class="et-field">
+                <label for="nomberLevel">Уровень</label>
+                <div class="et-control">
+                    <input id="nomberLevel" name="nomberLevel" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="0" placeholder="0" autocomplete="off" required>
+                </div>
+            </div>
+        </div>
+        <p id="urlHint">Вставьте полную ссылку, чтобы заполнить номер игры автоматически.</p>
+    </section>
+    <section class="et-section" aria-labelledby="section1">
+        <h2 id="section1"><span><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-user"/></svg></span>Аккаунт Encounter</h2>
+        <div class="et-fields">
+            <div class="et-field">
+                <label for="login">Логин</label>
+                <div class="et-control">
+                    <input id="login" name="login" type="text" maxlength="20" value="" placeholder="Логин Encounter" autocomplete="username" required>
+                </div>
+            </div>
+            <div class="et-field">
+                <label for="password">Пароль</label>
+                <div class="et-control has-eye">
+                    <input id="password" name="password" type="password" maxlength="20" value="" placeholder="Введите пароль" autocomplete="current-password" required>
+                    <button type="button" class="et-reveal" aria-label="Показать пароль" aria-controls="password" aria-pressed="false"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-eye"/></svg><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-hide"/></svg></button>
+                </div>
+            </div>
+            <div class="et-field">
+                <label for="teamId">ID команды</label>
+                <div class="et-control">
+                    <input id="teamId" name="teamId" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="000000" placeholder="Например, 123456" autocomplete="off" required>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="et-section" aria-labelledby="section2">
+        <h2 id="section2"><span><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-send"/></svg></span>Telegram</h2>
+        <div class="et-fields">
+            <div class="et-field">
+                <label for="idСhat">ID полевого чата</label>
+                <div class="et-control">
+                    <input id="idСhat" name="idСhat" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="-4653149616" placeholder="−100…" autocomplete="off" required>
+                </div>
+            </div>
+            <div class="et-field">
+                <label for="idСhatCore">ID штабного чата</label>
+                <div class="et-control">
+                    <input id="idСhatCore" name="idСhatCore" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="-4246761868" placeholder="−100…" autocomplete="off" required>
+                </div>
+            </div>
+            <div class="et-field">
+                <label for="keyBot">Ключ доступа</label>
+                <div class="et-control has-eye">
+                    <input id="keyBot" name="keyBot" type="password" value="" placeholder="Введите ключ бота" autocomplete="off" required>
+                    <button type="button" class="et-reveal" aria-label="Показать ключ" aria-controls="keyBot" aria-pressed="false"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-eye"/></svg><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-hide"/></svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="et-actions">
+        <span id="formMessage" role="status" aria-live="polite"></span>
+        <button type="reset"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-reset"/></svg>Сбросить</button>
+        <button type="submit" id="sendAjax"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-save"/></svg><span>Сохранить настройки</span></button>
     </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">Пароль</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="password" type="password" maxlength="20" value="" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">Сервер игры [вставить полную ссылку на предстоящую игру]</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" id="urlGame" name="serverGame" type="url" maxlength="60" value="https://demo.en.cx/" onchange="autoUrl(this.value)" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">Номер игры</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" id="numberGame" name="nomberGame" type="number" maxlength="10" value="28507" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">Номер уровня [0 по умолчанию]</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="nomberLevel" type="number" maxlength="3" value="0" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">ID полевого чата Telegram [по умолчанию ID чата (-4653149616)]</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="idСhat" type="number" maxlength="3" value="-4653149616" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">ID штабного чата Telegram</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="idСhatCore" type="number" maxlength="3" value="-4246761868" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">Ключ доступа к боту</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="keyBot" type="text" value="" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row padding_input">
-    <div class="col-md-8">
-      <div class="col-sm">ID команды в движке</div>
-      <div class="col-sm">
-        <input class="inpit-main-form" name="teamId" type="number" value="000000" required />
-      </div>
-    </div>
-  </div>
-
-  <div class="row bottom-main-form">
-    <div class="col-6">
-      <button id="sendAjax" class="submit" name="selectConfig" type="submit" value="">Сохранить</button>
-      <button class="submit" name="reset" type="reset" value="">Очистить</button>
-    </div>
-  </div>
 </form>

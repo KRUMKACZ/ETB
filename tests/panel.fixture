@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ETB browser checks</title>
+<output id="report">Waiting</output>
+<iframe title="ETB" height="900" src="/template/tmp_index.php" style="border:0"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+frame.onload = async () => {
+    const report = document.getElementById('report');
+    const doc = frame.contentDocument;
+    const get = selector => doc.querySelector(selector);
+    function check(ok, name) {
+        if (!ok) throw Error(name);
+    }
+    try {
+        check(get('#copyright').textContent.includes(new Date().getFullYear()), 'copyright');
+        check(get('#nav a[href="/script/mirror.php"]').target === '_blank', 'mirror');
+        check(get('#settingForm').elements.length >= 9, 'settings');
+        for (const width of [320, 390, 690, 768, 861, 1024, 1366, 1920]) {
+            frame.width = width;
+            void frame.offsetWidth;
+            check(doc.documentElement.scrollWidth <= width, 'overflow ' + width);
+            const mobile = width <= 860;
+            check(Boolean(get('#navToggle').offsetWidth) === mobile, 'toggle ' + width);
+            if (mobile) get('#navToggle').click();
+            check(get('#nav').offsetWidth > 0, 'menu ' + width);
+            if (mobile) get('#navToggle').click();
+            for (const el of doc.querySelectorAll('input, #sendAjax, #copyright')) {
+                const b = el.getBoundingClientRect();
+                check(b.width > 0 && b.left >= 0 && b.right <= width + .5, 'bounds ' + width);
+            }
+        }
+        const form = get('#settingForm');
+        const url = get('#urlGame');
+        for (const path of ['GameDetails.aspx?gid=731&test=5', 'gameengines/encounter/play/731?json=1']) {
+            url.value = 'https://demo.en.cx/' + path;
+            url.dispatchEvent(new Event('change'));
+            check(get('#numberGame').value === '731' && url.value === 'https://demo.en.cx/', 'URL');
+        }
+        get('#login').value = 'demo';
+        get('#password').value = 'demo';
+        get('#keyBot').value = 'demo';
+        get('.et-reveal').click();
+        check(get('#password').type === 'text', 'reveal');
+        frame.contentWindow.fetch = async (_, options) => {
+            check(options.body.get('nomberGame') === '731' && options.body.get('idСhatCore'), 'payload');
+            return {ok:true, json:async () => ({msg:'SUCCESS'})};
+        };
+        form.requestSubmit();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        check(get('#formMessage').textContent.includes('сохранены'), 'save');
+        check(get('#password').type === 'password', 'hide');
+        get('#versions').click();
+        get('[data-home]').click();
+        check(get('#login').value === 'demo' && !get('#home').hidden, 'preserve');
+        form.reset();
+        check(!get('#login').value, 'reset');
+        report.textContent = 'ETB_OK';
+    } catch (e) {
+        report.textContent = 'ETB_FAIL ' + e.message;
+    }
+};
+</script>

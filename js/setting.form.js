@@ -1,30 +1,77 @@
-// Получаем данные из полей формы
+(() => {
+    const form = document.getElementById('settingForm');
+    const url = form.elements.serverGame;
+    const number = form.elements.nomberGame;
+    const submit = document.getElementById('sendAjax');
+    const message = document.getElementById('formMessage');
 
-$(document).ready(function () {
-  $("#sendAjax").click(
-    function () {
-      sendAjaxForm('settingForm', 'action_ajax_form.php');
-      return false;
+    function notify(text, error = false) {
+        message.textContent = text;
+        message.classList.toggle('is-error', error);
     }
-  );
-});
 
-function sendAjaxForm(settingForm, url) {
-  jQuery.ajax({
-    url: '../script/setting-form.php',     // Url страницы (setting-form.php)
-    type: "POST",                          // Метод отправки
-    dataType: "html",                      // Формат данных
-    data: jQuery("#" + settingForm).serialize(),  // Сеарилизуем объект
-    success: function (response) {          // Данные отправлены успешно
-      let answer = jQuery.parseJSON(response); // Декодируем ответ
-      if (answer.msg == 'SUCCESS') {
-        sweetSuccess();                    // Данные записаны в БД
-      } else {
-        sweetErrorKey();                   // Данные не отправлены
-      }
-    },
-    error: function (response) {            // Данные не отправлены
-      sweetErrorKey();
+    function parseGame() {
+        url.setCustomValidity('');
+        if (!url.value) return;
+        try {
+            const link = new URL(url.value);
+            if (link.protocol !== 'https:' || link.username || link.password) throw new Error();
+            const match = link.pathname.match(/\/play\/(\d+)\/?$/i);
+            const id = match?.[1] || [...link.searchParams].find(([key]) =>
+                /^(gid|gameid|id|game_id)$/i.test(key))?.[1];
+            if (id && /^\d+$/.test(id)) {
+                number.value = id;
+                url.value = link.origin + '/';
+            } else if (link.pathname !== '/' || link.search) {
+                url.setCustomValidity('Не удалось определить номер игры. Введите адрес сервера и номер отдельно.');
+            } else {
+                url.value = link.origin + '/';
+            }
+        } catch {
+            url.setCustomValidity('Укажите полный адрес игры, начиная с https://');
+        }
     }
-  });
-}
+
+    url.addEventListener('change', parseGame);
+    form.addEventListener('input', () => {
+        url.setCustomValidity('');
+        notify('');
+    });
+    function reveal(button, visible) {
+        const input = document.getElementById(button.getAttribute('aria-controls'));
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(visible));
+        button.setAttribute('aria-label', (visible ? 'Скрыть ' : 'Показать ') +
+            (input.name === 'password' ? 'пароль' : 'ключ'));
+    }
+    const buttons = form.querySelectorAll('.et-reveal');
+    buttons.forEach(button => button.addEventListener('click', () =>
+        reveal(button, button.getAttribute('aria-pressed') !== 'true')));
+    form.addEventListener('reset', () => {
+        buttons.forEach(button => reveal(button, false));
+        url.setCustomValidity('');
+        notify('');
+    });
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        parseGame();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        buttons.forEach(button => reveal(button, false));
+        const controls = [...form.elements];
+        controls.forEach(item => item.disabled = true);
+        notify('Сохраняем…');
+        try {
+            const response = await fetch(form.action, { method: 'POST', body: data });
+            if (!response.ok) throw new Error();
+            const result = await response.json();
+            if (result.msg === 'SUCCESS') notify('Настройки сохранены');
+            else notify('Проверьте ключ доступа и заполненные поля.', true);
+        } catch {
+            notify('Не удалось подтвердить сохранение. Проверьте соединение.', true);
+        } finally {
+            controls.forEach(item => item.disabled = false);
+        }
+    });
+})();
