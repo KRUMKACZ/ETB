@@ -1,11 +1,20 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
-require_once __DIR__ . '/../function/statistics.php';
+require_once __DIR__ . '/../function/panelStatistics.php';
 header('Content-Type: application/json; charset=utf-8');
 $input = $_POST['arrayLog'] ?? '';
 $lines = [];
 $duration = null;
 if (is_string($input) && preg_match('/^logGames_[0-9]+\.txt$/D', basename($input))) {
+    $game = substr(basename($input), 9, -4);
+    $db = etbStatsDb();
+    if ($db) {
+        $summary = etbStatistics(etbStatsSeconds($db, $game));
+        if ($summary['resultCount']) {
+            echo json_encode($summary + ['duration' => etbStatsDuration($db, $game)], JSON_THROW_ON_ERROR);
+            return;
+        }
+    }
     $path = __DIR__ . '/../files/logFiles/gamesLog/' . basename($input);
     if (is_file($path) && is_readable($path)) {
         $lines = new SplFileObject($path, 'r');

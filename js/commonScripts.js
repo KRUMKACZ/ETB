@@ -27,9 +27,14 @@
         const data = $(this).serialize();
         // Поле name="action" перекрывает DOM-свойство form.action.
         const url = this.getAttribute('action');
-        content.text('Выполняем операцию SQLite…');
+        const view = this.elements.namedItem('action').value === 'view';
+        content.text(view ? 'Загрузка…' : 'Выполняем операцию SQLite…');
         pending = $.ajax({url, method: 'POST', data, dataType: 'html'})
-            .done(html => content.html(html))
+            .done(html => {
+                content.html(html);
+                if (view) content.find('.et-db section').eq(1)[0]?.scrollIntoView({block: 'start'});
+                else window.scrollTo(0, 0);
+            })
             .fail((xhr, status) => {
                 if (status === 'abort') return;
                 if ([401, 403].includes(xhr.status)) window.location.assign('/login.php');
@@ -55,7 +60,7 @@
         title.textContent = label;
         title.focus({preventScroll: true});
         content.text('Загрузка…');
-        if (link.id === 'startGame') $.get('/function/timeGameLog.php');
+        if (link.id === 'startGame') $.post('/function/timeGameLog.php', {csrf: document.querySelector('.et-account input[name="csrf"]').value});
         const options = {url, dataType: 'html', cache: false};
         if (link.pathname === '/script/createCook.php') {
             options.method = 'POST';
@@ -90,7 +95,7 @@
         show(link);
     }));
     $(document).on('click', '#endGame', () => {
-        $.get('/function/timeGameLog.php');
+        $.post('/function/timeGameLog.php', {csrf: document.querySelector('.et-account input[name="csrf"]').value});
         show(document.querySelector('[data-home]'));
     });
 })();

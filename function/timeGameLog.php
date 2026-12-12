@@ -1,25 +1,10 @@
 <?php
-require_once __DIR__ . '/../function/panelGuard.php';
-$fileData = '../files/data.txt';
-$fileDataArray = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : []; // Вносим данный из файла в массив
-if (!isset($fileDataArray[7])) {
-    return;
+require_once __DIR__ . '/panelGuard.php';
+require_once __DIR__ . '/panelStatistics.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !etbCheckToken()) {
+    http_response_code(403);
+    exit;
 }
-$numberGame = $fileDataArray[7];
-
-function teleToLog($numberGame)
-{
-    $log = date('Y-m-d H:i:s');
-    $myFile = "../files/logFiles/timeGameLog/timeGameLog_$numberGame.txt";
-    $fh = fopen($myFile, 'a') or die('can\'t open file');
-    if ((is_array($log)) or (is_object($log)) or $log) {
-        $updateArray = print_r($log, true);
-        fwrite($fh, $updateArray . "\n");
-    } else {
-        fwrite($fh, $log . "Лог пуст!" . "\n");
-    }
-    fclose($fh);
-}
-teleToLog($numberGame);
-
-?>
+$path = __DIR__ . '/../files/data.txt';
+$data = is_readable($path) ? file($path, FILE_IGNORE_NEW_LINES) : [];
+etbRecordStat(trim($data[7] ?? ''));

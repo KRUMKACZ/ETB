@@ -152,16 +152,26 @@ frame.onload = async () => {
         get('#nav a[href="/template/tmp_database.php"]').click();
         const operation = name => '.et-db-action input[name="action"][value="' + name + '"]';
         await waitFor(operation('init'));
-        for (const name of ['init', 'check', 'backup', 'import-auth']) {
+        for (const name of ['init', 'check', 'backup', 'import-auth', 'import-stats', 'optimize', 'view', 'clean-auth']) {
             get(operation(name)).form.querySelector('button').click();
             await waitFor('#content-ajax [role="status"]');
             const result = get('#content-ajax [role="status"]');
             check(result.classList.contains('is-good') && get(operation('check')), 'SQLite ' + name + ' ' + result.textContent);
+            if (name === 'init') bounds('database');
+            if (name === 'view') check(get('.db-profile').textContent.includes('60 с'), 'database details');
+            if (name === 'clean-auth') check(!get(operation('clean-auth')), 'old audit removed');
             if (name === 'import-auth') check(result.textContent.includes('Добавлено 0,'), 'audit duplicates');
         }
         get('#nav a[href="/template/define/aut_logs.php"]').click();
         await waitFor('.et-attempt');
         check(get('.et-audit h2').textContent.includes('SQLite'), 'SQLite audit source');
+        get('a[href="/template/tmp_statistic.php"]').click();
+        await waitFor('#gameLog');
+        get('#gameLog').value = 'logGames_731.txt';
+        check(get('#gameLog').selectedOptions[0].textContent.includes('SQLite'), 'database source');
+        get('#statisticForm').requestSubmit();
+        await waitFor('#et-bins .et-bin');
+        check(get('#et-count').textContent === '4', 'database count');
         get('#versions').click();
         await waitFor('.et-history');
         const groups = doc.querySelectorAll('.et-history details');

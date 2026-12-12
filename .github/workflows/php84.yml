@@ -27,6 +27,7 @@ jobs:
           php -d error_reporting=-1 tests/auth.php
           php -d error_reporting=-1 tests/database.php
           php -d error_reporting=-1 tests/audit.php
+          php -d error_reporting=-1 tests/statistics_db.php
           bot=$(mktemp -d)
           mkdir -p "$bot/config" "$bot/files" "$bot/script"
           cp -r classes function codesend.php "$bot/"

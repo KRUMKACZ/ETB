@@ -1,0 +1,23 @@
+.et-db {color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.et-db .db-heading,.et-db .db-line,.et-db .db-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.et-db .db-heading,.et-db .db-line {justify-content:space-between}
+.et-db .db-heading h2,.et-db form {margin:0}
+.et-db small {border-radius:20px;padding:4px 11px;background:#203c3a;color:var(--mint)}
+.et-db p,.et-db .db-line span,.et-db .db-summary,.et-db .db-profile {color:var(--soft);font-size:14px}
+.et-db p {margin:12px 0}
+.et-db p.is-bad {color:#ffa8a8}
+.et-db .db-summary {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.et-db .db-summary div,.et-db .db-profile {background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.et-db .db-summary strong {display:block;color:var(--ink);font-size:clamp(18px,2vw,26px);font-weight:600}
+.et-db .db-summary div:nth-child(3) strong,.et-db summary,.et-db .db-profile b {color:var(--mint)}
+.et-db .db-controls,.et-db .db-profile,.et-db details {margin-top:16px}
+.et-db summary {cursor:pointer;font-size:14px}
+.et-db .db-line {padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.et-db .db-line b {font-weight:550;min-width:0}
+.et-db button {color:var(--ink);background:#212e35;border:1px solid #35464e;border-radius:9px;padding:9px 14px;font-size:14px;min-height:40px}
+.et-db button:hover,.et-db button:focus-visible {border-color:var(--mint)}
+.et-db .db-controls form:first-child button {background:var(--mint);color:#112720;font-weight:600}
+.et-db .db-line button {padding:5px 10px;min-height:34px;color:var(--mint)}
+.et-db .db-controls input[value="clean-auth"] ~ button {background:#3a282d!important;color:#ffb5b5!important;border-color:#694148}
+@media(max-width:850px){.et-db .db-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.et-db .db-controls form,.et-db .db-controls button{width:100%}.et-db .db-summary div{padding:10px}.et-db .db-line{gap:6px}.et-db .db-line span{font-size:13px}}

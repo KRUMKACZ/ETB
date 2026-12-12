@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
     set_time_limit(0);
-    $start = microtime(1);
+    $start = hrtime(true);
 
     ///////////////////////////////////////////////////////////////////////////
     // Подключаем функции, классы и файлы с настройками
@@ -113,8 +113,9 @@ try {
         $jsonObj->messagesAdmin($messagePath, $chatId);
         $jsonObj->jsonHelps($hintPath, $chatId);
     }
-    $elapsed = microtime(true) - $start;
-    file_put_contents($files . "logFiles/gamesLog/logGames_$numberGame.txt", $elapsed . "\n", FILE_APPEND | LOCK_EX);
+    $elapsed = (hrtime(true) - $start) / 1e9;
+    require_once __DIR__ . '/../function/panelStatistics.php';
+    etbRecordStat((string)$numberGame, $elapsed);
 } finally {
     fclose($tickLock);
 }

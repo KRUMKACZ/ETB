@@ -43,6 +43,8 @@ function etbLogLogin(int $result, string $username = ''): void
         error_log('ETB: SQLite недоступна, попытка входа направлена в файл.');
     }
     $path = ETB_AUDIT_FILE;
+    // После очистки файла новые резервные события не совпадут с архивом.
+    $entry['audit_id'] = bin2hex(random_bytes(16));
     $line = json_encode($entry, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) . "\n";
     if (@file_put_contents($path, $line, FILE_APPEND | LOCK_EX) !== strlen($line)) {
         error_log('ETB: журнал авторизации недоступен.');
@@ -121,7 +123,7 @@ function etbAuditTime(string $date): ?string
     return null;
 }
 
-function etbAuditInsert(PDO $db, array $entry, ?array &$occurrences = null): int
+function etbAuditInsert(PDO $db, array $entry, ?array &$occurrences = null, bool $verify = false): int
 {
     $time = etbAuditTime($entry['date']);
     if (!$time) throw new InvalidArgumentException('Invalid audit date');
@@ -136,7 +138,15 @@ function etbAuditInsert(PDO $db, array $entry, ?array &$occurrences = null): int
         // Две одинаковые попытки за одну секунду остаются двумя записями.
         $hash = hash('sha256', serialize($values));
         $occurrences[$hash] = ($occurrences[$hash] ?? 0) + 1;
-        $token = $hash . ':' . $occurrences[$hash];
+        $token = preg_match('/^[a-f0-9]{32}$/D', (string)($entry['audit_id'] ?? ''))
+            ? $hash . ':' . $entry['audit_id'] : $hash . ':' . $occurrences[$hash];
+    }
+    if ($verify) {
+        $stmt = $db->prepare('SELECT count(*) FROM auth_logs WHERE created_at IS ? AND result IS ?
+            AND username IS ? AND ip IS ? AND country IS ? AND browser IS ? AND os IS ?
+            AND transport IS ? AND import_key=?');
+        $stmt->execute([...$values, $token]);
+        return (int)$stmt->fetchColumn();
     }
     $stmt = $db->prepare('INSERT INTO auth_logs
         (created_at,result,username,ip,country,browser,os,transport,import_key)
@@ -200,4 +210,39 @@ function etbAuditPage(string $file, string $filter, int $page): array
         error_log('ETB: не удалось прочитать журнал SQLite.');
     }
     return [...etbFileAuditPage($file, $filter, $page), 'Файл'];
+}
+
+
+// Удаляется только штатный файл. При любой ошибке сверки оставляем его на месте.
+function etbCleanAudit(EtbDatabase $store): bool
+{
+    $file = ETB_AUDIT_FILE;
+    if (!is_file($file) || is_link($file)) return false;
+    $before = hash_file('sha256', $file);
+    $db = $store->connect();
+    $stats = etbImportAudit($db);
+    if ($stats['invalid'] || !$before) return false;
+    $backup = $store->backup();
+    $copy = new PDO('sqlite:' . $backup);
+    $copy->exec('PRAGMA query_only=ON');
+    $handle = fopen($file, 'rb');
+    if (!$handle) return false;
+    try {
+        if (!flock($handle, LOCK_EX | LOCK_NB)) return false;
+        $hash = hash_init('sha256');
+        $seen = [];
+        $verified = 0;
+        while (($line = fgets($handle)) !== false) {
+            hash_update($hash, $line);
+            if (trim($line) === '') continue;
+            $entry = etbReadLogin($line);
+            if (!$entry || etbAuditInsert($copy, $entry, $seen, true) !== 1) return false;
+            ++$verified;
+        }
+        if (!feof($handle) || $verified !== $stats['added'] + $stats['duplicate']
+            || hash_final($hash) !== $before || is_link($file)) return false;
+        return unlink($file);
+    } finally {
+        fclose($handle);
+    }
 }

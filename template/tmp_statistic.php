@@ -2,6 +2,15 @@
 require_once __DIR__ . '/../function/panelGuard.php';
 $logs = preg_grep('/^logGames_[0-9]+\.txt$/D', array_map('basename',
     glob(__DIR__ . '/../files/logFiles/gamesLog/logGames_*.txt') ?: []));
+require_once __DIR__ . '/../function/panelStatistics.php';
+$statsDb = etbStatsDb();
+$stored = [];
+if ($statsDb) {
+    foreach ($statsDb->query('SELECT DISTINCT game_number FROM statistics') as $record) {
+        $stored['logGames_' . $record['game_number'] . '.txt'] = true;
+    }
+    $logs = array_unique(array_merge($logs, array_keys($stored)));
+}
 rsort($logs, SORT_NATURAL);
 ?>
 <form id="statisticForm" class="et-section et-tool" method="post" action="/script/statistics.php">
@@ -10,7 +19,7 @@ rsort($logs, SORT_NATURAL);
         <select id="gameLog" class="select" name="arrayLog" required <?= $logs ? '' : 'disabled' ?>>
             <option value="">Выберите журнал</option>
             <?php foreach ($logs as $log): ?>
-                <option><?= htmlspecialchars($log, ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="<?= htmlspecialchars($log, ENT_QUOTES, 'UTF-8') ?>">Игра №<?= substr($log, 9, -4) ?> · <?= isset($stored[$log]) ? 'SQLite' : 'Файл' ?></option>
             <?php endforeach; ?>
         </select>
         <button id="calculation" type="submit" class="send_buttom et-primary" <?= $logs ? '' : 'disabled' ?>>Рассчитать</button>

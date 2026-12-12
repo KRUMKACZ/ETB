@@ -5,6 +5,7 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/../function/panelDatabase.php';
 require_once __DIR__ . '/../function/panelAudit.php';
+require_once __DIR__ . '/../function/panelStatistics.php';
 umask(0077);
 try {
     $store = new EtbDatabase();
@@ -13,11 +14,20 @@ try {
         case 'init':
         case 'migrate':
             $store->migrate($action === 'init');
-            // После установки импортируем старые записи, включая резервные.
+            echo json_encode(etbImportStatistics($store->connect()), JSON_THROW_ON_ERROR), PHP_EOL;
             // fall through
         case 'import-auth':
             $store->check();
             echo json_encode(etbImportAudit($store->connect()), JSON_THROW_ON_ERROR), PHP_EOL;
+            break;
+        case 'import-stats':
+            $store->check();
+            echo json_encode(etbImportStatistics($store->connect()), JSON_THROW_ON_ERROR), PHP_EOL;
+            break;
+        case 'clean-auth':
+            $store->check();
+            if (!etbCleanAudit($store)) throw new RuntimeException('Audit log not removed');
+            echo "Audit file removed\n";
             break;
         case 'check':
             $store->check();
@@ -29,7 +39,7 @@ try {
         case 'status':
             break;
         default:
-            throw new InvalidArgumentException('Usage: php bin/database.php init|migrate|check|backup|import-auth|status');
+            throw new InvalidArgumentException('Usage: php bin/database.php init|migrate|check|backup|import-auth|import-stats|clean-auth|status');
     }
     echo $store->environment, ' ', $store->file, PHP_EOL;
     $db = $store->connect();

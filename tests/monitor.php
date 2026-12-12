@@ -9,11 +9,13 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 $source = dirname(__DIR__);
 $tmp = sys_get_temp_dir() . '/etb-' . bin2hex(random_bytes(8));
 mkdir($tmp, 0700);
+putenv('ETB_DATA_DIR=' . $tmp . '/no-storage');
 try {
     foreach (['script', 'config', 'classes', 'function', 'files/logFiles/taskLog', 'files/logFiles/gamesLog'] as $dir) {
         mkdir($tmp . '/' . $dir, 0700, true);
     }
-    foreach (['function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
+    foreach (['function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
+        'config/db_config.example.php', 'function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
         'function/functionParser.php', 'function/statusGame.php', 'function/sectorsCount.php'] as $relative) {
         copy("$source/$relative", "$tmp/$relative");
     }
