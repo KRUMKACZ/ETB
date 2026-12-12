@@ -123,6 +123,7 @@ frame.onload = async () => {
         const preview = get('.et-profile');
         check(preview && preview.textContent.includes('Test Player'), 'profile');
         check(!/outerMenu|hiddenData|action=logout|<script|Выход/i.test(preview.innerHTML), 'preview filtering');
+        check(preview.querySelector('p').textContent === 'ID 12345 · Player Test · 5 / Рядовой', 'profile details');
         bounds('cookie success');
         get('#content-ajax').innerHTML = await (await fetch('/result.php?bad=1')).text();
         check(get('.et-profile .et-denied') && !get('.et-profile').textContent.includes('outerMenu'), 'login error');
@@ -134,6 +135,17 @@ frame.onload = async () => {
         await waitFor('.et-audit a[aria-current][href$="filter=bad"]');
         check(doc.querySelectorAll('.et-attempt').length === 2, 'audit filter');
         bounds('audit filtered');
+        get('#versions').click();
+        await waitFor('.et-history');
+        const groups = doc.querySelectorAll('.et-history details');
+        check(groups.length === 4 && groups[3].open, 'version groups');
+        check(get('#versions b').textContent === get('.et-history header b').textContent &&
+            get('#versions b').textContent === groups[3].querySelector('li:last-child b').textContent, 'current version');
+        for (const group of groups) {
+            if (!group.open) group.querySelector('summary').click();
+            check(group.open && group.querySelector('li'), 'release details');
+        }
+        bounds('history');
         report.textContent = 'ETB_OK';
     } catch (e) {
         report.textContent = 'ETB_FAIL ' + e.message + ' ' + e.stack.split('\n').slice(-1)[0];

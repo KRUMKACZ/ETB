@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/function/panelVersion.php';
 require_once __DIR__ . '/function/panelSession.php';
 require_once __DIR__ . '/function/panelAuth.php';
 require_once __DIR__ . '/function/panelAudit.php';
@@ -94,6 +95,6 @@ session_write_close();
         </div>
     </section>
 </main>
-<footer>© 2016–<?= date('Y') ?> ARENA.EN.CX <span>v4.0.5</span></footer>
+<footer>© 2016–<?= date('Y') ?> ARENA.EN.CX <span>v<?= ETB_VERSION ?></span></footer>
 </body>
 </html>

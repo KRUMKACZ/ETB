@@ -1,4 +1,4 @@
-# EnTeleBot 4.0.5
+# EnTeleBot 4.0.6
 
 Telegram-бот для Encounter. Ветка разработки `develop-AI`.
 

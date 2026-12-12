@@ -15,6 +15,10 @@ if ($box && $ok) {
         or ancestor::*[@hidden or @aria-hidden="true"])]';
     foreach ($xpath->query($visible, $box) as $node) {
         $text = trim(preg_replace('/\s+/u', ' ', $node->nodeValue));
+        // Меню начинается сразу после звания. Счётчик почты разбит на отдельные узлы.
+        if (preg_match('/^(?:Моя почта|Мо[её] личное дело|Мой баланс|Моя команда|My mail|My profile|My balance|My team)(?:\s|\(|$)/iu', $text)) {
+            break;
+        }
         if ($text !== '' && !preg_match('/^(Выход|Выйти|Log\s*out|Sign\s*out)$/iu', $text)) {
             $lines[] = $text;
         }
@@ -26,7 +30,12 @@ $badPassword = !$ok && preg_match('/(?:неправильный|неверный
     <h2>Профиль Encounter</h2>
     <?php if ($lines): ?>
         <strong><?= $escape(array_shift($lines)) ?></strong>
-        <?php if ($lines): ?><p><?= $escape(implode(' · ', $lines)) ?></p><?php endif; ?>
+        <?php
+        $details = implode(' · ', $lines);
+        $details = preg_replace('/\(\s*id\s*(?:·\s*)?(\d+)\s*(?:·\s*)?\)/iu', 'ID $1', $details);
+        $details = preg_replace('~(\d+)\s*/\s*·\s*~u', '$1 / ', $details);
+        ?>
+        <?php if ($details !== ''): ?><p><?= $escape($details) ?></p><?php endif; ?>
     <?php elseif ($badPassword): ?>
         <strong class="et-denied">Неверный логин или пароль</strong>
         <p>Проверьте данные в настройках игры и сохраните изменения.</p>

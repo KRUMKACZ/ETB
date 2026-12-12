@@ -258,3 +258,29 @@
     .et-attempt {grid-template-columns:1fr 1fr;gap:10px}
     .et-attempt>div:first-child {grid-column:1/-1}
 }
+
+/* История версий */
+.et-history header {background:linear-gradient(115deg,#193432,var(--surface) 78%)}
+.et-history header>span {color:var(--mint);font-size:13px;font-weight:600}
+.et-history header h2 {margin:8px 0;font-size:clamp(22px,3vw,30px);flex-wrap:wrap}
+.et-history header p {max-width:65ch}
+.et-history b {display:inline-flex;justify-content:center;align-items:center;color:var(--mint);background:#203c3a;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:650}
+.et-history details {padding:0}
+.et-history summary {display:grid;grid-template-columns:42px minmax(0,1fr) 22px;gap:15px;align-items:center;cursor:pointer;padding:18px 22px;font-size:17px;font-weight:600;border-radius:14px;list-style:none}
+.et-history summary::-webkit-details-marker {display:none}
+.et-history summary:hover {background:#ffffff05}
+.et-history small {display:block;font-size:13px;font-weight:400;color:var(--soft);margin-top:4px}
+.et-history summary svg {color:var(--soft)}
+.et-history details[open] summary svg {transform:rotate(180deg);color:var(--mint)}
+.et-history ol {list-style:none;padding:0 22px;margin:0}
+.et-history li {display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px;padding:19px 0;border-top:1px solid var(--line)}
+.et-history li b {padding:0;background:none}
+.et-history li p {font-size:15px;line-height:1.55;color:#d7e1e6;margin:0}
+@media(max-width:740px) {
+    .et-history summary {padding:15px 12px;gap:10px;font-size:15px}
+    .et-history ol {padding:0 15px}
+    .et-history li {grid-template-columns:1fr;gap:7px;padding:15px 0}
+    .et-history li div {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+    .et-history li small {margin:0}
+    .et-history li p {font-size:14px}
+}

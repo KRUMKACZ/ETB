@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/function/panelGuard.php';
-$preview = '<body>outerMenu<div id="boxUser"><strong>Test Player</strong><script>hiddenData()</script><a href="/Login.aspx?action=logout">Выход</a><input type="hidden" value="hiddenData"></div></body>';
+$preview = '<body>outerMenu<div id="boxUser"><strong>Test Player</strong>(id <b>12345</b>)<div>Player Test</div>5 / <span>Рядовой</span><a>Моя почта</a>(<b>1</b>)<a>Моё личное дело</a><a>Мой баланс</a><a>Моя команда</a><script>hiddenData()</script><a href="/Login.aspx?action=logout">Выход</a><input type="hidden" value="hiddenData"></div></body>';
 $report = ['host' => 'demo.example', 'step' => 5, 'count' => 2, 'http' => [302, 200], 'error' => ''];
 if (isset($_GET['bad'])) {
     $preview = '<body>Неправильный логин или пароль<input type="password">outerMenu</body>';
