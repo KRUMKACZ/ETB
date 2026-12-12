@@ -74,7 +74,7 @@
 #copyright b {font-weight:500;font-size:12px;background:#202b31;border:1px solid var(--line);padding:2px 7px;border-radius:5px}
 #pageTitle {margin:40px 0 28px}
 #content-ajax {overflow-wrap:anywhere;min-width:0;overflow:auto;padding:14px 14px 36px}
-#content-ajax :is(img,iframe,textarea,button,.log) {max-width:100%}
+#content-ajax :is(img,iframe,textarea,button) {max-width:100%}
 #content-ajax pre {white-space:pre-wrap}
 .et-panel .submit-stop-monitoring {width:100%;height:auto;min-height:45px}
 .et-panel .send_buttom {width:100%}

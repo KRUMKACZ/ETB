@@ -9,7 +9,6 @@
     <a href="/script/createCook.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-cookie"/></svg>Создать cookies</a>
     <h2>Система</h2>
     <a href="/template/tmp_ngrok.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-link"/></svg>Настройка ngrok</a>
-    <a href="/template/tmp_runner.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-server"/></svg>Процесс бота</a>
     <a href="/template/define/aut_logs.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-logs"/></svg>Журнал входов</a>
 </nav>
 <div class="et-account">

@@ -33,7 +33,6 @@ require_once __DIR__ . '/../function/panelGuard.php';
     <path id="et-link" d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l2-2"/>
     <path id="et-cookie" d="M21 12a9 9 0 1 1-9-9 5 5 0 0 0 5 5 4 4 0 0 0 4 4ZM8 10h.3M12 15h.3M8 15h.3M18 3h.3M21 6h.3"/>
     <path id="et-logs" d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h4"/>
-    <path id="et-server" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.5M7 17h.5"/>
     <path id="et-logout" d="M9 4H4v16h5m-1-8h13m-5-5 5 5-5 5"/>
     <path id="et-user" d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21c0-8 16-8 16 0"/>
     <path id="et-send" d="M2 11 22 3l-5 18-6-5-3 3v-6l9-6-7 7 1 2"/>

@@ -101,7 +101,14 @@ try {
 } finally {
     unlink($file);
 }
-foreach (['template/tmp_runner.php', 'template/tmp_statistic.php', 'template/tmp_setting-form.php'] as $view) {
+ob_start();
+include "$root/template/define/sidebar.php";
+$sidebar = ob_get_clean();
+verify(preg_match_all('~<a\s+[^>]*href="(/[^"]+)"~', $sidebar, $links) > 0);
+foreach ($links[1] as $path) {
+    verify(is_file($root . $path));
+}
+foreach (['template/tmp_statistic.php', 'template/tmp_setting-form.php'] as $view) {
     ob_start();
     include "$root/$view";
     verify(strlen(ob_get_clean()) > 0);
