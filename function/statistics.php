@@ -1,6 +1,6 @@
 <?php
 
-// Границы интервалов соответствуют подписям графиков в tmp_statistic.php.
+// Границы интервалов соответствуют подписям графиков в js/statistic.js.
 function etbTimeBin(float $seconds): int
 {
     foreach ([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.5, 2] as $i => $limit) {
