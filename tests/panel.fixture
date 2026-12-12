@@ -30,7 +30,10 @@ frame.onload = async () => {
             check(get('#password').type === 'password', 'login hide');
             get('#username').value = 'demo';
             get('#password').value = 'local-fixture-only';
-            get('form').requestSubmit();
+            // Дождаться ответа сервера до следующей навигации тестового iframe.
+            const login = await fetch('/login.php', {method: 'POST', body: new FormData(get('form'))});
+            check(login.ok && login.url.endsWith('/index.php'), 'login HTTP ' + login.status);
+            frame.src = '/index.php';
             return;
         }
         check(get('#copyright'), 'Unexpected navigation ' + doc.location.pathname);
