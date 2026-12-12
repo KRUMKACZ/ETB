@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
 <div id="result" aria-live="polite"></div>
 <button id="endGame" class="submit submit-stop-monitoring" type="button">Остановить мониторинг</button>
 <script>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelGuard.php';
 require_once __DIR__ . '/../function/statistics.php';
 header('Content-Type: application/json; charset=utf-8');
 $input = $_POST['arrayLog'] ?? '';

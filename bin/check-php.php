@@ -23,10 +23,14 @@ foreach (['flock', 'usleep', 'set_time_limit', 'curl_init', 'mb_strtolower'] as 
     etbCheck($name, function_exists($name));
 }
 if (!in_array('--runtime-only', $argv, true)) {
-    foreach (['config/telegramConfig.php', 'config/brauserConfig.php', 'arrays/credentials.txt',
+    foreach (['config/telegramConfig.php', 'config/brauserConfig.php',
         'files/data.txt', 'files/config.txt', 'files/cookies.txt'] as $path) {
         etbCheck('read ' . $path, is_file("$root/$path") && is_readable("$root/$path"));
     }
+    require_once __DIR__ . '/../function/panelAuth.php';
+    $credentials = etbCredentialPath();
+    etbCheck('panel credentials', is_file($credentials) && is_readable($credentials));
+    etbCheck('password migration directory', is_writable(dirname($credentials)));
     foreach (['files', 'files/logFiles', 'files/logFiles/gamesLog', 'files/logFiles/taskLog'] as $path) {
         etbCheck('write ' . $path, is_dir("$root/$path") && is_writable("$root/$path"));
     }

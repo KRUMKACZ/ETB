@@ -6,6 +6,8 @@ use CURLFile;
 use Exception;
 use RuntimeException;
 
+require_once __DIR__ . '/../function/panelGuard.php';
+
 /**
  * @author Robin Zounar <https://github.com/zounar>
  * @license http://unlicense.org

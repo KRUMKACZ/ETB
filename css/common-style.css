@@ -21,7 +21,7 @@
 #nav h2 {font-size:11px;line-height:16px;letter-spacing:1.6px;text-transform:uppercase;font-weight:650;color:#87979f;margin:27px 14px 10px}
 #nav h2:first-child {margin-top:14px}
 #nav a {color:#bac6cc;display:flex;align-items:center;gap:13px;border-radius:9px;padding:12px 14px;margin:3px 0;font-size:14px;font-weight:500;transition:background .15s,color .15s}
-#nav a:hover,.et-account a:hover,#navToggle:hover {background:#202d33;color:white}
+#nav a:hover,.et-account button:hover,#navToggle:hover {background:#202d33;color:white}
 #nav a[aria-current] {background:#1b3b39;color:var(--mint);font-weight:600}
 #nav .et-icon {width:19px;height:19px}
 #nav .et-icon:last-child:not(:first-child) {margin-left:auto;width:15px;opacity:.65}
@@ -31,7 +31,7 @@
 .et-account strong,.et-account small {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .et-account strong {font-weight:600;font-size:14px}
 .et-account small {color:var(--soft);font-size:12px}
-.et-account a,#navToggle {color:var(--soft);padding:10px;border-radius:8px}
+.et-account button,#navToggle {color:var(--soft);padding:10px;border-radius:8px}
 #workspace {flex:1;min-width:0}
 .et-wrap {margin:auto;width:min(1050px,100% - 2 * var(--pad))}
 .et-intro {position:relative;padding:40px 0 30px;isolation:isolate}
@@ -191,3 +191,5 @@
     .et-actions {grid-template-columns:1fr}
     #sendAjax {grid-row:1}
 }
+
+.et-account button {background:none;border:0;display:grid;place-items:center}

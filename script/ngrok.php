@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
   <link rel="stylesheet" href="../css/remodal.css">
   <script src="../js/sweetalert.js"></script>
   <script src="../js/functionNGRok.js"></script>

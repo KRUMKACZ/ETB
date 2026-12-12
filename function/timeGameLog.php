@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelGuard.php';
 $fileData = '../files/data.txt';
 $fileDataArray = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : []; // Вносим данный из файла в массив
 if (!isset($fileDataArray[7])) {

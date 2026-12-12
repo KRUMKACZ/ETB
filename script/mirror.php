@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../function/panelSession.php';
+etbSession();
 if (($_SESSION['authenticated'] ?? false) !== true) {
     header('Location: /login.php');
     exit;
@@ -53,7 +54,7 @@ try {
     $view = mirrorRender($html, $finalUrl, $endpoint, $links);
 
     // Не держим блокировку PHP-сессии во время запроса к Encounter.
-    session_start();
+    etbSession();
     if (($_SESSION['authenticated'] ?? false) !== true) {
         session_write_close();
         http_response_code(403);

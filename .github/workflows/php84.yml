@@ -24,6 +24,7 @@ jobs:
           php -d error_reporting=-1 tests/php84.php
           php -d error_reporting=-1 tests/monitor.php
           php -d error_reporting=-1 tests/mirror.php
+          php -d error_reporting=-1 tests/auth.php
   panel:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -35,11 +36,16 @@ jobs:
         run: |
           site=$(mktemp -d)
           cp -r css js image libraries template "$site/"
+          mkdir -p "$site/arrays" "$site/files/logFiles" "$site/function"
+          cp function/panel*.php "$site/function/"
+          cp index.php login.php logout.php "$site/"
+          printf 'demo:local-fixture-only\n' > "$site/arrays/credentials.txt"
           cp tests/panel.fixture "$site/panel.html"
           php -S 127.0.0.1:17809 -t "$site" > "$RUNNER_TEMP/etb-php.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
           curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:17809/panel.html >/dev/null
+          python3 tests/auth_http.py
           google-chrome --headless --disable-gpu --virtual-time-budget=6000 --dump-dom http://127.0.0.1:17809/panel.html > "$RUNNER_TEMP/panel-check.html"
           grep '<output' "$RUNNER_TEMP/panel-check.html"
           grep -q '>ETB_OK</output>' "$RUNNER_TEMP/panel-check.html"

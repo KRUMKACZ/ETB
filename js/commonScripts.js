@@ -43,7 +43,11 @@
         if (link.id === 'startGame') $.get('/function/timeGameLog.php');
         pending = $.ajax({url: link.href, dataType: 'html', cache: false})
             .done(html => content.html(html))
-            .fail((_, status) => {
+            .fail((xhr, status) => {
+                if (xhr.status === 401) {
+                    window.location.assign('/login.php');
+                    return;
+                }
                 if (status === 'abort') return;
                 content.text('Не удалось загрузить раздел. ');
                 $('<button type="button" class="et-retry">Повторить</button>')

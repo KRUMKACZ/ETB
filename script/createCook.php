@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelGuard.php';
 include_once __DIR__ . '/../config/brauserConfig.php';
 include_once __DIR__ . '/curl.php';
 $fileData      = __DIR__ . '/../files/data.txt';

@@ -15,5 +15,8 @@
 <div class="et-account">
     <span class="et-avatar">ET</span>
     <div><strong>EnTeleBot</strong><small><?= htmlspecialchars($_SERVER['SERVER_NAME'] ?? 'localhost', ENT_QUOTES, 'UTF-8') ?></small></div>
-    <a href="/logout.php" title="Выйти" aria-label="Выйти"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-logout"/></svg></a>
+    <form action="/logout.php" method="post">
+        <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?? '' ?>">
+        <button type="submit" title="Выйти" aria-label="Выйти"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-logout"/></svg></button>
+    </form>
 </div>

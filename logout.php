@@ -1,10 +1,14 @@
 <?php
-session_start();
-
-// Уничтожаем сессию
-session_unset();
+require_once __DIR__ . '/function/panelSession.php';
+etbSession();
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !etbCheckToken()) {
+    http_response_code(403);
+    exit;
+}
+$_SESSION = [];
+$cookie = session_get_cookie_params();
+unset($cookie['lifetime']);
+setcookie(session_name(), '', ['expires' => time() - 3600] + $cookie);
 session_destroy();
-
-// Перенаправляем на страницу входа
-header('Location: login.php');
-exit();
+header('Location: /login.php', true, 303);
+exit;

@@ -1,6 +1,7 @@
 <?php
+require_once __DIR__ . '/../../function/panelGuard.php';
     // Путь к файлу с логами
-    $logFile = '../../files/logFiles/auth_log.txt';
+    $logFile = __DIR__ . '/../../files/logFiles/auth_log.txt';
 
     // Проверка, существует ли файл с логами
     if (! file_exists($logFile)) {
@@ -16,7 +17,7 @@
     $logEntries = explode("\n", trim($logs));
 
     // Обратный порядок для отображения последних попыток авторизации в начале
-    // $logEntries = array_reverse($logEntries);
+    $logEntries = array_reverse($logEntries);
 ?>
 
 <!DOCTYPE html>

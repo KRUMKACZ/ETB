@@ -1,8 +1,12 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
 <div class="et-intro">
     <h1>Настройки игры</h1>
     <p>Подключите игру Encounter и укажите чаты Telegram.</p>
 </div>
 <form id="settingForm" method="post" action="/script/setting-form.php">
+    <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?? '' ?>">
     <section class="et-section" aria-labelledby="section0">
         <h2 id="section0"><span><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-pin"/></svg></span>Игра</h2>
         <div class="et-fields et-game">

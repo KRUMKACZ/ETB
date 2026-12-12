@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
 <!doctype html>
 <html lang="ru">
 <head>
@@ -10,13 +13,13 @@
     <link rel="stylesheet" href="/css/statistic.css">
     <link rel="stylesheet" href="/libraries/chartistJs/chartist.css">
     <link rel="stylesheet" href="/css/remodal.css">
-    <link rel="stylesheet" href="/css/common-style.css?v=404">
+    <link rel="stylesheet" href="/css/common-style.css?v=405">
     <script src="/js/jquery-3.7.1.min.js"></script>
     <script src="/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/js/sweetalert.js"></script>
     <script src="/js/post_header.js"></script>
-    <script defer src="/js/commonScripts.js?v=404"></script>
-    <script defer src="/js/setting.form.js?v=404"></script>
+    <script defer src="/js/commonScripts.js?v=405"></script>
+    <script defer src="/js/setting.form.js?v=405"></script>
 </head>
 <body class="et-panel">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -60,7 +63,7 @@
     </main>
     <footer id="copyright">
         <div class="et-wrap"><span>© 2016–<?= date('Y') ?> <a href="https://arena.en.cx/" target="_blank" rel="noopener noreferrer">ARENA.EN.CX <svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-arrow"/></svg></a></span>
-        <a id="versions" href="/template/define/news.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-book"/></svg> История версий <b>v4.0.4</b></a></div>
+        <a id="versions" href="/template/define/news.php"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-book"/></svg> История версий <b>v4.0.5</b></a></div>
     </footer>
 </div>
 </body>

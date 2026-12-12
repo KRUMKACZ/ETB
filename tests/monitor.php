@@ -13,7 +13,7 @@ try {
     foreach (['script', 'config', 'classes', 'function', 'files/logFiles/taskLog', 'files/logFiles/gamesLog'] as $dir) {
         mkdir($tmp . '/' . $dir, 0700, true);
     }
-    foreach (['script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
+    foreach (['function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
         'function/functionParser.php', 'function/statusGame.php', 'function/sectorsCount.php'] as $relative) {
         copy("$source/$relative", "$tmp/$relative");
     }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelGuard.php';
     set_time_limit(0);
 
     $phpPath = PHP_BINDIR . '/php';

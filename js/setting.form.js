@@ -64,6 +64,10 @@
         notify('Сохраняем…');
         try {
             const response = await fetch(form.action, { method: 'POST', body: data });
+            if (response.status === 401 || response.status === 403) {
+                window.location.assign('/login.php');
+                return;
+            }
             if (!response.ok) throw new Error();
             const result = await response.json();
             if (result.msg === 'SUCCESS') notify('Настройки сохранены');

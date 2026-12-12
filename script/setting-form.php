@@ -1,5 +1,11 @@
 <?php
+require_once __DIR__ . '/../function/panelGuard.php';
 
+if (!etbCheckToken()) {
+    http_response_code(403);
+    echo json_encode(['msg' => 'EXPIRED']);
+    return;
+}
 require_once __DIR__ . '/../arrays/keys.php';
 require_once __DIR__ . '/../classes/fWriteDb.class.php';
 

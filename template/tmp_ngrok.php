@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
 <div class="row">
     <div class="col-6">
         <form class="myform" name="myform" method="post" action="../script/ngrok.php">

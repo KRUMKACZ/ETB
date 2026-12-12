@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../function/panelGuard.php';
 require __DIR__ . '/fetcher.php';
 
 $config = require __DIR__ . '/config.php';

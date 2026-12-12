@@ -2,9 +2,10 @@
 <meta charset="utf-8">
 <title>ETB browser checks</title>
 <output id="report">Waiting</output>
-<iframe title="ETB" height="900" src="/template/tmp_index.php" style="border:0"></iframe>
+<iframe title="ETB" height="900" src="/login.php" style="border:0"></iframe>
 <script>
 const frame = document.querySelector('iframe');
+let signedIn = false;
 frame.onload = async () => {
     const report = document.getElementById('report');
     const doc = frame.contentDocument;
@@ -13,6 +14,25 @@ frame.onload = async () => {
         if (!ok) throw Error(name);
     }
     try {
+        if (!signedIn) {
+            signedIn = true;
+            check(get('#username') && get('#password'), 'login form');
+            for (const width of [320, 390, 768, 1366]) {
+                frame.width = width;
+                void frame.offsetWidth;
+                check(doc.documentElement.scrollWidth <= width, 'login overflow ' + width);
+                const box = get('.login').getBoundingClientRect();
+                check(box.width > 0 && box.right <= width && box.left >= 0, 'card ' + width);
+            }
+            get('#reveal').click();
+            check(get('#password').type === 'text', 'login reveal');
+            get('#reveal').click();
+            check(get('#password').type === 'password', 'login hide');
+            get('#username').value = 'demo';
+            get('#password').value = 'local-fixture-only';
+            get('form').requestSubmit();
+            return;
+        }
         check(get('#copyright').textContent.includes(new Date().getFullYear()), 'copyright');
         check(get('#nav a[href="/script/mirror.php"]').target === '_blank', 'mirror');
         check(get('#settingForm').elements.length >= 9, 'settings');
@@ -25,7 +45,7 @@ frame.onload = async () => {
             if (mobile) get('#navToggle').click();
             check(get('#nav').offsetWidth > 0, 'menu ' + width);
             if (mobile) get('#navToggle').click();
-            for (const el of doc.querySelectorAll('input, #sendAjax, #copyright')) {
+            for (const el of doc.querySelectorAll('input:not([type=hidden]), #sendAjax, #copyright')) {
                 const b = el.getBoundingClientRect();
                 check(b.width > 0 && b.left >= 0 && b.right <= width + .5, 'bounds ' + width);
             }

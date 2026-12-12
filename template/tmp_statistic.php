@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
     <script src="../libraries/chartistJs/chartist.min.js"></script>
     <script src="../libraries/chartistJs/plugin/chartist-plugin-pointlabels.js"></script>
 
