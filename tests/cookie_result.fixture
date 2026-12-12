@@ -1,0 +1,4 @@
+<?php
+require_once __DIR__ . '/function/panelGuard.php';
+$report = ['host' => 'demo.example', 'step' => 5, 'count' => 2, 'http' => [302, 200], 'error' => ''];
+require __DIR__ . '/template/cookieResult.php';

@@ -112,31 +112,15 @@ frame.onload = async () => {
         check(doc.querySelectorAll('#et-bins .et-bin').length === 12, 'distribution');
         bounds('statistics');
         get('a[href="/script/createCook.php"]').click();
-        await waitFor('.et-preview');
-        check(get('.et-preview').getAttribute('sandbox') === '', 'sandbox');
-        bounds('preview');
-        // Inspect only the synthetic HTML in an isolated test frame.
-        const sample = doc.createElement('iframe');
-        sample.setAttribute('sandbox', 'allow-same-origin');
-        sample.style.width = '280px';
-        sample.srcdoc = get('.et-preview').srcdoc;
-        await new Promise(resolve => {
-            sample.onload = resolve;
-            doc.body.append(sample);
-        });
-        const table = sample.contentDocument.querySelector('table');
-        check(table.getBoundingClientRect().right <= sample.clientWidth, 'preview table');
-        check(table.scrollWidth <= table.clientWidth + 1, 'preview text');
-        const center = sample.contentDocument.getElementById('tdContent');
-        for (const width of [280, 680, 720, 960, 1280]) {
-            sample.style.width = width + 'px';
-            void sample.offsetWidth;
-            const available = table.getBoundingClientRect().width;
-            check(available >= width - 48, 'preview layout ' + width);
-            check(center.getBoundingClientRect().width >= available * (width <= 680 ? .98 : .6),
-                'preview content width ' + width);
-            check(table.scrollWidth <= table.clientWidth + 1, 'preview overflow ' + width);
-        }
+        await waitFor('.et-session h2.is-bad');
+        check(get('.et-cookie-action') && !get('#content-ajax iframe'), 'cookie error');
+        bounds('cookie failure');
+        get('.et-cookie-action').requestSubmit();
+        await waitFor('.et-session h2.is-bad');
+        const result = await fetch('/result.php');
+        get('#content-ajax').innerHTML = await result.text();
+        check(get('.et-session h2.is-good') && get('.et-http code').textContent === '302 → 200', 'cookie result');
+        bounds('cookie success');
         report.textContent = 'ETB_OK';
     } catch (e) {
         report.textContent = 'ETB_FAIL ' + e.message + ' ' + e.stack.split('\n').slice(-1)[0];

@@ -1,28 +1,20 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
-include_once __DIR__ . '/../config/brauserConfig.php';
-include_once __DIR__ . '/curl.php';
-$fileData      = __DIR__ . '/../files/data.txt';
-$arrayFileData = is_readable($fileData) ? file($fileData, FILE_IGNORE_NEW_LINES) : [];
-if (! isset($arrayFileData[3])) {
-    return;
+require_once __DIR__ . '/../function/cookieSession.php';
+header('Cache-Control: no-store');
+header('Content-Type: text/html; charset=UTF-8');
+$report = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!etbCheckToken()) {
+        http_response_code(403);
+        exit('Сессия устарела. Обновите страницу панели.');
+    }
+    $config = __DIR__ . '/../config/brauserConfig.php';
+    if (is_readable($config)) {
+        require_once $config;
+    }
+    $settings = @file(__DIR__ . '/../files/data.txt', FILE_IGNORE_NEW_LINES);
+    $report = etbCreateSession($settings ?: [], __DIR__ . '/../files/cookies.txt',
+        static fn() => etbCookieClient(defined('HEADER_BRAUSER') ? HEADER_BRAUSER : ['Accept-Language: ru']));
 }
-$login    = $arrayFileData[0];
-$password = $arrayFileData[1];
-$aut      = "Login.aspx";
-
-$c = curl::app($arrayFileData[3])
-    ->set(CURLOPT_HEADER, 1)
-    ->set(CURLOPT_POST, 1)
-    ->set(CURLOPT_HTTPHEADER, HEADER_BRAUSER)
-    ->set(CURLOPT_POSTFIELDS, http_build_query([
-        'socialAssign' => 0, 'Login'               => $login, 'Password' => $password,
-        'EnButton1'    => 'Вход', 'ddlNetwork' => 1,
-    ]))
-    ->set(CURLOPT_RETURNTRANSFER, 1)
-    ->set(CURLOPT_FOLLOWLOCATION, 1)
-    ->set(CURLOPT_COOKIEJAR, __DIR__ . '/../files/cookies.txt')
-    ->set(CURLOPT_SSL_VERIFYPEER, true)
-    ->set(CURLOPT_SSL_VERIFYHOST, 2);
-$data = $c->request($aut);
-require __DIR__ . '/../template/cookiePreview.php';
+require __DIR__ . '/../template/cookieResult.php';

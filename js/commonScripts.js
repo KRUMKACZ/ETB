@@ -22,9 +22,9 @@
         if (!menu.contains(event.target) && !sections.contains(event.target)) openMenu(false);
     });
 
-    function show(link) {
+    function show(link, retry = false) {
         openMenu(false);
-        if (link.getAttribute('aria-current') && !content.find('.et-retry').length) return;
+        if (!retry && link.getAttribute('aria-current') && !content.find('.et-retry').length) return;
         pending?.abort();
         links.forEach(item => item.removeAttribute('aria-current'));
         link.setAttribute('aria-current', 'page');
@@ -41,10 +41,16 @@
         title.focus({preventScroll: true});
         content.text('Загрузка…');
         if (link.id === 'startGame') $.get('/function/timeGameLog.php');
-        pending = $.ajax({url: link.href, dataType: 'html', cache: false})
+        const options = {url: link.href, dataType: 'html', cache: false};
+        if (link.pathname === '/script/createCook.php') {
+            options.method = 'POST';
+            options.data = {csrf: document.querySelector('.et-account input[name="csrf"]').value};
+            content.text('Проверяем вход в Encounter и запись cookies…');
+        }
+        pending = $.ajax(options)
             .done(html => content.html(html))
             .fail((xhr, status) => {
-                if (xhr.status === 401) {
+                if (xhr.status === 401 || xhr.status === 403) {
                     window.location.assign('/login.php');
                     return;
                 }
@@ -54,6 +60,10 @@
                     .on('click', () => show(link)).appendTo(content);
             });
     }
+    content.on('submit', '.et-cookie-action', event => {
+        event.preventDefault();
+        show(document.querySelector('#nav a[href="/script/createCook.php"]'), true);
+    });
     links.forEach(link => link.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

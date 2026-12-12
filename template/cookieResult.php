@@ -1,0 +1,39 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+$escape = static fn($value) => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$ok = isset($report) && $report['step'] === 5;
+?>
+<section class="et-section et-tool et-session" aria-live="polite">
+    <?php if (isset($report)): ?>
+        <div class="et-session-top">
+            <h2 class="<?= $ok ? 'is-good' : 'is-bad' ?>"><?= $ok ? 'Сессия создана' : 'Сессия не обновлена' ?></h2>
+            <strong><?= $escape($report['host']) ?></strong>
+        </div>
+        <p><?= $ok ? 'Encounter подтвердил вход с сохранёнными cookies. Бот может использовать новую сессию.'
+            : $escape($report['error']) . ' Файл cookies.txt не изменён.' ?></p>
+        <ol>
+            <?php foreach (['Запрос входа', 'Получение cookies', 'Запись и чтение временного файла',
+                'Проверка входа с диска', 'Сохранение в files/cookies.txt'] as $i => $label):
+                $done = $i < $report['step'];
+                $failed = $i === $report['step']; ?>
+                <li><span><?= $label ?></span>
+                    <b class="<?= $done ? 'is-good' : ($failed ? 'is-bad' : '') ?>">
+                        <?= $done ? ($i === 1 ? 'Получено · ' . (int) $report['count'] : 'Готово') : ($failed ? 'Ошибка' : 'Пропущено') ?>
+                    </b>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+        <?php if ($report['http']): ?>
+            <div class="et-http">Ответы HTTP <code><?= implode(' → ', array_map('intval', $report['http'])) ?></code></div>
+        <?php endif; ?>
+    <?php else: ?>
+        <h2>Авторизация в Encounter</h2>
+        <p>Для создания сессии будут использованы сохранённые настройки игры.</p>
+    <?php endif; ?>
+    <?php if (!$ok): ?>
+        <form action="/script/createCook.php" method="post" class="et-cookie-action">
+            <input type="hidden" name="csrf" value="<?= $escape($_SESSION['csrf'] ?? '') ?>">
+            <button type="submit" class="send_buttom"><?= isset($report) ? 'Повторить' : 'Создать cookies' ?></button>
+        </form>
+    <?php endif; ?>
+</section>
