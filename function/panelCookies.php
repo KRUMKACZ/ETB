@@ -2,6 +2,15 @@
 declare(strict_types=1);
 require_once __DIR__.'/panelSettings.php';
 
+function etbEncounterTls(CurlHandle $client): void
+{
+    // Учитываем явно заданный администратором набор доверенных CA.
+    if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')
+        && trim((string) ini_get('curl.cainfo')) === '') {
+        curl_setopt($client, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+    }
+}
+
 function etbCookieKey(EtbDatabase $store): string
 {
     return hash_hkdf('sha256', etbEncounterKey($store, false), 32, 'EnTeleBot/Encounter/cookies/v1');
@@ -52,6 +61,7 @@ function etbLoadCookies(CurlHandle $client, string $url, ?int $revision = null):
         $plain = openssl_decrypt(substr($blob,28), 'aes-256-gcm', etbCookieKey($store),
             OPENSSL_RAW_DATA,substr($blob,0,12),substr($blob,12,16),$row['engine_url']."\n".$row['engine_login']);
         if (!$plain) return false;
+        etbEncounterTls($client);
         etbCookieLines($client,explode("\n",$plain));
         return (bool)curl_getinfo($client, CURLINFO_COOKIELIST);
     } catch (Throwable) {

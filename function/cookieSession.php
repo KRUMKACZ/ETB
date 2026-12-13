@@ -6,6 +6,7 @@ require_once __DIR__ . '/mirror.php';
 function etbCookieClient(array $headers): CurlHandle
 {
     $client = curl_init();
+    etbEncounterTls($client);
     curl_setopt_array($client, [
         CURLOPT_HTTPHEADER => $headers,
         CURLOPT_RETURNTRANSFER => true,

@@ -52,6 +52,19 @@ function mirrorGet($curl, string $url): array
     curl_setopt($curl, CURLOPT_URL, $url);
     $body = curl_exec($curl);
     if ($body === false) {
+        if (curl_errno($curl) === 60) {
+            $reason = strtolower(curl_error($curl));
+            $hint = match (true) {
+                str_contains($reason, 'expired') => 'Срок действия сертификата истёк. Проверьте дату компьютера и сертификат сервера.',
+                str_contains($reason, 'not yet valid') => 'Сертификат ещё не действует. Проверьте дату и время компьютера.',
+                str_contains($reason, 'does not match'), str_contains($reason, 'no alternative certificate'),
+                str_contains($reason, 'did not match') => 'Сертификат не соответствует домену. Проверьте адрес сервера игры.',
+                str_contains($reason, 'issuer'), str_contains($reason, 'self-signed'),
+                str_contains($reason, 'first certificate') => 'Не удалось построить цепочку доверия. Проверьте curl.cainfo в PHP сайта и цепочку сертификатов сервера.',
+                default => 'Проверьте домен, дату и доверенные сертификаты PHP сайта (curl.cainfo).',
+            };
+            throw new RuntimeException('cURL 60. Не удалось проверить сертификат Encounter. ' . $hint);
+        }
         throw new RuntimeException('Не удалось получить страницу Encounter. Код cURL ' . curl_errno($curl) . '.');
     }
     return [curl_getinfo($curl, CURLINFO_HTTP_CODE), curl_getinfo($curl, CURLINFO_REDIRECT_URL), $body];

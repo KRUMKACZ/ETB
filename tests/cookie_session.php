@@ -34,6 +34,13 @@ foreach (['good'=>5,'denied'=>0,'external'=>0,'missing'=>1,'logout'=>0,'bad'=>0,
         cookieAssert($read() === $saved);
     }
 }
+// Сертификат тестового сервера действителен только для localhost.
+$wrong = etbCreateSession(['engine_url'=>'https://127.0.0.1/']+$settings, static function () {
+    $client = etbCookieClient([]);
+    curl_setopt($client, CURLOPT_CONNECT_TO, ['127.0.0.1:443:127.0.0.1:18443']);
+    return $client;
+});
+cookieAssert($wrong['step'] === 0 && str_contains($wrong['error'], 'cURL 60') && $read() === $saved);
 $check = $factory();
 cookieAssert(etbLoadCookies($check,'https://localhost/'));
 curl_setopt($check,CURLOPT_URL,'https://localhost/');
