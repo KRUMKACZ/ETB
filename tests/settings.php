@@ -9,8 +9,19 @@ function checkSettings(bool $ok): void {
 try {
     $store = new EtbDatabase();
     checkSettings(etbCurrentSettings() === null);
-    $store->migrate(true);
-    $db = $store->connect();
+    // Обновление рабочей схемы 4 с проверкой сохранности существующих строк.
+    $db = $store->connect(true);
+    $db->exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, name TEXT, checksum TEXT)');
+    foreach (glob(__DIR__.'/../database/migrations/00[1-4]_*.sql') as $path) {
+        $sql = str_replace("\r\n", "\n", file_get_contents($path));
+        $db->exec($sql);
+        $db->prepare('INSERT INTO schema_migrations VALUES(?,?,?)')->execute([(int)basename($path),basename($path),hash('sha256',$sql)]);
+    }
+    $db->exec("PRAGMA user_version=4; INSERT INTO games(domain,engine_game_id) VALUES('demo',731)");
+    $store->migrate(false);
+    $store->check();
+    checkSettings($db->query('SELECT engine_game_id FROM games')->fetchColumn() === 731);
+    checkSettings(count(glob($dir.'/backups/*.sqlite')) === 1);
     $legacy = "$dir/database/legacy-data.txt";
     file_put_contents($legacy, "test\r\n secret value \r\nignored\r\nhttps://demo.en.cx/\r\n-1001234567890\r\n-102\r\nignored\r\n731\r\n0\r\n");
     etbImportSettings($store);

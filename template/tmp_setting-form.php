@@ -10,30 +10,26 @@ $settingValue = static fn(string $name, string $default = '') =>
     <p>Подключите игру Encounter и укажите чаты Telegram.</p>
 </div>
 <form id="settingForm" method="post" action="/script/setting-form.php">
-    <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?? '' require_once __DIR__ . '/../function/panelSettings.php';
-$current = etbCurrentSettings();
-$settingValue = static fn(string $name, string $default = '') =>
-    htmlspecialchars((string)($current[$name] ?? $default), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-?>">
+    <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?? '' ?>">
     <section class="et-section" aria-labelledby="section0">
         <h2 id="section0"><span><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-pin"/></svg></span>Игра</h2>
         <div class="et-fields et-game">
             <div class="et-field">
                 <label for="urlGame">Ссылка на игру</label>
                 <div class="et-control">
-                    <input id="urlGame" aria-describedby="urlHint" name="serverGame" type="url" maxlength="2048" spellcheck="false" value="<?= $settingValue('engine_url', 'https://demo.en.cx/') ?>"  placeholder="https://demo.en.cx/" autocomplete="off" required>
+                    <input id="urlGame" aria-describedby="urlHint" name="serverGame" type="url" maxlength="2048" spellcheck="false" value="<?= $settingValue('engine_url', 'https://demo.en.cx/') ?>" placeholder="https://demo.en.cx/" autocomplete="off" required>
                 </div>
             </div>
             <div class="et-field">
                 <label for="numberGame">Номер игры</label>
                 <div class="et-control">
-                    <input id="numberGame" name="nomberGame" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="<?= $settingValue('game_number') ?>"  placeholder="12345" autocomplete="off" required>
+                    <input id="numberGame" name="nomberGame" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="<?= $settingValue('game_number') ?>" placeholder="12345" autocomplete="off" required>
                 </div>
             </div>
             <div class="et-field">
                 <label for="nomberLevel">Стартовый уровень</label>
                 <div class="et-control">
-                    <input id="nomberLevel" name="nomberLevel" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="<?= $settingValue('initial_level', '0') ?>"  placeholder="0" autocomplete="off" required>
+                    <input id="nomberLevel" name="nomberLevel" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="<?= $settingValue('initial_level', '0') ?>" placeholder="0" autocomplete="off" required>
                 </div>
             </div>
         </div>
@@ -58,7 +54,7 @@ $settingValue = static fn(string $name, string $default = '') =>
             <div class="et-field">
                 <label for="teamId">ID команды</label>
                 <div class="et-control">
-                    <input id="teamId" name="teamId" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="<?= $settingValue('team_id', '0') ?>"  placeholder="Например, 123456" autocomplete="off" required>
+                    <input id="teamId" name="teamId" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="16" value="<?= $settingValue('team_id', '0') ?>" placeholder="Например, 123456" autocomplete="off" required>
                 </div>
             </div>
         </div>
@@ -69,13 +65,13 @@ $settingValue = static fn(string $name, string $default = '') =>
             <div class="et-field">
                 <label for="idСhat">ID полевого чата</label>
                 <div class="et-control">
-                    <input id="idСhat" name="idСhat" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="<?= $settingValue('game_chat_id') ?>"  placeholder="−100…" autocomplete="off" required>
+                    <input id="idСhat" name="idСhat" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="<?= $settingValue('game_chat_id') ?>" placeholder="−100…" autocomplete="off" required>
                 </div>
             </div>
             <div class="et-field">
                 <label for="idСhatCore">ID штабного чата</label>
                 <div class="et-control">
-                    <input id="idСhatCore" name="idСhatCore" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="<?= $settingValue('staff_chat_id') ?>"  placeholder="−100…" autocomplete="off" required>
+                    <input id="idСhatCore" name="idСhatCore" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="<?= $settingValue('staff_chat_id') ?>" placeholder="−100…" autocomplete="off" required>
                 </div>
             </div>
             <div class="et-field">
