@@ -137,6 +137,9 @@ final class EtbDatabase
         }
         $db->query('SELECT game_number,initial_level,revision,reset_pending FROM settings LIMIT 0');
         $db->query('SELECT id,username,password_hash,session_key FROM admin LIMIT 0');
+        $db->query('SELECT level_id,level_number,notified_event,pending_header FROM delivery_state LIMIT 0');
+        $db->query('SELECT kind,item_id FROM delivery_receipts LIMIT 0');
+        $db->query('SELECT game_number,task FROM task_log LIMIT 0');
         $db->query('SELECT import_key FROM auth_logs LIMIT 0');
         foreach (['settings','admin','auth_logs','games','game_sessions','levels','game_state',
                   'hints','events','telegram_updates','answers','telegram_outbox','statistics','monitoring_marks','statistics_imports','monitor_state','game_clock','monitor_pause'] as $table) {
@@ -175,6 +178,11 @@ final class EtbDatabase
             foreach ($steps as $id => [$name, $hash, $sql]) {
                 if ($id > $version) {
                     $db->exec($sql);
+                    if ($id === 7 && $version >= 5) {
+                        require_once __DIR__ . '/panelLegacyState.php';
+                        $copy = dirname($this->file) . '/legacy-state';
+                        etbMigrateDelivery($db, is_dir($copy) ? $copy : __DIR__ . '/../files');
+                    }
                     $db->prepare('INSERT INTO schema_migrations(version,name,checksum) VALUES(?,?,?)')->execute([$id,$name,$hash]);
                     $db->exec("PRAGMA user_version=$id");
                 }

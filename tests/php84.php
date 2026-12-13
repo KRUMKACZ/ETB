@@ -35,25 +35,13 @@ require_once $root . '/config/telegramConfig.example.php';
 require_once $root . '/function/command.php';
 verify(BOT_TOKEN === 'mock-test-token');
 verify(API_URL === 'https://api.telegram.org/botmock-test-token/');
-verify(in_array('/help@newentelebot', commands(), true));
+verify(in_array(etbCommandText('/help@newentelebot'), commands(), true));
 foreach (glob($root . '/classes/*.php') as $path) {
     require_once $path;
 }
 require_once $root . '/function/statistics.php';
 require_once $root . '/function/sectorsCount.php';
 require_once $root . '/function/sectorsOpenCount.php';
-require_once $root . '/script/curl.php';
-
-foreach (['https://example.invalid', 'https://example.invalid/'] as $host) {
-    $client = curl::app($host);
-    $makeUrl = new ReflectionMethod($client, 'make_url');
-    if (PHP_VERSION_ID < 80100) {
-        $makeUrl->setAccessible(true);
-    }
-    foreach (['Login.aspx', '/Login.aspx', '//Login.aspx'] as $path) {
-        verify($makeUrl->invoke($client, $path) === 'https://example.invalid/Login.aspx');
-    }
-}
 
 $alphabet = new alfabet(1);
 $alphabet->numAlf('1 0 34');
@@ -93,25 +81,6 @@ verify(etbMonitoringDuration($times) === 34);
 verify(etbMonitoringDuration(array_slice($times, 0, 3)) === null);
 verify(etbMonitoringDuration(array_reverse($times)) === null);
 verify(etbMonitoringDuration(['invalid', $times[1]]) === null);
-$file = tempnam(sys_get_temp_dir(), 'ETB');
-try {
-    $writer = new fWriteDb($file);
-    $writer->write('abc');
-    new fWriteDb($file);
-    verify(file_get_contents($file) === 'abc');
-    $writer->writeArray([' foo ', 'bar']);
-    $reader = new fReadFile($file);
-    $reader->read();
-    verify($reader->fReadResult === "foo\r\nbar\r\n");
-    (new writeLogFile($file))->write('end');
-    verify(str_ends_with(file_get_contents($file), "end\n"));
-    $client = curl::app('file://');
-    if (in_array('file', curl_version()['protocols'], true) && DIRECTORY_SEPARATOR === '/') {
-        verify($client->request($file)['html'] === file_get_contents($file));
-    }
-} finally {
-    unlink($file);
-}
 ob_start();
 include "$root/template/define/sidebar.php";
 $sidebar = ob_get_clean();

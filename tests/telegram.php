@@ -54,4 +54,11 @@ expectBot(str_contains(telegramPost('/cesar abc'), 'BCD'));
 foreach (['/codesendOn', '/codesendOff', '/codesendBonus', '/opensectors', '/inv 27', '/code'] as $private) {
     expectBot(telegramPost($private) === '');
 }
+require_once __DIR__ . '/../function/panelSettings.php';
+foreach (['on','bonus','off'] as $mode) {
+    expectBot(telegramPost('/codesend'.$mode.'@demobot', -101, 'group') !== '');
+    expectBot(etbCurrentSettings()['code_mode'] === $mode);
+    expectBot(telegramPost('/codesendon', -999, 'group') === '');
+    expectBot(etbCurrentSettings()['code_mode'] === $mode);
+}
 echo "Telegram commands and webhook OK\n";

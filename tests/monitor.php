@@ -11,10 +11,10 @@ $tmp = sys_get_temp_dir() . '/etb-' . bin2hex(random_bytes(8));
 mkdir($tmp, 0700);
 putenv('ETB_DATA_DIR=' . $tmp . '-storage');
 try {
-    foreach (['database/migrations','script', 'config', 'classes', 'function', 'files/logFiles/taskLog', 'files/logFiles/gamesLog'] as $dir) {
+    foreach (['database/migrations','script', 'config', 'classes', 'function', 'files/logFiles/gamesLog'] as $dir) {
         mkdir($tmp . '/' . $dir, 0700, true);
     }
-    foreach (['function/panelSettings.php','function/panelMonitor.php', 'function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
+    foreach (['function/panelDelivery.php','function/panelSettings.php','function/panelMonitor.php', 'function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
         'config/db_config.example.php', 'function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
         'function/functionParser.php', 'function/statusGame.php', 'function/sectorsCount.php'] as $relative) {
         copy("$source/$relative", "$tmp/$relative");
@@ -43,6 +43,9 @@ try {
         || !str_contains($sent[4], 'test-hint')) {
         throw new RuntimeException('Unexpected delivery order');
     }
+    if (glob("$tmp/files/*.txt") || $monitorDb->query('SELECT count(*) FROM task_log')->fetchColumn() !== 1) {
+        throw new RuntimeException('Unexpected file or duplicate task');
+    }
     echo "Monitor OK: 7 ticks, retry, transition, author, hint, end\n";
 } finally {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmp, FilesystemIterator::SKIP_DOTS),
@@ -50,7 +53,7 @@ try {
         $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
     }
     rmdir($tmp);
-    unset($monitorDb);
+    unset($monitorDb,$delivery);
     foreach (glob($tmp.'-storage/*') as $sub) {
         foreach (glob($sub.'/*') as $file) unlink($file);
         rmdir($sub);

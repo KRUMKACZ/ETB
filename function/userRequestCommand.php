@@ -1,45 +1,27 @@
 <?php
 
-/*
-help - Список доступных команд
-opensectors - Показать незакрытые сектора
-codesendon - отправка кодов в основное поле
-codesendbonus - отправка кодов в бонусное поле
-codesendoff - выключить отправку кодов из чата
- */
-
-function userRequestCommand($text, $chatId)
+function userRequestCommand($text, $chatId, int $revision = 0)
 {
 
     global $newUser, $exitUser, $jsonObj, $replyToMessageId;
-    $config = __DIR__ . '/../files/config.txt';
-
     $cipher = array();
     $cipher[] = 'http://fotohost.by/images/2017/07/27/morze_code.jpg';
     $cipher[] = 'http://fotohost.by/images/2017/07/27/braille.jpg';
     $cipher[] = 'http://fotohost.by/images/2017/07/27/tableMendeleev.jpg';
 
-/////////////////////////////////////////////////////////////////////////////
-    // Создаем массив параметров для передачи в чат
     $data = array();
     $data['chat_id'] = $chatId;
     $data['parse_mode'] = 'HTML';
 
-// Создаем массив параметров для передачи в чат
-    /////////////////////////////////////////////////////////////////////////////
 
     switch ($text) {
 
         case '/start': // Запуск бота (в разработке) работате по умолчанию
-        case '/start@' . NAME_BOT:
             $data['text'] = 'Бот может быть включен только администратором!';
-            // sendInChatLocation($chatId);
             requestToTelegram($data);
             break;
 
         case '/info': // Информация по игре
-        case '/info@' . NAME_BOT:
-            /*$data['text'] = '⚠️ Всем привет! Информация по игре отсутствует';*/
             $data = array(
                 'chat_id' => $chatId,
                 'message_thread_id' => 215, // Параметр для отдельной ветки чата
@@ -49,7 +31,6 @@ function userRequestCommand($text, $chatId)
             break;
 
         case '/help': // Помощь
-        case '/help@' . NAME_BOT:
             $data['text'] = "<b>Доступные команды:</b>
     /start - запуск бота /Отключено/
     /info - информация по игре /Отключено/
@@ -101,13 +82,11 @@ function userRequestCommand($text, $chatId)
             break;
 
         case '/chatid': // Возвтращение ID чата
-        case '/chatid@' . NAME_BOT:
             $data['text'] = $chatId;
             requestToTelegram($data);
             break;
 
         case '/abc':
-        case '/abc@' . NAME_BOT:
             $data['text'] = '<pre>
 А - 1   Й - 11   У - 21   Э - 31
 Б - 2   К - 12   Ф - 22   Ю - 32
@@ -135,31 +114,26 @@ J - 10  T - 20
             break;
 
         case '/morse':
-        case '/morse@' . NAME_BOT:
             $data['photo'] = $cipher[0];
             requestToTelegram($data, 'sendPhoto');
             break;
 
         case '/braille':
-        case '/braille@' . NAME_BOT:
             $data['photo'] = $cipher[1];
             requestToTelegram($data, 'sendPhoto');
             break;
 
         case '/mendeleev':
-        case '/mendeleev@' . NAME_BOT:
             $data['photo'] = $cipher[2];
             requestToTelegram($data, 'sendPhoto');
             break;
 
         case '/gdoc':
-        case '/gdoc@' . NAME_BOT:
             $data['text'] = 'Гуглдок отсутствует';
             requestToTelegram($data);
             break;
 
         case '/avatar':
-        case '/avatar@' . NAME_BOT:
             $avatarAvatar = array(
                 'Драйвер [1]' => 'http://fotohost.by/images/2017/06/10/1010e8.jpg',
                 'Штурман [2]' => 'http://fotohost.by/images/2017/06/10/2.2.jpg',
@@ -179,37 +153,18 @@ J - 10  T - 20
             break;
 
         case '/codesendon':
-        case '/codesendon@' . NAME_BOT:
-            $command = "on";
-            $fileWriteСonfig = new fWriteDb($config);
-            $fileWriteСonfig->write($command);
-
-            $data['text'] = '⚠️ <b>ВКЛЮЧЕНА</b> отправка в <b>ОСНОВНОЕ</b> поле!';
-            requestToTelegram($data);
-            break;
-
         case '/codesendbonus':
-        case '/codesendbonus@' . NAME_BOT:
-            $command = "bonus";
-            $fileWriteСonfig = new fWriteDb($config);
-            $fileWriteСonfig->write($command);
-
-            $data['text'] = '✳️ <b>ВКЛЮЧЕНА</b> отправка в <b>БОНУСНОЕ</b> поле!';
-            requestToTelegram($data);
-            break;
-
         case '/codesendoff':
-        case '/codesendoff@' . NAME_BOT:
-            $command = "off";
-            $fileWriteСonfig = new fWriteDb($config);
-            $fileWriteСonfig->write($command);
-
-            $data['text'] = '❌ Отправка кодов из чата <b>ВЫКЛЮЧЕНА</b>!';
+            $mode = substr($text, strlen('/codesend'));
+            $data['text'] = etbSetCodeMode($revision, $mode) ? match ($mode) {
+                'on' => '⚠️ <b>ВКЛЮЧЕНА</b> отправка в <b>ОСНОВНОЕ</b> поле!',
+                'bonus' => '✳️ <b>ВКЛЮЧЕНА</b> отправка в <b>БОНУСНОЕ</b> поле!',
+                'off' => '❌ Отправка кодов из чата <b>ВЫКЛЮЧЕНА</b>!',
+            } : 'Не удалось сохранить режим. Проверьте SQLite и настройки игры.';
             requestToTelegram($data);
             break;
 
         case '/opensectors':
-        case '/opensectors@' . NAME_BOT:
             $data['text'] = sectorsOpenCount($jsonObj);
             requestToTelegram($data);
             break;

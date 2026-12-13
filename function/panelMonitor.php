@@ -1,23 +1,31 @@
 <?php
+require_once __DIR__ . '/panelDelivery.php';
 require_once __DIR__ . '/panelSettings.php';
 require_once __DIR__ . '/panelStatistics.php';
 
 function etbMonitorDb(): ?PDO
 {
     $db = etbStatsDb();
-    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 5 ? $db : null;
+    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 7 ? $db : null;
 }
 
-function etbPrepareGame(PDO $db, array $settings, string $files): void
+function etbPrepareGame(PDO $db, array $settings): EtbDelivery
 {
-    // Только под monitor.lock. Повторяем сброс при сбое до первого опроса новой игры.
-    if (!$settings['reset_pending']) return;
-    foreach (['level.txt'=>$settings['initial_level'], 'messageId.txt'=>0, 'hints.txt'=>0] as $name=>$value) {
-        if (file_put_contents($files.$name, (string)$value, LOCK_EX) !== strlen((string)$value)) {
-            throw new RuntimeException('Ошибка подготовки состояния игры.');
+    if ($settings['reset_pending']) {
+        $db->beginTransaction();
+        try {
+            $q = $db->prepare('UPDATE settings SET reset_pending=0 WHERE id=1 AND revision=? AND reset_pending=1');
+            $q->execute([$settings['revision']]);
+            if ($q->rowCount() !== 1) throw new RuntimeException('Настройки изменились.');
+            $db->exec('DELETE FROM delivery_receipts');
+            $db->prepare('UPDATE delivery_state SET level_number=?,level_id=NULL,notified_event=NULL,
+                pending_header=NULL,legacy_hint=0,legacy_message=0 WHERE id=1')->execute([$settings['initial_level']]);
+            $db->commit();
+        } finally {
+            if ($db->inTransaction()) $db->rollBack();
         }
     }
-    $db->prepare('UPDATE settings SET reset_pending=0 WHERE id=1 AND revision=?')->execute([$settings['revision']]);
+    return new EtbDelivery($db, $settings['revision']);
 }
 
 function etbRunnerActive(): bool

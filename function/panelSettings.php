@@ -5,7 +5,7 @@ require_once __DIR__ . '/panelDatabase.php';
 function etbSettings(PDO $db): ?array
 {
     $row = $db->query('SELECT engine_url,engine_login,game_number,initial_level,team_id,
-        game_chat_id,staff_chat_id,revision,reset_pending FROM settings WHERE id=1 AND revision>0')->fetch(PDO::FETCH_ASSOC);
+        game_chat_id,staff_chat_id,revision,reset_pending,code_mode FROM settings WHERE id=1 AND revision>0')->fetch(PDO::FETCH_ASSOC);
     if (!$row) return null;
     $row['game_url'] = $row['engine_url'] . 'gameengines/encounter/play/' . $row['game_number'];
     $row['json_url'] = $row['game_url'] . '?json=1';
@@ -121,4 +121,20 @@ function etbImportSettings(EtbDatabase $store): void
         'idСhat'=>$lines[4], 'idСhatCore'=>$lines[5], 'nomberGame'=>$lines[7],
         'teamId'=>$lines[8], 'nomberLevel'=>'0',
     ], true);
+}
+
+function etbSetCodeMode(int $revision, string $mode): bool
+{
+    if (!in_array($mode, ['on','bonus','off'], true)) return false;
+    try {
+        $db = (new EtbDatabase())->connect();
+        if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 7) return false;
+        $q = $db->prepare('UPDATE settings SET code_mode=?,updated_at=CURRENT_TIMESTAMP
+            WHERE id=1 AND revision=? AND revision>0');
+        $q->execute([$mode,$revision]);
+        return $q->rowCount() === 1;
+    } catch (Throwable) {
+        error_log('ETB: не удалось сохранить режим отправки кодов.');
+        return false;
+    }
 }

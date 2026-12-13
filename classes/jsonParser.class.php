@@ -11,11 +11,6 @@ class jsonParser
     public $timeout; // Время на уровень
     public $task; // Задание
 
-    public $ownerLogin; // Имя автора
-    public $messageId; // ID cообщения автора
-    public $messageText; // Сообщение автора
-
-    public $countHints; // Кол-во подсказок в уровне
     public $hasAnswerBlockRule; // Блокировка движка
 
     public $formatText; // Отформатированный текст задания
@@ -53,9 +48,8 @@ class jsonParser
         $this->task = $task->TaskTextFormatted ?? $task->TaskText ?? null;
     }
 
-    public function jsonHelps($linkFileHelp, $chatId)
+    public function jsonHelps(EtbDelivery $delivery, $chatId)
     {
-        $last = is_file($linkFileHelp) ? (int) file_get_contents($linkFileHelp) : 0;
         $hints = [];
         foreach ((array) ($this->json->Level->Helps ?? []) as $hint) {
             if (isset($hint->Number) && is_string($hint->HelpText ?? null) && trim($hint->HelpText) !== '') {
@@ -64,25 +58,22 @@ class jsonParser
         }
         ksort($hints, SORT_NUMERIC);
         foreach ($hints as $number => $body) {
-            if ($number <= $last) {
+            if ($delivery->sent('hint', $number)) {
                 continue;
             }
             $this->formatText($body);
             if (!sendInChat($chatId, "🚑 <b>#Подсказка $number</b>\n" . $this->formatText)) {
                 break;
             }
-            if (file_put_contents($linkFileHelp, (string) $number, LOCK_EX) === false) {
-                break;
-            }
+            $delivery->confirm('hint', $number);
             if (!empty($this->coordinates[0])) {
                 sendInChat($chatId, $this->coordinates[0]);
             }
         }
     }
 
-    public function messagesAdmin($path, $chatId)
+    public function messagesAdmin(EtbDelivery $delivery, $chatId)
     {
-        $last = is_file($path) ? (int) file_get_contents($path) : 0;
         $messages = [];
         foreach ((array) ($this->json->Level->Messages ?? []) as $message) {
             if (isset($message->MessageId) && is_string($message->MessageText ?? null)) {
@@ -91,7 +82,7 @@ class jsonParser
         }
         ksort($messages, SORT_NUMERIC);
         foreach ($messages as $id => $message) {
-            if ($id <= $last) {
+            if ($delivery->sent('message', $id)) {
                 continue;
             }
             $owner = htmlspecialchars($message->OwnerLogin ?? 'Автор', ENT_QUOTES, 'UTF-8');
@@ -99,9 +90,7 @@ class jsonParser
             if (!sendInChat($chatId, "💬 <b>Сообщение автора</b>\n<b>$owner:</b> " . $this->formatText)) {
                 break;
             }
-            if (file_put_contents($path, (string) $id, LOCK_EX) === false) {
-                break;
-            }
+            $delivery->confirm('message', $id);
         }
     }
 

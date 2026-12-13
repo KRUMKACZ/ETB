@@ -38,10 +38,10 @@ try {
         echo 'Обновите схему SQLite и сохраните настройки игры.';
         return;
     }
-    $monitorGame = $numberGame = (string)$gameSettings['game_number'];
-    if (etbPaused($monitorDb, $monitorGame)) return;
+    $numberGame = (string)$gameSettings['game_number'];
+    if (etbPaused($monitorDb, $numberGame)) return;
     if (PHP_SAPI !== 'cli' && etbRunnerActive()) return;
-    etbPrepareGame($monitorDb, $gameSettings, $files);
+    $delivery = etbPrepareGame($monitorDb, $gameSettings);
     $jsonObj = new jsonParser($gameSettings['json_url']);
     if ((etbSettings($monitorDb)['revision'] ?? null) !== $gameSettings['revision']) return;
     $jsonObj->jsonDecode();
@@ -51,42 +51,39 @@ try {
         echo 'Нет корректного ответа Encounter или настроек игры.';
         return;
     }
-    $statusPath = $files . 'statusGameEvent.txt';
-    $previous = is_file($statusPath) ? (int) file_get_contents($statusPath) : null;
+    $previous = $delivery->event();
     $event = $state === 0 ? 'Игра в активном состоянии' : statusGame($state);
-    if ($monitorDb && $monitorGame === (string)$numberGame && $monitorGame !== '') {
-        try {
-            $activeLevel = $state === 0 ? ($jsonObj->json->Level ?? null) : null;
-            etbMonitorSnapshot($monitorDb, $monitorGame, [
-                'state'=>$state, 'event'=>strip_tags((string)$event),
-                'level'=>$activeLevel->Number ?? null, 'title'=>$activeLevel->Name ?? null,
-                'timeout'=>$activeLevel ? ($jsonObj->timeout ?? null) : null,
-                'remaining'=>$activeLevel->SectorsLeftToClose ?? null,
-                'required'=>$activeLevel->RequiredSectorsCount ?? null,
-                'latency'=>round((hrtime(true)-$start)/1e6)
-            ], PHP_SAPI === 'cli' ? 'runner' : 'browser');
-        } catch (Throwable $e) {
-            error_log('ETB: не удалось обновить состояние мониторинга.');
-        }
+    try {
+        $activeLevel = $state === 0 ? ($jsonObj->json->Level ?? null) : null;
+        etbMonitorSnapshot($monitorDb, $numberGame, [
+            'state'=>$state, 'event'=>strip_tags((string)$event),
+            'level'=>$activeLevel->Number ?? null, 'title'=>$activeLevel->Name ?? null,
+            'timeout'=>$activeLevel ? ($jsonObj->timeout ?? null) : null,
+            'remaining'=>$activeLevel->SectorsLeftToClose ?? null,
+            'required'=>$activeLevel->RequiredSectorsCount ?? null,
+            'latency'=>round((hrtime(true)-$start)/1e6)
+        ], PHP_SAPI === 'cli' ? 'runner' : 'browser');
+    } catch (Throwable $e) {
+        error_log('ETB: не удалось обновить состояние мониторинга.');
     }
     if (etbFinished($state)) {
         if (!etbFinished($previous) && sendInChat($chatId, 'GAME END')) {
-            file_put_contents($statusPath, (string) $state, LOCK_EX);
+            $delivery->notify($state);
         }
     } elseif ($state === 5) {
         if ($previous !== 5) {
-            file_put_contents($statusPath, '5', LOCK_EX);
+            $delivery->notify(5);
         }
     } elseif ($state === 0) {
         $level = $jsonObj->json->Level ?? null;
-        if (!isset($level->LevelId, $level->Number) || $level->Number === ''
+        if (!is_int($level->LevelId ?? null) || $level->LevelId <= 0 || !is_scalar($level->Number ?? null) || trim((string)$level->Number) === ''
             || !empty($level->IsPassed) || !empty($level->Dismissed)) {
             echo 'Ожидание актуального уровня.';
             return;
         }
         if ($previous !== 0 && ((!etbFinished($previous) && $previous !== 5)
             || sendInChat($chatId, 'GAME START'))) {
-            file_put_contents($statusPath, '0', LOCK_EX);
+            $delivery->notify(0);
         }
         $levelNumber = $jsonObj->LevelNumber;
         $sectorsCount = '—';
@@ -97,11 +94,7 @@ try {
         if (is_array($level->Sectors ?? null) && isset($level->RequiredSectorsCount, $level->SectorsLeftToClose)) {
             $sectorsCount = sectorsCount($jsonObj->json);
         }
-        $levelPath = $files . 'level.txt';
-        $hintPath = $files . 'hints.txt';
-        $messagePath = $files . 'messageId.txt';
-        $lastLevel = is_file($levelPath) ? trim(file_get_contents($levelPath)) : '';
-        if ((string) $levelNumber !== $lastLevel) {
+        if ($delivery->needsTask($level->LevelId, (string)$levelNumber)) {
             if (!is_string($jsonObj->task)) {
                 echo 'Ожидание текста задания.';
                 return;
@@ -113,22 +106,15 @@ try {
             }
             $task = $jsonObj->formatText;
             // При сбое второго сообщения повторяем только текст задания.
-            $headerPath = $files . 'pendingHeader.txt';
             $headerKey = hash('sha256', $numberGame . '/' . $chatId . '/' . $level->LevelId . '/' . $levelNumber);
-            if (!is_file($headerPath) || file_get_contents($headerPath) !== $headerKey) {
-                if (!sendInChat($chatId, $header)
-                    || file_put_contents($headerPath, $headerKey, LOCK_EX) === false) {
-                    return;
-                }
+            if (!$delivery->headerSent($headerKey)) {
+                if (!sendInChat($chatId, $header)) return;
+                $delivery->confirmHeader($headerKey);
             }
             if (!sendInChat($chatId, "📜 <b>Задание:</b>\n$task")) {
                 return;
             }
-            if (file_put_contents($hintPath, '0', LOCK_EX) === false
-                || file_put_contents($levelPath, (string) $levelNumber, LOCK_EX) === false) {
-                return;
-            }
-            file_put_contents($headerPath, '', LOCK_EX);
+            $delivery->confirmTask($level->LevelId, (string)$levelNumber, $task);
             if ($jsonObj->countURLimage > 1) {
                 foreach (array_slice($jsonObj->urlImage[1], 0, 5) as $imageUrl) {
                     sendPhotoInChat($chatId, $imageUrl);
@@ -138,11 +124,9 @@ try {
                 sendInChatCoordinates($chatId, $jsonObj->coordinates);
                 sendInChatMarkDown($chatId, $jsonObj->coordinates[0]);
             }
-            file_put_contents($files . 'issueLevels.txt', date('Y-m-d H:i:s') . " Выдача задания: уровень $levelNumber\n", FILE_APPEND | LOCK_EX);
-            file_put_contents($files . "logFiles/taskLog/game_$numberGame.txt", "Уровень $levelNumber\n📜 Задание: $task\n", FILE_APPEND | LOCK_EX);
         }
-        $jsonObj->messagesAdmin($messagePath, $chatId);
-        $jsonObj->jsonHelps($hintPath, $chatId);
+        $jsonObj->messagesAdmin($delivery, $chatId);
+        $jsonObj->jsonHelps($delivery, $chatId);
     }
     $elapsed = (hrtime(true) - $start) / 1e9;
     etbRecordStat((string)$numberGame, $elapsed);

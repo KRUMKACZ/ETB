@@ -22,6 +22,9 @@ jobs:
           find . -name '*.php' -type f -print0 | xargs -0 -n1 php -d error_reporting=-1 -l
           if grep -RIlE --include='*.php' '(^|[^a-zA-Z_-])data[.]txt|fileDataArray|arrayFileData' .; then exit 1; fi
           if grep -RIlE --include='*.php' 'dataKeyBot|arrays/keys[.]php|keyBot' .; then exit 1; fi
+          if grep -RIlE --include='*.php' --exclude='panelLegacyState.php' '(level|hints|messageId|pendingHeader|statusGameEvent|issueLevels|config)[.]txt|fWriteDb|fReadFile|writeLogFile' classes script function template bin codesend.php; then exit 1; fi
+          if grep -RIlE --include='*.js' --include='*.php' '(autorise_parser|script/curl|sendHintInChat|requestToTelegramSendPhoto|sendAdressCoordinates|locator)[.]php' classes script function template js; then exit 1; fi
+          php -d error_reporting=-1 tests/delivery.php
           php -d error_reporting=-1 tests/settings.php
           php -d error_reporting=-1 tests/game_rules.php
           php -d error_reporting=-1 tests/php84.php

@@ -113,7 +113,7 @@ if ($chatId == -4075794597) { // Отправка информационного
             return;
         }
     }
-    userRequestCommand($text, $chatId);
+    userRequestCommand($text, $chatId, $gameSettings['revision']);
 } elseif ($commMessege[0] == 'loc') { // Определение координат локации по адресу
     $adress = ltrim($text, "/loc");
     $coordLocation->getСoordinates($adress); // Отправляем адрес классу обработки
@@ -149,8 +149,7 @@ if ($chatId == -4075794597) { // Отправка информационного
         requestToTelegram($data);
     }
 } else {
-    $modePath = __DIR__ . '/files/config.txt';
-    $mode = is_readable($modePath) ? trim((string) file_get_contents($modePath)) : 'off';
+    $mode = $gameSettings['code_mode'];
     $bonus = $mode === 'bonus';
     $code = etbCode($textAttention, $replyToMessage);
     if ($code === null || (!$bonus && $mode !== 'on')
@@ -159,7 +158,8 @@ if ($chatId == -4075794597) { // Отправка информационного
     }
     $parser = new jsonParser($gameSettings['json_url']);
     // Настройки могли измениться, пока поступало сообщение.
-    if ((etbCurrentSettings()['revision'] ?? null) !== $gameSettings['revision']) {
+    $current = etbCurrentSettings();
+    if (!$current || $current['revision'] !== $gameSettings['revision'] || $current['code_mode'] !== $mode) {
         return;
     }
     $jsonObj = $parser->json;
