@@ -65,7 +65,7 @@ frame.onload = async () => {
         get('#password').value = 'demo';
         get('#idСhat').value = '-101';
         get('#idСhatCore').value = '-102';
-        get('#keyBot').value = 'demo';
+        check(!get('#keyBot'), 'no legacy key');
         get('.et-reveal').click();
         check(get('#password').type === 'text', 'reveal');
         const originalFetch = frame.contentWindow.fetch;
@@ -183,7 +183,7 @@ frame.onload = async () => {
         await waitFor('#et-bins .et-bin');
         check(get('#et-count').textContent === '4', 'database count');
         const payload = new FormData(form);
-        for (const [k,v] of Object.entries({login:'demo',password:'only-in-db',keyBot:'demo',nomberGame:'731',idСhat:'-101',idСhatCore:'-102'})) payload.set(k,v);
+        for (const [k,v] of Object.entries({login:'demo',password:'only-in-db',nomberGame:'731',idСhat:'-101',idСhatCore:'-102'})) payload.set(k,v);
         const saved = await fetch(form.action, {method:'POST', body:payload});
         check((await saved.json()).msg === 'SUCCESS', 'SQLite form save');
         const page = await (await fetch('/index.php')).text();

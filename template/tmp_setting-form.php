@@ -61,7 +61,7 @@ $settingValue = static fn(string $name, string $default = '') =>
     </section>
     <section class="et-section" aria-labelledby="section2">
         <h2 id="section2"><span><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-send"/></svg></span>Telegram</h2>
-        <div class="et-fields">
+        <div class="et-fields et-chats">
             <div class="et-field">
                 <label for="idСhat">ID полевого чата</label>
                 <div class="et-control">
@@ -72,13 +72,6 @@ $settingValue = static fn(string $name, string $default = '') =>
                 <label for="idСhatCore">ID штабного чата</label>
                 <div class="et-control">
                     <input id="idСhatCore" name="idСhatCore" type="text" pattern="-?[0-9]+" maxlength="20" spellcheck="false" title="Целое число, например -1001234567890" value="<?= $settingValue('staff_chat_id') ?>" placeholder="−100…" autocomplete="off" required>
-                </div>
-            </div>
-            <div class="et-field">
-                <label for="keyBot">Ключ доступа</label>
-                <div class="et-control has-eye">
-                    <input id="keyBot" name="keyBot" type="password" value="" placeholder="Введите ключ бота" autocomplete="off" required>
-                    <button type="button" class="et-reveal" aria-label="Показать ключ" aria-controls="keyBot" aria-pressed="false"><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-eye"/></svg><svg aria-hidden="true" class="et-icon" viewBox="0 0 24 24"><use href="#et-hide"/></svg></button>
                 </div>
             </div>
         </div>

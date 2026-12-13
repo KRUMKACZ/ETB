@@ -25,6 +25,7 @@ def token(page):
 
 request("GET", "/index.php", expected=303)
 request("GET", "/template/define/aut_logs.php", expected=401)
+request("POST", "/script/setting-form.php", {}, 401)
 form = token(request("GET", "/login.php"))
 credentials = {"username": "demo", "password": "local-fixture-only"}
 request("POST", "/login.php", credentials, 403)
@@ -36,6 +37,8 @@ request("POST", "/login.php", credentials, 303)
 assert cookie and cookie != before
 page = request("GET", "/index.php")
 assert "settingForm" in page
+request("GET", "/script/setting-form.php", expected=405)
+request("POST", "/script/setting-form.php", {"csrf":form}, 403)
 audit = request("GET", "/template/define/aut_logs.php")
 assert "127.0.0.1" in audit and "203.0.113.1" not in audit
 assert "Firefox · Windows" in audit and "demo" in audit

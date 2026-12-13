@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/function/panelRuntime.php';
 require_once __DIR__ . '/function/panelVersion.php';
 require_once __DIR__ . '/function/panelSession.php';
 require_once __DIR__ . '/function/panelAuth.php';
@@ -11,7 +12,7 @@ if (($_SESSION['authenticated'] ?? false) === true) {
     header('Location: /index.php', true, 303);
     exit;
 }
-$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+if (!isset($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 $error = '';
 $username = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -27,7 +28,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             throw new RuntimeException('Ошибка хранилища панели.');
         });
         try {
-            $result = etbAttempt($counter, fn() => etbAuthenticate(etbCredentialPath(), $username, $password), time());
+            $result = etbAttempt($counter, static function () use ($username, $password) {
+                return etbAuthenticate(etbCredentialPath(), $username, $password);
+            }, time());
         } catch (Throwable $e) {
             error_log('ETB: проверьте доступ к файлу учётных записей, каталогам arrays и files.');
             $result = 503;
@@ -43,11 +46,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $result = $result === 200 ? 503 : $result;
         etbLogLogin($result);
         http_response_code($result);
-        $error = match ($result) {
+        $messages = [
             401 => 'Неверный логин или пароль.',
             429 => 'Слишком много попыток. Попробуйте через 5 минут.',
-            default => 'Вход временно недоступен. Проверьте настройки панели.',
-        };
+        ];
+        $error = $messages[$result] ?? 'Вход временно недоступен. Проверьте настройки панели.';
     }
 }
 $token = $_SESSION['csrf'];

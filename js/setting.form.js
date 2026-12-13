@@ -42,7 +42,7 @@
         input.type = visible ? 'text' : 'password';
         button.setAttribute('aria-pressed', String(visible));
         button.setAttribute('aria-label', (visible ? 'Скрыть ' : 'Показать ') +
-            (input.name === 'password' ? 'пароль' : 'ключ'));
+            'пароль');
     }
     const buttons = form.querySelectorAll('.et-reveal');
     buttons.forEach(button => button.addEventListener('click', () =>
@@ -71,7 +71,7 @@
             if (!response.ok) throw new Error();
             const result = await response.json();
             if (result.msg === 'SUCCESS') {
-                form.elements.password.value = form.elements.keyBot.value = '';
+                form.elements.password.value = '';
                 form.elements.password.required = false;
                 form.elements.password.placeholder = 'Сохранён';
                 notify('Настройки сохранены');
@@ -80,7 +80,7 @@
             } else if (result.msg === 'STORAGE') {
                 notify('Проверьте схему SQLite (версия 5), права и ключ Encounter.', true);
             }
-            else notify('Проверьте ключ доступа и заполненные поля.', true);
+            else notify('Не удалось сохранить настройки.', true);
         } catch {
             notify('Не удалось подтвердить сохранение. Проверьте соединение.', true);
         } finally {

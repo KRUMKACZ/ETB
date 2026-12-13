@@ -21,7 +21,7 @@ jobs:
           php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 && extension_loaded("mbstring") && extension_loaded("curl") ? 0 : 1);'
           find . -name '*.php' -type f -print0 | xargs -0 -n1 php -d error_reporting=-1 -l
           if grep -RIlE --include='*.php' '(^|[^a-zA-Z_-])data[.]txt|fileDataArray|arrayFileData' .; then exit 1; fi
-          grep -RIlE --include='*.php' 'new +jsonParser' . || true
+          if grep -RIlE --include='*.php' 'dataKeyBot|arrays/keys[.]php|keyBot' .; then exit 1; fi
           php -d error_reporting=-1 tests/settings.php
           php -d error_reporting=-1 tests/game_rules.php
           php -d error_reporting=-1 tests/php84.php
@@ -71,7 +71,6 @@ jobs:
           printf 'demo:local-fixture-only\n' > "$site/arrays/credentials.txt"
           mkdir -p "$site/script" "$site/files/logFiles/gamesLog" "$site/files/logFiles/timeGameLog"
           cp function/statistics.php "$site/function/"
-          echo '<?php $dataKeyBot = ["demo"];' > "$site/arrays/keys.php"
           cp script/setting-form.php script/statistics.php script/monitor.php "$site/script/"
           printf '0.19\n0.2\n1.5\n2\n' > "$site/files/logFiles/gamesLog/logGames_731.txt"
           printf '2026-01-01 10:00:00\n2026-01-01 10:01:00\n' > "$site/files/logFiles/timeGameLog/timeGameLog_731.txt"

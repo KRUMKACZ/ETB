@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    exit;
+}
 if (!etbCheckToken()) {
     http_response_code(403);
     echo json_encode(['msg' => 'EXPIRED']);
@@ -8,19 +13,6 @@ if (!etbCheckToken()) {
 }
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../function/panelSettings.php';
-$keys = __DIR__ . '/../arrays/keys.php';
-if (is_readable($keys)) require $keys;
-$key = $_POST['keyBot'] ?? null;
-$valid = false;
-if (is_string($key) && $key !== '' && is_array($dataKeyBot ?? null)) {
-    foreach ($dataKeyBot as $candidate) {
-        if (is_scalar($candidate) && hash_equals((string)$candidate, $key)) $valid = true;
-    }
-}
-if (!$valid) {
-    echo json_encode(['msg'=>'ERROR']);
-    return;
-}
 try {
     etbSaveSettings(new EtbDatabase(), $_POST);
     echo json_encode(['msg'=>'SUCCESS']);

@@ -24,7 +24,7 @@ foreach (['flock', 'usleep', 'set_time_limit', 'curl_init', 'mb_strtolower'] as 
 }
 if (!in_array('--runtime-only', $argv, true)) {
     foreach (['config/telegramConfig.php', 'config/brauserConfig.php',
-        'arrays/keys.php', 'files/config.txt', 'files/cookies.txt'] as $path) {
+        'files/config.txt', 'files/cookies.txt'] as $path) {
         etbCheck('read ' . $path, is_file("$root/$path") && is_readable("$root/$path"));
     }
     require_once __DIR__ . '/../function/panelAuth.php';

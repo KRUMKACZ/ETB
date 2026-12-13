@@ -44,6 +44,7 @@
 .et-section:nth-child(2) h2 span {color:#b4adff;background:#302f49}
 .et-section:nth-child(3) h2 span {color:#76c7ff;background:#20384a}
 .et-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.et-chats {grid-template-columns:repeat(2,minmax(0,1fr))}
 .et-game {grid-template-columns:2fr 1fr .8fr}
 .et-field {min-width:0}
 .et-field label {display:block;color:#ced8dd;font-size:13px;font-weight:550;margin-bottom:7px}
