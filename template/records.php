@@ -1,74 +1,62 @@
 <?php
 require_once __DIR__ . '/../function/panelGuard.php';
-if (!isset($ready) || !$ready) return;
-[$caption,$key,$field,$hint] = etbTables()[$table];
-$csrf = $escape($_SESSION['csrf']);
+if (empty($ready)) return;
 ?>
-<section class="et-section">
-    <div class="db-heading"><h2><?= $escape($caption) ?></h2><small><?= $number($total) ?> · стр. <?= $page ?> / <?= $pages ?></small></div>
-    <form class="et-db-action db-controls" action="/template/tmp_database.php" method="post">
-        <input type="hidden" name="csrf" value="<?= $csrf ?>">
-        <input type="hidden" name="action" value="view">
-        <select name="table" aria-label="Таблица">
-            <?php foreach (etbTables() as $name=>[$title]): ?>
-                <option value="<?= $name ?>" <?= $name===$table?'selected':'' ?>><?= $title ?></option>
-            <?php endforeach; ?>
-        </select>
-        <input name="game" aria-label="Номер игры" type="number" min="1" placeholder="№ игры" value="<?= $game ?: '' ?>">
-        <button type="submit">Показать</button>
-    </form>
-    <p><?= $field ? $hint . ' · Перед изменением создаётся копия базы.' : 'Только просмотр · Время UTC' ?></p>
-    <?php if (!$records): ?><p>Записей нет.</p><?php endif; ?>
-    <?php foreach ($records as $record):
-        $id = (int)$record[$key];
-        $display = match ($table) {
-            'admin'=>$record['username'].' · '.($record['last_login_at'] ?? 'Ещё не входил'),
-            'task_log'=>'Уровень '.$record['level_number'].' · '.$record['delivered_at'],
-            'monitor_state'=>gmdate('Y-m-d H:i:s',$record['observed_at']).' · '.$record['source'],
-            'game_clock'=>gmdate('Y-m-d H:i:s',$record['started_at']).' — '.($record['stopped_at']===null?'…':gmdate('Y-m-d H:i:s',$record['stopped_at'])),
-            'statistics'=>round($record['execution_ms'],3).' мс · '.($record['recorded_at'] ?? 'Архив'),
-            'auth_logs'=>$record['created_at'].' · '.(ETB_LOGIN_RESULTS[$record['result']] ?? '—').' · '.($record['username'] ?? '').' '.($record['ip'] ?? ''),
-            default=>$record['local_time']
-        };
-    ?>
-        <details class="db-record">
-            <summary><?= in_array($table,['auth_logs','admin'],true) ? '№'.$id : 'Игра №'.(int)$record['game_number'] ?> · <?= $escape($display) ?></summary>
-            <?php if ($table==='task_log'): ?>
-                <p><?= $escape($record['engine_url']) ?></p>
-                <div class="db-task"><?= $escape($record['task']) ?></div>
-            <?php elseif ($table==='monitor_state'):
-                $snapshot = json_decode($record['payload'],true) ?: [];
-                foreach (['event'=>'Состояние','level'=>'Уровень','title'=>'Название','latency'=>'Запрос, мс','remaining'=>'Осталось секторов'] as $name=>$title): ?>
-                    <div class="db-line"><span><?= $title ?></span><b><?= $escape($snapshot[$name] ?? '—') ?></b></div>
+<section class="et-section db-browser" data-table="<?= $escape($table) ?>">
+    <nav class="db-tabs" aria-label="Разделы базы данных">
+        <?php foreach (etbTables() as $key=>$name): ?>
+            <?php if ($key === $table): ?>
+                <span aria-current="page"><?= $name ?></span>
+            <?php else: ?>
+                <?php $form('view',$name,['table'=>$key]); ?>
+            <?php endif ?>
+        <?php endforeach ?>
+    </nav>
+    <?php if ($games): ?>
+        <form class="et-db-action db-controls" method="post" action="/template/tmp_database.php">
+            <input type="hidden" name="csrf" value="<?= $escape($_SESSION['csrf']) ?>">
+            <input type="hidden" name="action" value="view">
+            <input type="hidden" name="table" value="task_log">
+            <select name="archive" aria-label="Выберите игру">
+                <?php foreach ($games as $key=>$item): ?>
+                    <option value="<?= (int)$key ?>" <?= $key == $archive ? 'selected' : '' ?>>Игра №<?= (int)$item['game_number'] ?> · <?= $escape(parse_url($item['engine_url'],PHP_URL_HOST)) ?></option>
                 <?php endforeach ?>
-            <?php elseif ($table==='auth_logs'): ?>
-                <p><?= $escape(implode(' · ',array_filter([$record['browser'],$record['os'],$record['transport']]))) ?></p>
-            <?php elseif ($table==='admin'): ?>
-                <p>Изменить логин или пароль можно в разделе «Система → Пользователи».</p>
-            <?php else: ?><p>ID <?= $id ?></p><?php endif ?>
-            <?php if ($field): ?>
-            <form class="et-db-action db-controls" method="post" action="/template/tmp_database.php">
-                <?php foreach (['csrf'=>$_SESSION['csrf'],'action'=>'save','table'=>$table,'game'=>$game,'page'=>$page,'id'=>$id,'stamp'=>$record['stamp']] as $k=>$v): ?>
-                    <input type="hidden" name="<?= $k ?>" value="<?= $escape($v) ?>">
-                <?php endforeach; ?>
-                <label><?= $table==='game_clock'?'Начало UTC':$hint ?>
-                    <input name="value" required value="<?= $escape($table==='game_clock'?gmdate('Y-m-d H:i:s',$record[$field]):$record[$field]) ?>">
-                </label>
-                <?php if ($table==='game_clock'): ?>
-                    <label>Конец UTC<input name="end" value="<?= $record['stopped_at']===null?'':gmdate('Y-m-d H:i:s',$record['stopped_at']) ?>"></label>
-                    <p>Заполненный конец фиксирует завершение. Очистите его, чтобы возобновить отсчёт.</p>
-                <?php endif; ?>
-                <button type="submit">Сохранить</button>
-            </form>
-            <?php if ($table==='statistics'): ?>
-                <details><summary>Удалить цикл</summary>
-                    <?php $form('save','Подтвердить удаление',['table'=>$table,'game'=>$game,'page'=>$page,'id'=>$id,'stamp'=>$record['stamp'],'remove'=>'yes']); ?>
+            </select>
+            <button type="submit">Открыть игру</button>
+        </form>
+    <?php endif ?>
+    <?php if (!$records): ?>
+        <p class="db-empty"><?= $table === 'task_log' ? 'Пока нет сохранённых заданий. Они появятся после отправки в Telegram.' : 'Записей пока нет.' ?></p>
+    <?php else: ?>
+        <p class="db-meta">Записей · <?= $number($total) ?> &nbsp; / &nbsp; Время в UTC</p>
+        <?php foreach ($records as $i=>$row): ?>
+            <?php if ($table === 'task_log'): ?>
+                <details class="db-record" <?= !$i ? 'open' : '' ?>>
+                    <summary>Уровень <?= $escape($row['level_number']) ?> <time><?= $escape($row['delivered_at']) ?></time></summary>
+                    <div class="db-task"><?= $escape(html_entity_decode(strip_tags(preg_replace('~<br\s*/?>~i',"\n",$row['task'])),ENT_QUOTES | ENT_HTML5,'UTF-8')) ?></div>
                 </details>
-            <?php endif; endif; ?>
-        </details>
-    <?php endforeach; ?>
-    <div class="db-controls">
-        <?php if ($page>1) $form('view','← Назад',['table'=>$table,'game'=>$game,'page'=>$page-1]); ?>
-        <?php if ($page<$pages) $form('view','Далее →',['table'=>$table,'game'=>$game,'page'=>$page+1]); ?>
-    </div>
+            <?php elseif ($table === 'admin'): ?>
+                <div class="db-line">
+                    <b><?= $escape($row['username']) ?></b>
+                    <span><?= $row['last_login_at'] ? 'Последний вход · '.$escape($row['last_login_at']) : 'Ещё не входил' ?></span>
+                </div>
+            <?php else: ?>
+                <details class="db-record">
+                    <summary><b class="<?= $row['result'] == 200 ? 'db-ok' : 'db-failed' ?>"><?= $escape(ETB_LOGIN_RESULTS[$row['result']] ?? 'Вход отклонён') ?></b>
+                        <?= $escape($row['username']) ?> <time><?= $escape($row['created_at']) ?></time>
+                    </summary>
+                    <?php foreach (['ip'=>'IP-адрес','country'=>'Страна','browser'=>'Браузер','os'=>'Система','transport'=>'Соединение'] as $field=>$label): ?>
+                        <?php if ($row[$field]): ?><div class="db-line"><span><?= $label ?></span><b><?= $escape($row[$field]) ?></b></div><?php endif ?>
+                    <?php endforeach ?>
+                </details>
+            <?php endif ?>
+        <?php endforeach ?>
+    <?php endif ?>
+    <?php if ($pages > 1): $params = ['table'=>$table,'archive'=>$archive]; ?>
+        <div class="db-controls db-pages">
+            <?php if ($page > 1) $form('view','← Назад',$params+['page'=>$page-1]); ?>
+            <span>Страница <?= $page ?> из <?= $pages ?></span>
+            <?php if ($page < $pages) $form('view','Далее →',$params+['page'=>$page+1]); ?>
+        </div>
+    <?php endif ?>
 </section>

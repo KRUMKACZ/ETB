@@ -170,31 +170,28 @@ frame.onload = async () => {
         get('#nav a[href="/template/tmp_database.php"]').click();
         const operation = name => '.et-db-action input[name="action"][value="' + name + '"]';
         await waitFor(operation('check'));
-        for (const name of ['check', 'backup', 'import-auth', 'import-stats', 'optimize', 'view', 'clean-auth']) {
+        for (const name of ['check', 'backup', 'import-auth', 'import-stats', 'optimize', 'clean-auth']) {
             get(operation(name)).form.querySelector('button').click();
             await waitFor('#content-ajax [role="status"]');
             const result = get('#content-ajax [role="status"]');
             check(result.classList.contains('is-good') && get(operation('check')), 'SQLite ' + name + ' ' + result.textContent);
             if (name === 'check') bounds('database');
-            if (name === 'view') {
-                check(doc.querySelectorAll('.db-record').length === 4, 'database rows');
-                const edit = get('.db-record form');
-                edit.elements.namedItem('value').value = '120';
-                edit.requestSubmit();
-                await waitFor('.db-record');
-                check(get('.db-record summary').textContent.includes('120 мс'), 'database edit');
-                bounds('record editor');
-            }
             if (name === 'clean-auth') check(!get(operation('clean-auth')), 'old audit removed');
             if (name === 'import-auth') check(result.textContent.includes('Добавлено 0,'), 'audit duplicates');
         }
-        for (const table of ['admin','task_log','monitor_state','auth_logs']) {
-            const browser = get(operation('view')).form;
-            browser.elements.namedItem('table').value = table;
-            browser.requestSubmit();
-            await waitFor('.db-summary');
-            check(get('.et-db select').value === table, 'view ' + table);
+        check(get('.db-empty') && doc.querySelectorAll('.db-tabs > *').length === 3, 'empty archive');
+        for (const table of ['admin','auth_logs','task_log']) {
+            get('.db-tabs input[name="table"][value="'+table+'"]').form.requestSubmit();
+            await waitFor('.db-browser[data-table="'+table+'"]');
+            check(!get('.et-db input[value="save"]') && !get('.et-db .db-summary'), 'read only');
             check(!get('.et-db').textContent.includes('local-fixture-only'), 'credentials hidden');
+            if (table === 'admin') check(get('.db-line').textContent.includes('demo'), 'admin login');
+            if (table === 'auth_logs') {
+                check(doc.querySelectorAll('.db-record').length === 15, 'audit page');
+                get('.db-pages button').click();
+                await waitFor('.db-pages input[value="1"]');
+                check(get('.db-pages span').textContent.includes('Страница 2'), 'next page');
+            }
             bounds('db ' + table);
         }
         get('#nav a[href="/template/define/aut_logs.php"]').click();

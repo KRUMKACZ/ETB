@@ -38,13 +38,23 @@ try {
     checkStats(etbStatsDuration($db,'123') === 50);
     etbMonitorSnapshot($db,'123',['state'=>0],'runner');
     checkStats(etbStatsDuration($db,'123') === 50);
-    [$records] = etbRecordList($db,'statistics',123,1);
-    $edit = ['id'=>$records[0]['id'],'stamp'=>$records[0]['stamp'],'value'=>'88','table'=>'statistics'];
-    etbChangeRecord($store,$db,$edit);
-    try {
-        etbChangeRecord($store,$db,$edit);
-        throw new RuntimeException('Stale edit accepted');
-    } catch (InvalidArgumentException $expected) {}
+    checkStats(array_keys(etbTables()) === ['task_log','admin','auth_logs']);
+    foreach (['statistics','game_clock','monitor_state','monitoring_marks','settings'] as $name) {
+        try {
+            etbRecordList($db,$name,0,1);
+            throw new RuntimeException('Unexpected technical record');
+        } catch (InvalidArgumentException $expected) {}
+    }
+    $insert = $db->prepare('INSERT INTO task_log(engine_url,game_number,level_id,level_number,task) VALUES(?,123,?,?,?)');
+    foreach ([7,2,9,...range(10,22)] as $level) $insert->execute(['https://a.invalid/',$level,$level,'Task']);
+    $insert->execute(['https://b.invalid/',5,5,'Another domain']);
+    $games = etbArchiveGames($db);
+    checkStats(count($games) === 2 && reset($games)['engine_url'] === 'https://b.invalid/');
+    [$records,$page,$pages,$total] = etbRecordList($db,'task_log',array_key_last($games),1);
+    checkStats($total === 16 && $pages === 2 && count($records) === 15);
+    checkStats(array_slice(array_column($records,'level_number'),0,3) === ['7','2','9']);
+    [$records] = etbRecordList($db,'task_log',array_key_last($games),2);
+    checkStats(count($records) === 1 && $records[0]['level_number'] === '22');
     $store->check();
     echo "SQLite statistics OK\n";
 } finally {
