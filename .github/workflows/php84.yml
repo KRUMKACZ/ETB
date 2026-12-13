@@ -20,7 +20,8 @@ jobs:
           php bin/check-php.php --runtime-only
           php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 && extension_loaded("mbstring") && extension_loaded("curl") ? 0 : 1);'
           find . -name '*.php' -type f -print0 | xargs -0 -n1 php -d error_reporting=-1 -l
-          if grep -RIlE --include='*.php' 'files/data[.]txt|fileDataArray|arrayFileData' .; then exit 1; fi
+          if grep -RIlE --include='*.php' '(^|[^a-zA-Z_-])data[.]txt|fileDataArray|arrayFileData' .; then exit 1; fi
+          grep -RIlE --include='*.php' 'new +jsonParser' . || true
           php -d error_reporting=-1 tests/settings.php
           php -d error_reporting=-1 tests/game_rules.php
           php -d error_reporting=-1 tests/php84.php
