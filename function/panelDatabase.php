@@ -136,6 +136,7 @@ final class EtbDatabase
             throw new RuntimeException('Migration required');
         }
         $db->query('SELECT game_number,initial_level,revision,reset_pending FROM settings LIMIT 0');
+        $db->query('SELECT id,username,password_hash,session_key FROM admin LIMIT 0');
         $db->query('SELECT import_key FROM auth_logs LIMIT 0');
         foreach (['settings','admin','auth_logs','games','game_sessions','levels','game_state',
                   'hints','events','telegram_updates','answers','telegram_outbox','statistics','monitoring_marks','statistics_imports','monitor_state','game_clock','monitor_pause'] as $table) {

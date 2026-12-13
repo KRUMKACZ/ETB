@@ -98,6 +98,22 @@ frame.onload = async () => {
                 check(box.scrollWidth <= box.clientWidth && doc.documentElement.scrollWidth <= width, section + width);
             }
         }
+        get('a[href="/template/tmp_users.php"]').click();
+        await waitFor('.et-users #user-0');
+        bounds('users');
+        get('#user-0').value = 'operator';
+        get('#secret-0').value = 'fixture-operator-2026';
+        get('#user-0').form.requestSubmit();
+        await waitFor('.et-users .is-good');
+        check(get('#user-2').value === 'operator' && !get('#secret-2').value, 'add user');
+        get('#user-2').value = 'operator-renamed';
+        get('#user-2').form.requestSubmit();
+        await waitFor('.et-users .is-good');
+        check(get('#user-2').value === 'operator-renamed', 'rename user');
+        frame.contentWindow.confirm = () => true;
+        get('.et-remove-user').requestSubmit();
+        await waitFor('.et-users .is-good');
+        check(!get('#user-2') && get('#user-1'), 'delete user');
         get('a[href="/template/tmp_ngrok.php"]').click();
         await waitFor('#coords');
         check(get('#coords').value === 'ngrok http --host-header=ETB 80', 'command');
@@ -153,13 +169,13 @@ frame.onload = async () => {
         bounds('audit filtered');
         get('#nav a[href="/template/tmp_database.php"]').click();
         const operation = name => '.et-db-action input[name="action"][value="' + name + '"]';
-        await waitFor(operation('init'));
-        for (const name of ['init', 'check', 'backup', 'import-auth', 'import-stats', 'optimize', 'view', 'clean-auth']) {
+        await waitFor(operation('check'));
+        for (const name of ['check', 'backup', 'import-auth', 'import-stats', 'optimize', 'view', 'clean-auth']) {
             get(operation(name)).form.querySelector('button').click();
             await waitFor('#content-ajax [role="status"]');
             const result = get('#content-ajax [role="status"]');
             check(result.classList.contains('is-good') && get(operation('check')), 'SQLite ' + name + ' ' + result.textContent);
-            if (name === 'init') bounds('database');
+            if (name === 'check') bounds('database');
             if (name === 'view') {
                 check(doc.querySelectorAll('.db-record').length === 4, 'database rows');
                 const edit = get('.db-record form');

@@ -39,14 +39,14 @@ try {
         $version = (int)$db->query('PRAGMA user_version')->fetchColumn();
         $details['Версия схемы'] = $version;
         $details['Журнал SQLite'] = strtoupper($db->query('PRAGMA journal_mode')->fetchColumn());
-        if ($version < 5) {
-            $buttons['migrate'] = 'Обновить схему до версии 5';
-            $notice = 'После резервного копирования добавим настройки игры.' . ($version < 4 ? ' Также удалим пять повреждённых журналов и старые текстовые входы.' : '');
+        if ($version < 6) {
+            $buttons['migrate'] = 'Обновить схему до версии 6';
+            $notice = 'После резервного копирования обновим настройки игры и таблицу пользователей.' . ($version < 4 ? ' Также удалим пять повреждённых журналов и старые текстовые входы.' : '');
         } else {
             $buttons = ['check'=>'Проверить базу','optimize'=>'Оптимизировать','import-stats'=>'Импортировать статистику','import-auth'=>'Импортировать журнал'];
         }
         $buttons['backup'] = 'Создать копию';
-        if ($action === 'save' && $version === 5) {
+        if ($action === 'save' && $version === 6) {
             etbChangeRecord($store,$db,$_POST);
             $notice = 'Изменения сохранены. Резервная копия создана.';
         }
@@ -78,7 +78,7 @@ try {
         clearstatcache();
         $details['Размер'] = $size(filesize($store->file));
         $details['Каталог копий'] = $backupDir;
-        if ($version === 5) {
+        if ($version === 6) {
             $legacy = dirname($store->file) . '/legacy-data.txt';
             if ($action === 'import-settings') {
                 etbImportSettings($store);

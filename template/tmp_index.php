@@ -13,13 +13,13 @@ require_once __DIR__ . '/../function/panelGuard.php';
     <link rel="stylesheet" href="/css/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/css/statistic.css">
     <link rel="stylesheet" href="/css/remodal.css">
-    <link rel="stylesheet" href="/css/common-style.css?v=431">
+    <link rel="stylesheet" href="/css/common-style.css?v=440">
     <script src="/js/jquery-3.7.1.min.js"></script>
     <script src="/js/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="/js/sweetalert.js"></script>
     <script src="/js/post_header.js"></script>
     <link rel="stylesheet" href="/css/database.css?v=420">
-    <script defer src="/js/commonScripts.js?v=420"></script>
+    <script defer src="/js/commonScripts.js?v=440"></script>
     <script defer src="/js/setting.form.js?v=431"></script>
 </head>
 <body class="et-panel">

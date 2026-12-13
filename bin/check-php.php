@@ -30,9 +30,13 @@ if (!in_array('--runtime-only', $argv, true)) {
     require_once __DIR__ . '/../function/panelAuth.php';
     require_once __DIR__ . '/../function/panelSettings.php';
     etbCheck('SQLite game settings (schema 5)', etbCurrentSettings() !== null);
-    $credentials = etbCredentialPath();
-    etbCheck('panel credentials', is_file($credentials) && is_readable($credentials));
-    etbCheck('password migration directory', is_writable(dirname($credentials)));
+    try {
+        $db = (new EtbDatabase())->connect();
+        $ready = (bool)$db->query('SELECT session_key FROM admin LIMIT 1')->fetchColumn();
+    } catch (Throwable) {
+        $ready = false;
+    }
+    etbCheck('SQLite panel users (schema 6)', $ready);
     foreach (['files', 'files/logFiles', 'files/logFiles/gamesLog', 'files/logFiles/taskLog'] as $path) {
         etbCheck('write ' . $path, is_dir("$root/$path") && is_writable("$root/$path"));
     }

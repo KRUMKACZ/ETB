@@ -24,6 +24,7 @@
 
     content.on('submit', '.et-db-action', function (event) {
         event.preventDefault();
+        if (this.dataset.confirm && !window.confirm(this.dataset.confirm)) return;
         const data = $(this).serialize();
         // Поле name="action" перекрывает DOM-свойство form.action.
         const url = this.getAttribute('action');
@@ -32,6 +33,10 @@
         pending = $.ajax({url, method: 'POST', data, dataType: 'html'})
             .done(html => {
                 content.html(html);
+                if (content.find('[data-login-required]').length) {
+                    window.location.replace('/login.php');
+                    return;
+                }
                 if (view) content.find('.et-db section').eq(1)[0]?.scrollIntoView({block: 'start'});
                 else window.scrollTo(0, 0);
             })

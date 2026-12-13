@@ -28,18 +28,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             throw new RuntimeException('Ошибка хранилища панели.');
         });
         try {
-            $result = etbAttempt($counter, static function () use ($username, $password) {
-                return etbAuthenticate(etbCredentialPath(), $username, $password);
+            $result = etbAttempt($counter, static function () use ($username, $password, &$identity) {
+                $identity = etbLoginUser($username, $password);
+                return $identity !== null;
             }, time());
         } catch (Throwable $e) {
-            error_log('ETB: проверьте доступ к файлу учётных записей, каталогам arrays и files.');
+            error_log('ETB: проверьте SQLite, схему 6, наличие пользователей и доступ к files.');
             $result = 503;
         } finally {
             restore_error_handler();
         }
         if ($result === 200 && session_regenerate_id(true)) {
             etbLogLogin(200, $username);
-            $_SESSION = ['authenticated' => true, 'lastSeen' => time(), 'csrf' => bin2hex(random_bytes(32))];
+            $_SESSION = $identity + ['authenticated' => true, 'lastSeen' => time(), 'csrf' => bin2hex(random_bytes(32))];
             header('Location: /index.php', true, 303);
             exit;
         }
@@ -50,7 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             401 => 'Неверный логин или пароль.',
             429 => 'Слишком много попыток. Попробуйте через 5 минут.',
         ];
-        $error = $messages[$result] ?? 'Вход временно недоступен. Проверьте настройки панели.';
+        $error = $messages[$result] ?? 'Вход недоступен. Проверьте SQLite и настройку пользователей через bin/users.php.';
     }
 }
 $token = $_SESSION['csrf'];

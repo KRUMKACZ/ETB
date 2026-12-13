@@ -26,6 +26,7 @@ def token(page):
 request("GET", "/index.php", expected=303)
 request("GET", "/template/define/aut_logs.php", expected=401)
 request("POST", "/script/setting-form.php", {}, 401)
+request("GET", "/template/tmp_users.php", expected=401)
 form = token(request("GET", "/login.php"))
 credentials = {"username": "demo", "password": "local-fixture-only"}
 request("POST", "/login.php", credentials, 403)
@@ -37,6 +38,9 @@ request("POST", "/login.php", credentials, 303)
 assert cookie and cookie != before
 page = request("GET", "/index.php")
 assert "settingForm" in page
+request("POST", "/template/tmp_users.php", {"action":"delete","id":"1","csrf":form}, 403)
+users = request("GET", "/template/tmp_users.php")
+assert "demo" in users and "local-fixture-only" not in users and "$argon" not in users and "$2y$" not in users
 request("GET", "/script/setting-form.php", expected=405)
 request("POST", "/script/setting-form.php", {"csrf":form}, 403)
 audit = request("GET", "/template/define/aut_logs.php")

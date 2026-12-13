@@ -21,6 +21,17 @@ function etbSession(): void
         session_regenerate_id(true);
     }
     if (($_SESSION['authenticated'] ?? false) === true) {
+        require_once __DIR__ . '/panelAuth.php';
+        try {
+            if (!etbValidUser((new EtbDatabase())->connect(), $_SESSION)) {
+                $_SESSION = [];
+                session_regenerate_id(true);
+                return;
+            }
+        } catch (Throwable) {
+            http_response_code(503);
+            exit('Не удалось проверить сессию. Проверьте подключение к SQLite и версию схемы.');
+        }
         $_SESSION['lastSeen'] = time();
     }
 }

@@ -297,3 +297,15 @@
 .et-hook span {color:var(--accent);background:#ffffff0d;font-weight:600}
 .et-hook button {background:none;color:var(--soft)}
 .et-hook button:hover {color:var(--ink);background:var(--line)}
+
+.et-users .et-section {position:relative}
+.et-users h2 {overflow-wrap:anywhere;flex-wrap:wrap}
+.et-users h2 small,.et-users .is-good {color:var(--mint)}
+.et-users .et-actions {display:flex;margin:18px 0 0;padding:0;justify-content:flex-end}
+.et-users .et-actions button {background:var(--mint);color:#10211e}
+.et-users .et-remove-user {position:absolute;bottom:24px;left:25px}
+.et-users .et-remove-user button,.et-users .is-bad {color:#ffa59a}
+@media(max-width:690px) {
+    .et-users .et-remove-user {position:static;margin-top:12px}
+    .et-users .et-remove-user button,.et-users .et-actions button {width:100%}
+}
