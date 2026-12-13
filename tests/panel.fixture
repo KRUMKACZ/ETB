@@ -63,6 +63,8 @@ frame.onload = async () => {
         }
         get('#login').value = 'demo';
         get('#password').value = 'demo';
+        get('#idСhat').value = '-101';
+        get('#idСhatCore').value = '-102';
         get('#keyBot').value = 'demo';
         get('.et-reveal').click();
         check(get('#password').type === 'text', 'reveal');
@@ -180,6 +182,12 @@ frame.onload = async () => {
         get('#statisticForm').requestSubmit();
         await waitFor('#et-bins .et-bin');
         check(get('#et-count').textContent === '4', 'database count');
+        const payload = new FormData(form);
+        for (const [k,v] of Object.entries({login:'demo',password:'only-in-db',keyBot:'demo',nomberGame:'731',idСhat:'-101',idСhatCore:'-102'})) payload.set(k,v);
+        const saved = await fetch(form.action, {method:'POST', body:payload});
+        check((await saved.json()).msg === 'SUCCESS', 'SQLite form save');
+        const page = await (await fetch('/index.php')).text();
+        check(!page.includes('only-in-db') && page.includes('value="731"'), 'SQLite prefill');
         get('#startGame').click();
         await waitFor('#et-toggle:enabled');
         check(get('#et-live [data-field="game"]').textContent.includes('731'), 'live game');

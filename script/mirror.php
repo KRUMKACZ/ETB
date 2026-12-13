@@ -15,10 +15,10 @@ require_once __DIR__ . '/../function/mirrorView.php';
 require_once __DIR__ . '/../config/brauserConfig.php';
 
 try {
-    $file = __DIR__ . '/../files/data.txt';
+    require_once __DIR__ . '/../function/panelSettings.php';
     $cookies = __DIR__ . '/../files/cookies.txt';
-    $settings = is_readable($file) ? file($file, FILE_IGNORE_NEW_LINES) : [];
-    if (empty($settings[3]) || empty($settings[6])) {
+    $settings = etbCurrentSettings();
+    if (!$settings) {
         throw new RuntimeException('Сначала сохраните настройки игры.');
     }
     if (!is_readable($cookies) || !filesize($cookies)) {
@@ -33,10 +33,10 @@ try {
         CURLOPT_CONNECTTIMEOUT => 3,
         CURLOPT_TIMEOUT => 8,
     ]);
-    $scope = hash('sha256', $settings[3] . "\n" . $settings[6] . "\n" . $settings[0] . "\n" . ($settings[8] ?? ''));
+    $scope = hash('sha256', $settings['engine_url'] . "\n" . $settings['game_url'] . "\n" . $settings['engine_login'] . "\n" . ($settings['team_id'] ?? ''));
     $pages = ($history['scope'] ?? null) === $scope ? $history['pages'] : [];
-    $start = mirrorDestination($pages, $pageKey, $settings[6]);
-    [$finalUrl, $html] = mirrorPage($settings[3], $start, fn($url) => mirrorGet($curl, $url));
+    $start = mirrorDestination($pages, $pageKey, $settings['game_url']);
+    [$finalUrl, $html] = mirrorPage($settings['engine_url'], $start, fn($url) => mirrorGet($curl, $url));
 
     $host = $_SERVER['HTTP_HOST'] ?? '';
     if (!preg_match('/^(?:[a-z0-9._-]+|\[[0-9a-f:]+\])(?::\d+)?$/iD', $host)) {

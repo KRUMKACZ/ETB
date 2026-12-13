@@ -47,10 +47,10 @@ $replyToMessageId = $updateTelegram->replyToMessageId; // ID цитируемо�
 if (!is_int($chatId) || ($text === '' && !$newUser && !$exitUser)) {
     return;
 }
-$urlFileData = __DIR__ . '/files/data.txt';
-$arrayFileData = is_readable($urlFileData) ? file($urlFileData, FILE_IGNORE_NEW_LINES) : [];
-$idGameChat = $arrayFileData[4] ?? '';
-$idCoreChat = $arrayFileData[5] ?? '';
+require_once __DIR__ . '/function/panelSettings.php';
+$gameSettings = etbCurrentSettings();
+$idGameChat = (string)($gameSettings['game_chat_id'] ?? '');
+$idCoreChat = (string)($gameSettings['staff_chat_id'] ?? '');
 $allowed = etbAllowedChat($chatId, $idGameChat, $idCoreChat);
 $private = $chatId > 0 && ($updateTelegram->jsonTelegram->message->chat->type ?? '') === 'private';
 $text = etbCommandText($text);
@@ -68,11 +68,11 @@ if ($chatId !== -4075794597) {
         return;
     }
 }
-if (!isset($arrayFileData[8])) {
+if (!$gameSettings) {
     return;
 }
-$domenUrl = $arrayFileData[3];
-$teamId = $arrayFileData[8];
+$domenUrl = $gameSettings['engine_url'];
+$teamId = (string)$gameSettings['team_id'];
 $jsonObj = null;
 // Подключение классов
 /////////////////////////////////////////////////////////////////////////////////////
@@ -92,8 +92,8 @@ $commMessege = [$match[1] ?? ''];
 
 if ($chatId == -4075794597) { // Отправка информационного сообщения из info чата
     $chatid = array();
-    $chatid[] = $arrayFileData[4]; // Полевой чат
-    $chatid[] = $arrayFileData[5]; // Штабной чат
+    $chatid[] = $idGameChat; // Полевой чат
+    $chatid[] = $idCoreChat; // Штабной чат
 
     foreach ($chatid as $key => $value) { // Отправка информационного сообщения в чаты
         $text = ltrim($textAttention, "/");
@@ -107,7 +107,7 @@ if ($chatId == -4075794597) { // Отправка информационного
     }
 } elseif (in_array($text, $command, true)) {
     if ($text === '/opensectors') {
-        $jsonObj = (new jsonParser($urlFileData))->json;
+        $jsonObj = (new jsonParser($gameSettings['json_url']))->json;
         if (($jsonObj->Event ?? null) !== 0 || !is_array($jsonObj->Level->Sectors ?? null)) {
             sendInChat($chatId, 'Сектора сейчас недоступны.');
             return;
@@ -157,9 +157,9 @@ if ($chatId == -4075794597) { // Отправка информационного
         || !etbAllowedChat($chatId, $idGameChat, $idCoreChat, $bonus)) {
         return;
     }
-    $parser = new jsonParser($urlFileData);
+    $parser = new jsonParser($gameSettings['json_url']);
     // Настройки могли измениться, пока поступало сообщение.
-    if ($parser->fileDataArray !== $arrayFileData) {
+    if ((etbCurrentSettings()['revision'] ?? null) !== $gameSettings['revision']) {
         return;
     }
     $jsonObj = $parser->json;

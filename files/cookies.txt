@@ -1,7 +1,0 @@
-# Netscape HTTP Cookie File
-#HttpOnly_tech.en.cx	FALSE	/	FALSE	2112723490	GUID	73bca551%2Df5cf%2D405a%2D9318%2D5cb74943cddb
-.tech.en.cx	TRUE	/	FALSE	0	stoken	kuba3uwjqyy5wyczxysuyunh
-tech.en.cx	FALSE	/	FALSE	1828640290	lang	ru
-tech.en.cx	FALSE	/	FALSE	1799696291	Domain	tech%2Een%2Ecx
-tech.en.cx	FALSE	/	FALSE	1828640290	check	1
-#HttpOnly_.en.cx	TRUE	/	FALSE	1828640290	atoken	uid%3d1605566%26iss%3d0%26iscd%3d1%26tkn%3d9514e85b4879c00ee7b5a48f58594bfdd3efe4fd

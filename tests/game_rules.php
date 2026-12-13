@@ -76,7 +76,7 @@ $action->LevelAction->IsCorrectAnswer = true;
 check(etbVerdict($model, 33, false, 'X') === true);
 $action->LevelAction->IsCorrectAnswer = null;
 check(etbVerdict($model, 33, false, 'X') === null);
-$arrayFileData = [2 => 'mock'];
+$gameSettings = ['json_url' => 'mock'];
 $ok = true;
 $response = '<html>login</html>';
 sendUserCode(etbCode('/A&B', null), -100, '2', 33);

@@ -4,10 +4,10 @@ require_once __DIR__ . '/gameRules.php';
 
 function sendUserCode($text, $chatId, $levelNumber, $levelId, $bonus = false)
 {
-    global $arrayFileData, $jsonObj;
+    global $gameSettings, $jsonObj;
     $field = $bonus ? 'BonusAction.Answer' : 'LevelAction.Answer';
     $payload = ['LevelId' => $levelId, 'LevelNumber' => $levelNumber, $field => $text];
-    $response = sendCodeReturningResult($payload, $arrayFileData[2]);
+    $response = sendCodeReturningResult($payload, $gameSettings['json_url']);
     $model = is_string($response) ? json_decode($response) : null;
     $combined = ($jsonObj->Level->HasAnswerBlockRule ?? null) === false;
     $result = etbVerdict($model, $levelId, $bonus, $text, $combined);

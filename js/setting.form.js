@@ -70,7 +70,16 @@
             }
             if (!response.ok) throw new Error();
             const result = await response.json();
-            if (result.msg === 'SUCCESS') notify('Настройки сохранены');
+            if (result.msg === 'SUCCESS') {
+                form.elements.password.value = form.elements.keyBot.value = '';
+                form.elements.password.required = false;
+                form.elements.password.placeholder = 'Сохранён';
+                notify('Настройки сохранены');
+            } else if (result.msg === 'INVALID') {
+                notify('Проверьте поля. Для нового логина или домена введите пароль.', true);
+            } else if (result.msg === 'STORAGE') {
+                notify('Проверьте схему SQLite (версия 5), права и ключ Encounter.', true);
+            }
             else notify('Проверьте ключ доступа и заполненные поля.', true);
         } catch {
             notify('Не удалось подтвердить сохранение. Проверьте соединение.', true);

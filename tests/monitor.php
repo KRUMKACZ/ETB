@@ -9,12 +9,12 @@ set_error_handler(static function ($severity, $message, $file, $line) {
 $source = dirname(__DIR__);
 $tmp = sys_get_temp_dir() . '/etb-' . bin2hex(random_bytes(8));
 mkdir($tmp, 0700);
-putenv('ETB_DATA_DIR=' . $tmp . '/no-storage');
+putenv('ETB_DATA_DIR=' . $tmp . '-storage');
 try {
-    foreach (['script', 'config', 'classes', 'function', 'files/logFiles/taskLog', 'files/logFiles/gamesLog'] as $dir) {
+    foreach (['database/migrations','script', 'config', 'classes', 'function', 'files/logFiles/taskLog', 'files/logFiles/gamesLog'] as $dir) {
         mkdir($tmp . '/' . $dir, 0700, true);
     }
-    foreach (['function/panelMonitor.php', 'function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
+    foreach (['function/panelSettings.php','function/panelMonitor.php', 'function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
         'config/db_config.example.php', 'function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
         'function/functionParser.php', 'function/statusGame.php', 'function/sectorsCount.php'] as $relative) {
         copy("$source/$relative", "$tmp/$relative");
@@ -23,7 +23,12 @@ try {
         'function/requestToTelegram.php'] as $stub) {
         file_put_contents("$tmp/$stub", '<?php');
     }
-    file_put_contents("$tmp/files/data.txt", "test\ntest\nmock\nmock\n-100\n-200\nmock\n123\n1");
+    foreach (glob("$source/database/migrations/*.sql") as $file) copy($file, "$tmp/database/migrations/".basename($file));
+    require_once "$tmp/function/panelSettings.php";
+    $store = new EtbDatabase();
+    $store->migrate(true);
+    etbSaveSettings($store, ['login'=>'test','password'=>'demo','serverGame'=>'https://demo.invalid/',
+        'nomberGame'=>'123','nomberLevel'=>'0','idСhat'=>'-100','idСhatCore'=>'-200','teamId'=>'1']);
     $active = ['Event' => 0, 'Level' => ['LevelId' => 33, 'Number' => '2', 'Name' => 'L',
         'Tasks' => [['TaskTextFormatted' => 'test-task']], 'Messages' => [['MessageId' => 1, 'MessageText' => 'test-author']],
         'Helps' => [['Number' => 1, 'HelpText' => 'test-hint']]]];
@@ -45,6 +50,12 @@ try {
         $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
     }
     rmdir($tmp);
+    unset($monitorDb);
+    foreach (glob($tmp.'-storage/*') as $sub) {
+        foreach (glob($sub.'/*') as $file) unlink($file);
+        rmdir($sub);
+    }
+    if (is_dir($tmp.'-storage')) rmdir($tmp.'-storage');
 }
 
 function curl_get($url)

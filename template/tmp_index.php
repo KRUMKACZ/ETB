@@ -20,7 +20,7 @@ require_once __DIR__ . '/../function/panelGuard.php';
     <script src="/js/post_header.js"></script>
     <link rel="stylesheet" href="/css/database.css?v=420">
     <script defer src="/js/commonScripts.js?v=420"></script>
-    <script defer src="/js/setting.form.js?v=405"></script>
+    <script defer src="/js/setting.form.js?v=430"></script>
 </head>
 <body class="et-panel">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

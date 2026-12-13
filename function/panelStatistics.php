@@ -76,7 +76,7 @@ function etbImportStatistics(PDO $db, string $root = ETB_LOG_DIR): array
             if (!flock($handle, LOCK_SH | LOCK_NB)) throw new RuntimeException('Log busy');
             $name = basename($path);
             if (isset($obsolete[$name]) && $root === ETB_LOG_DIR
-                && (int)$db->query('PRAGMA user_version')->fetchColumn() === 4
+                && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 4
                 && hash_file('sha256', $path) === $obsolete[$name]) {
                 if (!flock($handle, LOCK_EX | LOCK_NB)) throw new RuntimeException('Log busy');
                 rewind($handle);

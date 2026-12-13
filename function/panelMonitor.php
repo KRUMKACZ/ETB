@@ -1,17 +1,23 @@
 <?php
+require_once __DIR__ . '/panelSettings.php';
 require_once __DIR__ . '/panelStatistics.php';
 
 function etbMonitorDb(): ?PDO
 {
     $db = etbStatsDb();
-    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 4 ? $db : null;
+    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 5 ? $db : null;
 }
 
-function etbMonitorGame(): string
+function etbPrepareGame(PDO $db, array $settings, string $files): void
 {
-    $path = __DIR__ . '/../files/data.txt';
-    $game = is_file($path) ? trim(file($path, FILE_IGNORE_NEW_LINES)[7] ?? '') : '';
-    return preg_match('/^[1-9][0-9]{0,17}$/D', $game) ? $game : '';
+    // Только под monitor.lock. Повторяем сброс при сбое до первого опроса новой игры.
+    if (!$settings['reset_pending']) return;
+    foreach (['level.txt'=>$settings['initial_level'], 'messageId.txt'=>0, 'hints.txt'=>0] as $name=>$value) {
+        if (file_put_contents($files.$name, (string)$value, LOCK_EX) !== strlen((string)$value)) {
+            throw new RuntimeException('Ошибка подготовки состояния игры.');
+        }
+    }
+    $db->prepare('UPDATE settings SET reset_pending=0 WHERE id=1 AND revision=?')->execute([$settings['revision']]);
 }
 
 function etbRunnerActive(): bool

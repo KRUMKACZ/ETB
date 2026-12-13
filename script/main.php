@@ -33,14 +33,20 @@ if (!flock($tickLock, LOCK_EX | LOCK_NB)) {
 }
 try {
     $monitorDb = etbMonitorDb();
-    $monitorGame = etbMonitorGame();
-    if ($monitorDb && etbPaused($monitorDb, $monitorGame)) return;
+    $gameSettings = $monitorDb ? etbSettings($monitorDb) : null;
+    if (!$gameSettings) {
+        echo 'Обновите схему SQLite и сохраните настройки игры.';
+        return;
+    }
+    $monitorGame = $numberGame = (string)$gameSettings['game_number'];
+    if (etbPaused($monitorDb, $monitorGame)) return;
     if (PHP_SAPI !== 'cli' && etbRunnerActive()) return;
-    $jsonObj = new jsonParser($files . 'data.txt');
+    etbPrepareGame($monitorDb, $gameSettings, $files);
+    $jsonObj = new jsonParser($gameSettings['json_url']);
+    if ((etbSettings($monitorDb)['revision'] ?? null) !== $gameSettings['revision']) return;
     $jsonObj->jsonDecode();
     $state = $jsonObj->Event;
-    $chatId = $jsonObj->fileDataArray[4] ?? null;
-    $numberGame = $jsonObj->fileDataArray[7] ?? null;
+    $chatId = (string)$gameSettings['game_chat_id'];
     if (!is_int($state) || !$chatId || !$numberGame) {
         echo 'Нет корректного ответа Encounter или настроек игры.';
         return;

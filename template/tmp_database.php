@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelSettings.php';
 require_once __DIR__ . '/../function/panelGuard.php';
 require_once __DIR__ . '/../function/panelDatabase.php';
 require_once __DIR__ . '/../function/panelAudit.php';
@@ -38,14 +39,14 @@ try {
         $version = (int)$db->query('PRAGMA user_version')->fetchColumn();
         $details['Версия схемы'] = $version;
         $details['Журнал SQLite'] = strtoupper($db->query('PRAGMA journal_mode')->fetchColumn());
-        if ($version < 4) {
-            $buttons['migrate'] = 'Обновить схему и очистить архив';
-            $notice = 'Схема 4. После резервного копирования удалим пять повреждённых журналов с их данными и старые текстовые входы.';
+        if ($version < 5) {
+            $buttons['migrate'] = 'Обновить схему до версии 5';
+            $notice = 'После резервного копирования добавим настройки игры.' . ($version < 4 ? ' Также удалим пять повреждённых журналов и старые текстовые входы.' : '');
         } else {
             $buttons = ['check'=>'Проверить базу','optimize'=>'Оптимизировать','import-stats'=>'Импортировать статистику','import-auth'=>'Импортировать журнал'];
         }
         $buttons['backup'] = 'Создать копию';
-        if ($action === 'save' && $version === 4) {
+        if ($action === 'save' && $version === 5) {
             etbChangeRecord($store,$db,$_POST);
             $notice = 'Изменения сохранены. Резервная копия создана.';
         }
@@ -77,7 +78,15 @@ try {
         clearstatcache();
         $details['Размер'] = $size(filesize($store->file));
         $details['Каталог копий'] = $backupDir;
-        if ($version === 4) {
+        if ($version === 5) {
+            $legacy = dirname($store->file) . '/legacy-data.txt';
+            if ($action === 'import-settings') {
+                etbImportSettings($store);
+                $notice = 'Настройки перенесены. Удалите legacy-data.txt и обновите страницу панели.';
+            }
+            $current = etbSettings($db);
+            $details['Текущая игра'] = $current['game_number'] ?? 'Не настроена';
+            if (!$current && is_file($legacy)) $buttons['import-settings'] = 'Импортировать настройки игры';
             [$records,$page,$pages] = etbRecordList($db,$table,$game,$page);
             $ready = true;
         }

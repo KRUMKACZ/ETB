@@ -3,7 +3,6 @@ require_once __DIR__ . '/../function/gameRules.php';
 
 class jsonParser
 {
-    public $fileDataArray; // Массив данных из файла
     public $json; // Декодированный Json массив движка
     public $LevelName; // Имя уровня
     public $LevelNumber; // Номер уровня
@@ -26,15 +25,11 @@ class jsonParser
     
     private $vowels = array("<br/>", "<br>");
 
-    public function __construct($fileData)
+    public function __construct(string $jsonUrl)
     {
-        $this->fileDataArray = is_file($fileData) ? (file($fileData, FILE_IGNORE_NEW_LINES) ?: []) : [];
-        if (empty($this->fileDataArray[2])) {
-            return;
-        }
         // Только GET. На переходе запрашиваем новый уровень один раз за цикл.
         for ($attempt = 0; $attempt < 2; $attempt++) {
-            $raw = curl_get($this->fileDataArray[2]);
+            $raw = curl_get($jsonUrl);
             $this->json = is_string($raw) ? json_decode($raw) : null;
             if (!etbTransition($this->json->Event ?? null)) {
                 break;
