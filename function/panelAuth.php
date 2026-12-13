@@ -34,34 +34,37 @@ function etbIsHash(string $stored): bool
     return preg_match('/^\$(?:argon2|2[aby]\$)/', $stored) === 1;
 }
 
-// Один счётчик на адрес клиента, включая новые браузерные сессии.
-function etbAttempt(string $file, callable $verify, int $now): int
+// Резервируем попытку до проверки пароля, не удерживая блокировку на время хеширования.
+function etbAttempt(string $client, callable $verify, int $now): int
 {
-    $handle = fopen($file, 'c+');
-    if (!$handle) {
-        throw new RuntimeException('Нет файла счётчика.');
+    $db = (new EtbDatabase())->connect();
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 8) {
+        $db->exec('CREATE TABLE IF NOT EXISTS login_attempts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, client TEXT NOT NULL, attempted_at INTEGER NOT NULL)');
     }
+    $db->exec('BEGIN IMMEDIATE');
     try {
-        if (!flock($handle, LOCK_EX)) {
-            throw new RuntimeException('Нет блокировки счётчика.');
-        }
-        $attempts = json_decode(stream_get_contents($handle), true);
-        $attempts = array_values(array_filter(is_array($attempts) ? $attempts : [],
-            static fn($at) => is_int($at) && $at > $now - 300));
-        if (count($attempts) >= 5) {
-            return 429;
-        }
-        $ok = $verify();
-        $attempts[] = $now;
-        $data = json_encode($ok ? [] : $attempts, JSON_THROW_ON_ERROR);
-        rewind($handle);
-        if (!ftruncate($handle, 0) || fwrite($handle, $data) !== strlen($data)) {
-            throw new RuntimeException('Ошибка записи счётчика.');
-        }
-        return $ok ? 200 : 401;
-    } finally {
-        fclose($handle);
+        $db->prepare('DELETE FROM login_attempts WHERE attempted_at<=?')->execute([$now-300]);
+        $q = $db->prepare('INSERT INTO login_attempts(client,attempted_at)
+            SELECT ?,? WHERE (SELECT count(*) FROM login_attempts WHERE client=?)<5');
+        $q->execute([$client,$now,$client]);
+        $allowed = $q->rowCount() === 1;
+        $ticket = $db->lastInsertId();
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+        throw $e;
     }
+    if (!$allowed) return 429;
+    try {
+        $ok = $verify();
+    } catch (Throwable $e) {
+        $db->prepare('DELETE FROM login_attempts WHERE id=?')->execute([$ticket]);
+        throw $e;
+    }
+    if (!$ok) return 401;
+    $db->prepare('DELETE FROM login_attempts WHERE client=? AND id<=?')->execute([$client,$ticket]);
+    return 200;
 }
 
 require_once __DIR__ . '/panelDatabase.php';

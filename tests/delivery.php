@@ -28,10 +28,11 @@ try {
     $settings = etbSettings($db);
     verifyDelivery($settings['code_mode'] === 'bonus');
     $progress = etbPrepareGame($db,$settings);
-    verifyDelivery(!$progress->needsTask(32,'2') && $progress->event() === 5 && $progress->headerSent($key));
+    verifyDelivery(!$progress->needsTask('2') && $progress->event() === 5 && $progress->headerSent($key));
     verifyDelivery($progress->sent('hint',1) && $progress->sent('message',11) && !$progress->sent('message',12));
-    verifyDelivery($progress->needsTask(33,'2'));
-    $progress->confirmTask(33,'2','demo');
+    verifyDelivery($progress->needsTask('1') && $progress->needsTask('9'));
+    $progress->confirmTask(33,'1','demo');
+    verifyDelivery(!$progress->needsTask('1') && $progress->needsTask('7'));
     $progress->confirm('message',12);
     $progress->confirm('hint',2);
     verifyDelivery(etbSetCodeMode(1,'off') && !etbSetCodeMode(2,'bonus'));

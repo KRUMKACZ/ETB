@@ -14,7 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (is_readable($config)) {
         require_once $config;
     }
-    require_once __DIR__ . '/../function/panelSettings.php';
     $settings = [];
     $unavailable = false;
     try {
@@ -22,12 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db = $store->connect();
         $row = etbSettings($db);
         if ($row) {
-            $settings = [0=>$row['engine_login'], 1=>etbEncounterPassword($store, $db, $row), 3=>$row['engine_url']];
+            $settings = $row + ['password'=>etbEncounterPassword($store,$db,$row)];
         }
     } catch (Throwable) {
         $unavailable = true;
     }
-    $report = etbCreateSession($settings, __DIR__ . '/../files/cookies.txt',
+    $report = etbCreateSession($settings,
         static fn() => etbCookieClient(defined('HEADER_BRAUSER') ? HEADER_BRAUSER : ['Accept-Language: ru']), $preview);
     unset($settings);
     if ($unavailable) $report['error'] = 'Проверьте схему SQLite и ключ Encounter. При потере ключа сохраните пароль заново.';

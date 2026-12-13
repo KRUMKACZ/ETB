@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Один экземпляр на цикл под monitor.lock. Сетевые вызовы выполняются вне транзакций.
+// Один экземпляр на цикл под блокировкой monitor. Сетевые вызовы выполняются вне транзакций.
 final class EtbDelivery
 {
     private array $state;
@@ -37,15 +37,9 @@ final class EtbDelivery
         $this->state['notified_event'] = $event;
     }
 
-    public function needsTask(int $levelId, string $number): bool
+    public function needsTask(string $number): bool
     {
-        if ($this->state['level_number'] !== $number) return true;
-        if ($this->state['level_id'] === null) {
-            // В старом файле и в настройках есть только номер.
-            $this->save('level_id=?', [$levelId]);
-            $this->state['level_id'] = $levelId;
-        }
-        return $this->state['level_id'] !== $levelId;
+        return $this->state['level_number'] !== $number;
     }
 
     public function headerSent(string $key): bool

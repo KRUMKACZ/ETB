@@ -5,7 +5,7 @@ if (!isset($ready) || !$ready) return;
 $csrf = $escape($_SESSION['csrf']);
 ?>
 <section class="et-section">
-    <div class="db-heading"><h2>Записи</h2><small><?= $page ?> / <?= $pages ?></small></div>
+    <div class="db-heading"><h2><?= $escape($caption) ?></h2><small><?= $number($total) ?> · стр. <?= $page ?> / <?= $pages ?></small></div>
     <form class="et-db-action db-controls" action="/template/tmp_database.php" method="post">
         <input type="hidden" name="csrf" value="<?= $csrf ?>">
         <input type="hidden" name="action" value="view">
@@ -22,6 +22,9 @@ $csrf = $escape($_SESSION['csrf']);
     <?php foreach ($records as $record):
         $id = (int)$record[$key];
         $display = match ($table) {
+            'admin'=>$record['username'].' · '.($record['last_login_at'] ?? 'Ещё не входил'),
+            'task_log'=>'Уровень '.$record['level_number'].' · '.$record['delivered_at'],
+            'monitor_state'=>gmdate('Y-m-d H:i:s',$record['observed_at']).' · '.$record['source'],
             'game_clock'=>gmdate('Y-m-d H:i:s',$record['started_at']).' — '.($record['stopped_at']===null?'…':gmdate('Y-m-d H:i:s',$record['stopped_at'])),
             'statistics'=>round($record['execution_ms'],3).' мс · '.($record['recorded_at'] ?? 'Архив'),
             'auth_logs'=>$record['created_at'].' · '.(ETB_LOGIN_RESULTS[$record['result']] ?? '—').' · '.($record['username'] ?? '').' '.($record['ip'] ?? ''),
@@ -29,8 +32,20 @@ $csrf = $escape($_SESSION['csrf']);
         };
     ?>
         <details class="db-record">
-            <summary><?= $table==='auth_logs' ? '№'.$id : 'Игра №'.(int)$record['game_number'] ?> · <?= $escape($display) ?></summary>
-            <p>ID <?= $id ?></p>
+            <summary><?= in_array($table,['auth_logs','admin'],true) ? '№'.$id : 'Игра №'.(int)$record['game_number'] ?> · <?= $escape($display) ?></summary>
+            <?php if ($table==='task_log'): ?>
+                <p><?= $escape($record['engine_url']) ?></p>
+                <div class="db-task"><?= $escape($record['task']) ?></div>
+            <?php elseif ($table==='monitor_state'):
+                $snapshot = json_decode($record['payload'],true) ?: [];
+                foreach (['event'=>'Состояние','level'=>'Уровень','title'=>'Название','latency'=>'Запрос, мс','remaining'=>'Осталось секторов'] as $name=>$title): ?>
+                    <div class="db-line"><span><?= $title ?></span><b><?= $escape($snapshot[$name] ?? '—') ?></b></div>
+                <?php endforeach ?>
+            <?php elseif ($table==='auth_logs'): ?>
+                <p><?= $escape(implode(' · ',array_filter([$record['browser'],$record['os'],$record['transport']]))) ?></p>
+            <?php elseif ($table==='admin'): ?>
+                <p>Изменить логин или пароль можно в разделе «Система → Пользователи».</p>
+            <?php else: ?><p>ID <?= $id ?></p><?php endif ?>
             <?php if ($field): ?>
             <form class="et-db-action db-controls" method="post" action="/template/tmp_database.php">
                 <?php foreach (['csrf'=>$_SESSION['csrf'],'action'=>'save','table'=>$table,'game'=>$game,'page'=>$page,'id'=>$id,'stamp'=>$record['stamp']] as $k=>$v): ?>

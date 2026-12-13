@@ -32,3 +32,13 @@
 #et-live .db-controls button {background:var(--mint);color:#112720}
 #et-live .db-controls button:disabled {opacity:.65}
 @media(max-width:520px){.et-db .db-controls label,.et-db input:not([type=hidden]),.et-db select {width:100%}}
+.et-db .db-summary div {min-width:0;font-size:13px;color:var(--soft)}
+.et-db .db-summary strong {margin-top:5px}
+.et-db .db-status {display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--soft)}
+.et-db .db-status b {color:var(--ink);font-weight:550}
+.et-db .db-task {margin:12px 0;padding:16px;border-radius:10px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.et-db .db-maintenance summary {font-size:16px;font-weight:600}
+.et-db .db-controls input[value="clean-state"] ~ button {background:#3a282d!important;color:#ffb5b5!important}
+.et-db .db-controls select {flex:1}
+.et-db .db-controls>button {color:#112720;background:var(--mint);font-weight:600}
+@media(max-width:520px){.et-db .db-controls select{flex:auto}}

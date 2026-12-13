@@ -24,6 +24,7 @@ jobs:
           if grep -RIlE --include='*.php' 'dataKeyBot|arrays/keys[.]php|keyBot' .; then exit 1; fi
           if grep -RIlE --include='*.php' --exclude='panelLegacyState.php' '(level|hints|messageId|pendingHeader|statusGameEvent|issueLevels|config)[.]txt|fWriteDb|fReadFile|writeLogFile' classes script function template bin codesend.php; then exit 1; fi
           if grep -RIlE --include='*.js' --include='*.php' '(autorise_parser|script/curl|sendHintInChat|requestToTelegramSendPhoto|sendAdressCoordinates|locator)[.]php' classes script function template js; then exit 1; fi
+          if grep -RIlE --include='*.php' --include='*.js' 'web-crawler|script/proxy[.]php|autorise_cook[.]php|timerCookes[.]js' template js script function classes; then exit 1; fi
           php -d error_reporting=-1 tests/delivery.php
           php -d error_reporting=-1 tests/settings.php
           php -d error_reporting=-1 tests/game_rules.php

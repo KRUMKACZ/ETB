@@ -10,10 +10,10 @@ $ok = isset($report) && $report['step'] === 5;
             <strong><?= $escape($report['host']) ?></strong>
         </div>
         <p><?= $ok ? 'Encounter подтвердил вход с сохранёнными cookies. Бот может использовать новую сессию.'
-            : $escape($report['error']) . ' Файл cookies.txt не изменён.' ?></p>
+            : $escape($report['error']) . ' Сохранённая сессия не заменена.' ?></p>
         <ol>
-            <?php foreach (['Запрос входа', 'Получение cookies', 'Запись и чтение временного файла',
-                'Проверка входа с диска', 'Сохранение в files/cookies.txt'] as $i => $label):
+            <?php foreach (['Запрос входа', 'Получение cookies', 'Загрузка в новый клиент cURL',
+                'Проверка входа без пароля', 'Шифрование и проверка записи в SQLite'] as $i => $label):
                 $done = $i < $report['step'];
                 $failed = $i === $report['step']; ?>
                 <li><span><?= $label ?></span>

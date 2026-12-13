@@ -1,10 +1,15 @@
 <?php
-if (PHP_SAPI !== 'cli') {
-    exit;
-}
+if (PHP_SAPI !== 'cli') exit;
 require_once __DIR__ . '/../function/cookieSession.php';
 $dir = $argv[1];
-$target = "$dir/cookies.txt";
+putenv("ETB_DATA_DIR=$dir/session-storage");
+$store = new EtbDatabase();
+$store->migrate(true);
+$data = ['login'=>'good','password'=>'demo','serverGame'=>'https://localhost/','nomberGame'=>'12',
+    'nomberLevel'=>'0','idСhat'=>'-11','idСhatCore'=>'-22','teamId'=>'1'];
+etbSaveSettings($store,$data);
+$db = $store->connect();
+$settings = etbSettings($db) + ['password'=>'demo'];
 $factory = static function () {
     $client = etbCookieClient([]);
     curl_setopt($client, CURLOPT_CONNECT_TO, ['localhost:443:127.0.0.1:18443']);
@@ -12,25 +17,36 @@ $factory = static function () {
 };
 function cookieAssert(bool $ok): void
 {
-    if (!$ok) {
-        throw new RuntimeException('Session test failed at ' . debug_backtrace()[0]['line']);
-    }
+    if (!$ok) throw new RuntimeException('Session test failed at ' . debug_backtrace()[0]['line']);
 }
-file_put_contents($target, 'previous');
-foreach (['denied' => 0, 'external' => 0, 'missing' => 1, 'logout' => 0, 'bad' => 0, 'unknown' => 3, 'good' => 5] as $mode => $step) {
+$read = static fn() => $db->query('SELECT ciphertext FROM encounter_session')->fetchColumn();
+foreach (['good'=>5,'denied'=>0,'external'=>0,'missing'=>1,'logout'=>0,'bad'=>0,'unknown'=>3] as $mode=>$step) {
     $preview = '';
-    $report = etbCreateSession([$mode, 'demo', '', 'https://localhost/'], $target, $factory, $preview);
+    $report = etbCreateSession(['engine_login'=>$mode]+$settings, $factory, $preview);
     if ($mode === 'bad') cookieAssert(str_contains($preview, 'password'));
     cookieAssert($report['step'] === $step);
     cookieAssert(!str_contains(json_encode($report), 'fixture-'));
-    cookieAssert(!glob("$dir/etb-session-*"));
-    if ($mode !== 'good') {
-        cookieAssert(file_get_contents($target) === 'previous');
+    if ($mode === 'good') {
+        cookieAssert($report['http'] === [302,302,200,200]);
+        $saved = $read();
+        cookieAssert($saved && !str_contains($saved, 'fixture-good'));
+    } else {
+        cookieAssert($read() === $saved);
     }
 }
-cookieAssert($report['http'] === [302, 302, 200, 200]);
-cookieAssert(str_contains(file_get_contents($target), 'fixture-good'));
-cookieAssert(etbCreateSession(['good', 'demo', '', 'https://localhost/'], $dir, $factory)['step'] === 0);
+$check = $factory();
+cookieAssert(etbLoadCookies($check,'https://localhost/'));
+curl_setopt($check,CURLOPT_URL,'https://localhost/');
+cookieAssert(str_contains(curl_exec($check),'Account'));
+cookieAssert(!etbLoadCookies($factory(),'https://other.invalid/'));
+cookieAssert(!etbLoadCookies($factory(),'https://localhost/',0));
+$lock = EtbLease::acquire($db,'cookies');
+cookieAssert(etbCreateSession($settings,$factory)['step'] === 0);
+$lock->release();
+etbSaveSettings($store,['nomberGame'=>'13']+$data);
+cookieAssert(etbCreateSession($settings,$factory)['step'] === 4 && $read() === $saved);
+etbSaveSettings($store,['login'=>'another']+$data);
+cookieAssert($read() === false);
 cookieAssert(etbLogoutLink('https://tech.en.cx/Login.aspx?action=logout'));
 cookieAssert(!etbLogoutLink('/Login.aspx?returnUrl=logout'));
-echo "Cookie session OK\n";
+echo "SQLite cookie session OK\n";

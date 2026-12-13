@@ -23,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } else {
         $username = is_string($_POST['username'] ?? null) ? $_POST['username'] : '';
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
-        $counter = __DIR__ . '/files/login-' . hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local') . '.txt';
+        $counter = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'local');
         set_error_handler(static function () {
             throw new RuntimeException('Ошибка хранилища панели.');
         });
@@ -33,7 +33,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 return $identity !== null;
             }, time());
         } catch (Throwable $e) {
-            error_log('ETB: проверьте SQLite, схему 6, наличие пользователей и доступ к files.');
+            error_log('ETB: проверьте SQLite, схему и наличие пользователей.');
             $result = 503;
         } finally {
             restore_error_handler();

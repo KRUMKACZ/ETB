@@ -18,7 +18,7 @@ function checkAuth(bool $ok): void
 $dir = sys_get_temp_dir().'/etb-auth-'.bin2hex(random_bytes(6));
 putenv('ETB_DATA_DIR='.$dir);
 $path = $dir.'/accounts';
-$rate = $dir.'/rate';
+$rate = hash('sha256','local');
 try {
     $store = new EtbDatabase();
     $store->migrate(true);
@@ -61,7 +61,7 @@ try {
     }
     checkAuth(etbAttempt($rate, fn() => true, 105) === 429);
     checkAuth(etbAttempt($rate, fn() => true, 400) === 200);
-    checkAuth(file_get_contents($rate) === '[]');
+    checkAuth((int)$db->query('SELECT count(*) FROM login_attempts')->fetchColumn() === 0);
     echo "Auth OK: $n\n";
 } finally {
     unset($db);
@@ -69,8 +69,6 @@ try {
         foreach (glob($sub.'/*') as $file) unlink($file);
         rmdir($sub);
     }
-    foreach ([$path, $rate] as $file) {
-        if (is_file($file)) unlink($file);
-    }
+    if (is_file($path)) unlink($path);
     rmdir($dir);
 }

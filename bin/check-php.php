@@ -23,8 +23,7 @@ foreach (['flock', 'usleep', 'set_time_limit', 'curl_init', 'mb_strtolower'] as 
     etbCheck($name, function_exists($name));
 }
 if (!in_array('--runtime-only', $argv, true)) {
-    foreach (['config/telegramConfig.php', 'config/brauserConfig.php',
-        'files/cookies.txt'] as $path) {
+    foreach (['config/telegramConfig.php', 'config/brauserConfig.php'] as $path) {
         etbCheck('read ' . $path, is_file("$root/$path") && is_readable("$root/$path"));
     }
     require_once __DIR__ . '/../function/panelAuth.php';
@@ -36,7 +35,7 @@ if (!in_array('--runtime-only', $argv, true)) {
     } catch (Throwable) {
         $healthy = false;
     }
-    etbCheck('SQLite integrity and schema 7', $healthy);
+    etbCheck('SQLite integrity and schema 8', $healthy);
     try {
         $db = (new EtbDatabase())->connect();
         $ready = (bool)$db->query('SELECT session_key FROM admin LIMIT 1')->fetchColumn();
@@ -47,9 +46,8 @@ if (!in_array('--runtime-only', $argv, true)) {
     foreach (['files', 'files/logFiles', 'files/logFiles/gamesLog'] as $path) {
         etbCheck('write ' . $path, is_dir("$root/$path") && is_writable("$root/$path"));
     }
-    foreach (['cookies.txt', 'monitor.lock', 'runner.lock'] as $name) {
-        $path = "$root/files/$name";
-        etbCheck('write files/' . $name, !file_exists($path) || (is_file($path) && is_writable($path)));
-    }
+    require_once __DIR__ . '/../function/panelCookies.php';
+    $game = etbCurrentSettings();
+    etbCheck('SQLite Encounter session', $game && etbLoadCookies(curl_init(),$game['engine_url']));
 }
 exit($failures ? 1 : 0);

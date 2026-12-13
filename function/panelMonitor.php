@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/panelLocks.php';
 require_once __DIR__ . '/panelDelivery.php';
 require_once __DIR__ . '/panelSettings.php';
 require_once __DIR__ . '/panelStatistics.php';
@@ -6,7 +7,7 @@ require_once __DIR__ . '/panelStatistics.php';
 function etbMonitorDb(): ?PDO
 {
     $db = etbStatsDb();
-    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 7 ? $db : null;
+    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 8 ? $db : null;
 }
 
 function etbPrepareGame(PDO $db, array $settings): EtbDelivery
@@ -28,15 +29,11 @@ function etbPrepareGame(PDO $db, array $settings): EtbDelivery
     return new EtbDelivery($db, $settings['revision']);
 }
 
-function etbRunnerActive(): bool
+function etbRunnerActive(PDO $db): bool
 {
-    $path = __DIR__ . '/../files/runner.lock';
-    if (!is_file($path)) return false;
-    $handle = @fopen($path, 'r');
-    if (!$handle) return true;
-    $active = !flock($handle, LOCK_SH | LOCK_NB);
-    fclose($handle);
-    return $active;
+    $q = $db->prepare("SELECT 1 FROM process_locks WHERE name='runner' AND expires_at>?");
+    $q->execute([time()]);
+    return (bool)$q->fetchColumn();
 }
 
 function etbPaused(PDO $db, string $game): bool

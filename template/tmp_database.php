@@ -17,8 +17,8 @@ $number = static fn($value) => number_format((float)$value, 0, ',', ' ');
 $size = static fn($bytes) => number_format($bytes / 1048576, 2, ',', ' ') . ' МиБ';
 $valid = false;
 $ready = false;
-$details = $metrics = $buttons = $games = $backups = $issues = [];
-$notice = 'Выберите таблицу и раскройте запись для просмотра.';
+$details = $buttons = $backups = [];
+$notice = 'Выберите таблицу и раскройте нужную запись.';
 $page = max(1, (int)($_POST['page'] ?? 1));
 $game = max(0, (int)($_POST['game'] ?? 0));
 set_error_handler(static function ($level, $message) {
@@ -39,14 +39,14 @@ try {
         $version = (int)$db->query('PRAGMA user_version')->fetchColumn();
         $details['Версия схемы'] = $version;
         $details['Журнал SQLite'] = strtoupper($db->query('PRAGMA journal_mode')->fetchColumn());
-        if ($version < 7) {
-            $buttons['migrate'] = 'Обновить схему до версии 7';
-            $notice = 'После резервного копирования перенесём состояние игры и режим отправки кодов в SQLite.' . ($version < 4 ? ' Также удалим пять повреждённых журналов и старые текстовые входы.' : '');
+        if ($version < 8) {
+            $buttons['migrate'] = 'Обновить схему до версии 8';
+            $notice = 'Обновление создаст резервную копию. Затем заново создайте cookies Encounter.' . ($version < 4 ? ' Также удалим пять повреждённых журналов и старые текстовые входы.' : '');
         } else {
             $buttons = ['check'=>'Проверить базу','optimize'=>'Оптимизировать','import-stats'=>'Импортировать статистику','import-auth'=>'Импортировать журнал'];
         }
         $buttons['backup'] = 'Создать копию';
-        if ($action === 'save' && $version === 7) {
+        if ($action === 'save' && $version === 8) {
             etbChangeRecord($store,$db,$_POST);
             $notice = 'Изменения сохранены. Резервная копия создана.';
         }
@@ -78,7 +78,7 @@ try {
         clearstatcache();
         $details['Размер'] = $size(filesize($store->file));
         $details['Каталог копий'] = $backupDir;
-        if ($version === 7) {
+        if ($version === 8) {
             $legacy = dirname($store->file) . '/legacy-data.txt';
             if ($action === 'import-settings') {
                 etbImportSettings($store);
@@ -87,7 +87,15 @@ try {
             $current = etbSettings($db);
             $details['Текущая игра'] = $current['game_number'] ?? 'Не настроена';
             if (!$current && is_file($legacy)) $buttons['import-settings'] = 'Импортировать настройки игры';
-            [$records,$page,$pages] = etbRecordList($db,$table,$game,$page);
+            [$state,$counts,$info] = etbDatabaseOverview($db);
+            if ($action === 'clean-state') {
+                $store->check();
+                $removed = etbObsoleteFiles((bool)$state['verified_at'],true);
+                $notice = 'Удалено устаревших файлов — '.$removed.'.';
+            }
+            $obsolete = etbObsoleteFiles((bool)$state['verified_at']);
+            if (in_array($table,['auth_logs','admin'],true)) $game = 0;
+            [$records,$page,$pages,$total] = etbRecordList($db,$table,$game,$page);
             $ready = true;
         }
     }
@@ -100,7 +108,7 @@ try {
     restore_error_handler();
 }
 $form = static function ($key, $label, $params = []) use ($escape) { ?>
-    <form class="et-db-action" action="/template/tmp_database.php" method="post">
+    <form class="et-db-action" <?= $key === 'clean-state' ? 'data-confirm="Удалить старые файлы состояния, счётчики входа и заменённые cookies? Убедитесь, что старый runner остановлен."' : '' ?> action="/template/tmp_database.php" method="post">
         <input type="hidden" name="csrf" value="<?= $escape($_SESSION['csrf']) ?>">
         <input type="hidden" name="action" value="<?= $escape($key) ?>">
         <?php foreach ($params as $name => $value): ?>
@@ -111,15 +119,38 @@ $form = static function ($key, $label, $params = []) use ($escape) { ?>
 <?php }; ?>
 <div class="et-db">
     <section class="et-section">
-        <div class="db-heading"><h2>SQLite</h2><small><?= $escape($details['Окружение'] ?? '') ?></small></div>
+        <div class="db-heading"><h2>SQLite · <?= $escape($details['Размер'] ?? '') ?></h2><small>Схема <?= (int)($version ?? 0) ?></small></div>
         <p role="status" class="<?= $valid ? 'is-good' : 'is-bad' ?>"><?= $escape($notice) ?></p>
-        <div class="db-controls"><?php foreach ($buttons as $key => $label) $form($key,$label); ?></div>
+        <?php if ($ready): ?>
+            <div class="db-summary">
+                <div>Игра<strong><?= $escape($state['game_number'] ?? '—') ?></strong></div>
+                <div>Уровень<strong><?= $escape(!$state['game_number'] ? '—' : ($state['reset_pending'] ? $state['initial_level'] : $state['level_number'])) ?></strong></div>
+                <div>Задания<strong><?= $number($counts['tasks']) ?></strong></div>
+                <div>Циклы<strong><?= $number($counts['cycles']) ?></strong></div>
+            </div>
+            <div class="db-status">
+                <b><?= $state['verified_at'] ? 'Сессия сохранена' : 'Нет сессии Encounter' ?></b>
+                <span><?= $escape($info['Фоновый процесс']) ?> · runner</span>
+                <span>Коды · <?= $escape($info['Отправка кодов']) ?></span>
+            </div>
+            <details><summary>Игра, процессы и входы</summary>
+                <?php foreach ($info as $key=>$value): ?><div class="db-line"><span><?= $escape($key) ?></span><b><?= $escape($value) ?></b></div><?php endforeach ?>
+            </details>
+        <?php endif ?>
+        <div class="db-controls"><?php foreach ($buttons as $key=>$label) if (!in_array($key,['optimize','import-auth','import-stats'],true)) $form($key,$label); ?></div>
         <details><summary>Параметры подключения</summary>
             <?php foreach ($details as $key => $value): ?><div class="db-line"><span><?= $key ?></span><b><?= $escape($value) ?></b></div><?php endforeach; ?>
         </details>
     </section>
     <?php if ($ready): ?>
     <?php require __DIR__ . '/records.php'; ?>
+    <details class="et-section db-maintenance"><summary>Обслуживание и импорт</summary>
+        <div class="db-controls"><?php foreach (['optimize','import-stats','import-auth'] as $key) $form($key,$buttons[$key]); ?></div>
+        <?php if ($obsolete): ?>
+            <p>Остановите старые процессы перед очисткой. Будут удалены устаревшие файлы состояния, блокировки и счётчики. Старый файл cookies удаляется только после сохранения сессии в SQLite.</p>
+            <div class="db-controls"><?php $form('clean-state','Удалить устаревшие файлы · '.$obsolete); ?></div>
+        <?php endif ?>
+    </details>
     <?php if (is_file(ETB_AUDIT_FILE)): ?>
         <section class="et-section"><h2>Старый журнал входов</h2>
             <p>Перенесём записи нового формата, сверим их с копией и удалим auth_log.txt. Старые текстовые строки будут отброшены.</p>

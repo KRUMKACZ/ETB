@@ -20,27 +20,22 @@ if (PHP_SAPI === 'cli') set_time_limit(0);
     require_once __DIR__ . '/../function/statusGame.php';
 require_once __DIR__ . '/../classes/jsonParser.class.php';
 
-// Панель и фоновый процесс не должны обрабатывать один снимок одновременно.
-$files = __DIR__ . '/../files/';
-if (!is_dir($files)) {
-    throw new RuntimeException('Каталог состояния недоступен.');
-}
-$tickLock = fopen($files . 'monitor.lock', 'c');
-if (!$tickLock) throw new RuntimeException('Нет доступа к блокировке мониторинга.');
-if (!flock($tickLock, LOCK_EX | LOCK_NB)) {
-    fclose($tickLock);
+$monitorDb = etbMonitorDb();
+if (!$monitorDb) {
+    echo 'Обновите схему SQLite до версии 8.';
     return;
 }
+if (PHP_SAPI !== 'cli' && etbRunnerActive($monitorDb)) return;
+$tickLock = EtbLease::acquire($monitorDb, 'monitor');
+if (!$tickLock) return;
 try {
-    $monitorDb = etbMonitorDb();
-    $gameSettings = $monitorDb ? etbSettings($monitorDb) : null;
+    $gameSettings = etbSettings($monitorDb);
     if (!$gameSettings) {
         echo 'Обновите схему SQLite и сохраните настройки игры.';
         return;
     }
     $numberGame = (string)$gameSettings['game_number'];
     if (etbPaused($monitorDb, $numberGame)) return;
-    if (PHP_SAPI !== 'cli' && etbRunnerActive()) return;
     $delivery = etbPrepareGame($monitorDb, $gameSettings);
     $jsonObj = new jsonParser($gameSettings['json_url']);
     if ((etbSettings($monitorDb)['revision'] ?? null) !== $gameSettings['revision']) return;
@@ -94,7 +89,7 @@ try {
         if (is_array($level->Sectors ?? null) && isset($level->RequiredSectorsCount, $level->SectorsLeftToClose)) {
             $sectorsCount = sectorsCount($jsonObj->json);
         }
-        if ($delivery->needsTask($level->LevelId, (string)$levelNumber)) {
+        if ($delivery->needsTask((string)$levelNumber)) {
             if (!is_string($jsonObj->task)) {
                 echo 'Ожидание текста задания.';
                 return;
@@ -106,7 +101,7 @@ try {
             }
             $task = $jsonObj->formatText;
             // При сбое второго сообщения повторяем только текст задания.
-            $headerKey = hash('sha256', $numberGame . '/' . $chatId . '/' . $level->LevelId . '/' . $levelNumber);
+            $headerKey = hash('sha256', $numberGame . '/' . $chatId . '/' . $levelNumber);
             if (!$delivery->headerSent($headerKey)) {
                 if (!sendInChat($chatId, $header)) return;
                 $delivery->confirmHeader($headerKey);
@@ -131,5 +126,5 @@ try {
     $elapsed = (hrtime(true) - $start) / 1e9;
     etbRecordStat((string)$numberGame, $elapsed);
 } finally {
-    fclose($tickLock);
+    $tickLock->release();
 }

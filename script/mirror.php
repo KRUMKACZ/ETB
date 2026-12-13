@@ -15,19 +15,17 @@ require_once __DIR__ . '/../function/mirrorView.php';
 require_once __DIR__ . '/../config/brauserConfig.php';
 
 try {
-    require_once __DIR__ . '/../function/panelSettings.php';
-    $cookies = __DIR__ . '/../files/cookies.txt';
+    require_once __DIR__ . '/../function/panelCookies.php';
     $settings = etbCurrentSettings();
     if (!$settings) {
         throw new RuntimeException('Сначала сохраните настройки игры.');
     }
-    if (!is_readable($cookies) || !filesize($cookies)) {
-        throw new RuntimeException('Нет файла сессии. Сначала создайте cookies.');
-    }
     $curl = curl_init();
+    if (!etbLoadCookies($curl,$settings['engine_url'],$settings['revision'])) {
+        throw new RuntimeException('Сессия Encounter недоступна. Создайте cookies в панели.');
+    }
     curl_setopt_array($curl, [
         CURLOPT_HTTPHEADER => HEADER_BRAUSER,
-        CURLOPT_COOKIEFILE => $cookies,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_CONNECTTIMEOUT => 3,

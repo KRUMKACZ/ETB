@@ -2,6 +2,7 @@
 
 function requestToTelegram($data, $type = 'sendMessage')
 {
+    if (class_exists(EtbLease::class, false)) EtbLease::heartbeat();
     $curl = curl_init(API_URL . $type);
     if (!$curl) {
         return false;

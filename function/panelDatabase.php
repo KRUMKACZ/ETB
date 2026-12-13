@@ -140,6 +140,9 @@ final class EtbDatabase
         $db->query('SELECT level_id,level_number,notified_event,pending_header FROM delivery_state LIMIT 0');
         $db->query('SELECT kind,item_id FROM delivery_receipts LIMIT 0');
         $db->query('SELECT game_number,task FROM task_log LIMIT 0');
+        $db->query('SELECT ciphertext,cookie_count,verified_at FROM encounter_session LIMIT 0');
+        $db->query('SELECT client,attempted_at FROM login_attempts LIMIT 0');
+        $db->query('SELECT name,owner,expires_at FROM process_locks LIMIT 0');
         $db->query('SELECT import_key FROM auth_logs LIMIT 0');
         foreach (['settings','admin','auth_logs','games','game_sessions','levels','game_state',
                   'hints','events','telegram_updates','answers','telegram_outbox','statistics','monitoring_marks','statistics_imports','monitor_state','game_clock','monitor_pause'] as $table) {

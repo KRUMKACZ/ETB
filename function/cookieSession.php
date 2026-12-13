@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/panelCookies.php';
+require_once __DIR__ . '/panelLocks.php';
 require_once __DIR__ . '/mirror.php';
 
 function etbCookieClient(array $headers): CurlHandle
@@ -82,30 +84,23 @@ function etbCheckAccount(string $html, string $host): void
     throw new RuntimeException('Вход не подтверждён. На странице нет признаков активной сессии Encounter.');
 }
 
-function etbCreateSession(array $settings, string $target, callable $clientFactory, string &$preview = ''): array
+function etbCreateSession(array $settings, callable $clientFactory, string &$preview = ''): array
 {
     $report = ['host' => '', 'http' => [], 'count' => 0, 'step' => 0, 'error' => ''];
     $preview = '';
-    $tmp = $lock = null;
+    $lock = null;
     try {
-        if (!isset($settings[0], $settings[1], $settings[3]) || trim($settings[0]) === '' || $settings[1] === '') {
-            throw new RuntimeException('Сохраните логин, пароль и адрес сервера в настройках игры.');
-        }
-        $host = mirrorHost(trim($settings[3]));
+        if (!$settings) throw new RuntimeException('Сохраните логин, пароль и адрес сервера в настройках игры.');
+        $store = new EtbDatabase();
+        $db = $store->connect();
+        $host = mirrorHost($settings['engine_url']);
         $report['host'] = $host;
         $base = 'https://' . $host . '/';
-        $dir = dirname($target);
-        if (!is_dir($dir) || !is_writable($dir) || is_link($target)
-            || (file_exists($target) && (!is_file($target) || !is_writable($target)))) {
-            throw new RuntimeException('Нет доступа для записи. Проверьте каталог files и файл cookies.txt.');
-        }
-        $lock = @fopen($target . '.lock', 'c');
-        if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
-            throw new RuntimeException('Не удалось заблокировать запись. Проверьте права или дождитесь завершения другого запроса.');
-        }
+        $lock = EtbLease::acquire($db, 'cookies');
+        if (!$lock) throw new RuntimeException('Уже выполняется создание сессии. Дождитесь завершения.');
         $client = $clientFactory();
         curl_setopt($client, CURLOPT_POSTFIELDS, http_build_query([
-            'socialAssign' => 0, 'Login' => $settings[0], 'Password' => $settings[1],
+            'socialAssign' => 0, 'Login' => $settings['engine_login'], 'Password' => $settings['password'],
             'EnButton1' => 'Вход', 'ddlNetwork' => 1,
         ]));
         $html = etbLoginPage($client, $base, $report, $preview);
@@ -119,18 +114,9 @@ function etbCreateSession(array $settings, string $target, callable $clientFacto
         }
         $report['count'] = count($rows);
         $report['step'] = 2;
-        // cURL уже сформировал строки в формате Netscape, включая #HttpOnly_.
-        $contents = "# Netscape HTTP Cookie File\n" . implode("\n", $rows) . "\n";
-        $tmp = @tempnam($dir, 'etb-session-');
-        if (!$tmp || realpath(dirname($tmp)) !== realpath($dir)
-            || @file_put_contents($tmp, $contents, LOCK_EX) !== strlen($contents)
-            || @file_get_contents($tmp) !== $contents) {
-            throw new RuntimeException('Не удалось записать и прочитать временный файл cookies. Проверьте права и свободное место.');
-        }
-        $report['step'] = 3;
-        // Новый клиент не наследует пароль или cookies исходного запроса.
         $check = $clientFactory();
-        curl_setopt($check, CURLOPT_COOKIEFILE, $tmp);
+        etbCookieLines($check, $rows);
+        $report['step'] = 3;
         [, $page] = mirrorPage($base, $base, function ($url) use ($check, &$report, &$preview) {
             if (etbLogoutLink($url)) {
                 throw new RuntimeException('Проверка остановлена перед выходом из аккаунта.');
@@ -143,22 +129,17 @@ function etbCreateSession(array $settings, string $target, callable $clientFacto
         });
         etbCheckAccount($page, $host);
         $report['step'] = 4;
-        if (!@rename($tmp, $target)) {
-            throw new RuntimeException('Не удалось заменить cookies.txt. Проверьте права и блокировку файла.');
-        }
-        $tmp = null;
+        EtbLease::heartbeat();
+        etbStoreCookies($store, $db, $settings, $rows);
         $report['step'] = 5;
+    } catch (PDOException $error) {
+        $report['error'] = 'Проверьте доступ к SQLite и обновите схему до версии 8.';
     } catch (RuntimeException $error) {
         $report['error'] = $error->getMessage();
     } catch (Throwable $error) {
-        $report['error'] = 'Не удалось выполнить проверку. Проверьте конфигурацию PHP, cURL и DOM.';
+        $report['error'] = 'Проверьте конфигурацию PHP, cURL, OpenSSL и DOM.';
     } finally {
-        if ($tmp && is_file($tmp)) {
-            @unlink($tmp);
-        }
-        if ($lock) {
-            fclose($lock);
-        }
+        $lock?->release();
     }
     return $report;
 }

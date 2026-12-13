@@ -188,6 +188,15 @@ frame.onload = async () => {
             if (name === 'clean-auth') check(!get(operation('clean-auth')), 'old audit removed');
             if (name === 'import-auth') check(result.textContent.includes('Добавлено 0,'), 'audit duplicates');
         }
+        for (const table of ['admin','task_log','monitor_state','auth_logs']) {
+            const browser = get(operation('view')).form;
+            browser.elements.namedItem('table').value = table;
+            browser.requestSubmit();
+            await waitFor('.db-summary');
+            check(get('.et-db select').value === table, 'view ' + table);
+            check(!get('.et-db').textContent.includes('local-fixture-only'), 'credentials hidden');
+            bounds('db ' + table);
+        }
         get('#nav a[href="/template/define/aut_logs.php"]').click();
         await waitFor('.et-attempt');
         check(get('.et-audit h2').textContent.includes('SQLite'), 'SQLite audit source');
