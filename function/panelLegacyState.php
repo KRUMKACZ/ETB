@@ -30,3 +30,27 @@ function etbMigrateDelivery(PDO $db, string $directory): void
         preg_match('/^[a-f0-9]{64}$/D', $header) ? $header : null, $number($event) ? $event : null,
     ]);
 }
+
+function etbObsoleteFiles(bool $sessionSaved, bool $remove = false, string $root = __DIR__."/../files/"): int
+{
+    $names = ['monitor.lock','runner.lock','cookies.txt.lock','level.txt','messageId.txt','hints.txt',
+        'pendingHeader.txt','statusGameEvent.txt','config.txt'];
+    if ($sessionSaved) $names[] = 'cookies.txt';
+    foreach (glob($root.'login-*.txt') ?: [] as $path) {
+        if (preg_match('/^login-[0-9a-f]{64}\.txt$/D',basename($path))) $names[] = basename($path);
+    }
+    $count = 0;
+    foreach ($names as $name) {
+        $path = $root.$name;
+        if (is_link($path) || !is_file($path)) continue;
+        if ($remove) {
+            $handle = @fopen($path, 'rb');
+            if (!$handle) continue;
+            $free = flock($handle, LOCK_EX | LOCK_NB);
+            fclose($handle);
+            if (!$free || !@unlink($path)) continue;
+        }
+        ++$count;
+    }
+    return $count;
+}

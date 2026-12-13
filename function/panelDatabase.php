@@ -154,14 +154,15 @@ final class EtbDatabase
     {
         $steps = self::migrations();
         $this->paths($init);
-        $lock = fopen(dirname($this->file) . '/migration.lock', 'c');
-        if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
-            throw new RuntimeException('Migration in progress');
+        $db = $this->connect($init);
+        if ($db->query('PRAGMA journal_mode=DELETE')->fetchColumn() !== 'delete') {
+            throw new RuntimeException('Journal unavailable');
         }
+        $db->exec('BEGIN IMMEDIATE');
         try {
-            $db = $this->connect($init);
             $version = self::version($db, $steps);
             if ($version === count($steps)) {
+                $db->exec('COMMIT');
                 $this->check();
                 return;
             }
@@ -171,10 +172,6 @@ final class EtbDatabase
             if ($version) {
                 $this->backup();
             }
-            if ($db->query('PRAGMA journal_mode=DELETE')->fetchColumn() !== 'delete') {
-                throw new RuntimeException('Journal unavailable');
-            }
-            $db->beginTransaction();
             if (!$version) {
                 $db->exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
             }
@@ -191,12 +188,11 @@ final class EtbDatabase
                 }
             }
             self::integrity($db);
-            $db->commit();
-        } finally {
-            if (isset($db) && $db->inTransaction()) {
-                $db->rollBack();
-            }
-            fclose($lock);
+            $db->exec('COMMIT');
+        } catch (Throwable $e) {
+            // SQLite может сама откатить транзакцию после ошибки ввода-вывода.
+            try { $db->exec('ROLLBACK'); } catch (PDOException) {}
+            throw $e;
         }
     }
 }

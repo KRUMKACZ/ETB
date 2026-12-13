@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/panelLegacyState.php';
 // Ключи и имена столбцов задаются только здесь.
 function etbTables(): array
 {
@@ -123,28 +124,4 @@ function etbDatabaseOverview(PDO $db): array
         'Игры с отметками времени'=>$counts['games'],
     ];
     return [$state,$counts,$info];
-}
-
-function etbObsoleteFiles(bool $sessionSaved, bool $remove = false, string $root = __DIR__."/../files/"): int
-{
-    $names = ['monitor.lock','runner.lock','cookies.txt.lock','level.txt','messageId.txt','hints.txt',
-        'pendingHeader.txt','statusGameEvent.txt','config.txt'];
-    if ($sessionSaved) $names[] = 'cookies.txt';
-    foreach (glob($root.'login-*.txt') ?: [] as $path) {
-        if (preg_match('/^login-[0-9a-f]{64}\.txt$/D',basename($path))) $names[] = basename($path);
-    }
-    $count = 0;
-    foreach ($names as $name) {
-        $path = $root.$name;
-        if (is_link($path) || !is_file($path)) continue;
-        if ($remove) {
-            $handle = @fopen($path, 'rb');
-            if (!$handle) continue;
-            $free = flock($handle, LOCK_EX | LOCK_NB);
-            fclose($handle);
-            if (!$free || !@unlink($path)) continue;
-        }
-        ++$count;
-    }
-    return $count;
 }
