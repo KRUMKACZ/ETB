@@ -73,6 +73,14 @@ $hunt .= '<p>Повтор</p><img src="/p1"><p>53.596111, 19.562222</p>';
 $result = TaskFormatter::format($hunt,$url);
 expectFormat($result['heading'] === 'Фотохота' && count($result['points']) === 3 && count($result['images']) === 11);
 expectFormat(str_contains($result['html'],"🖼 Фото 1–4\nN53.601234 E19.571234\n🖼 Фото 5–8\n53,612345; 19,582345\n🖼 Фото 9–11\nПовтор\n🖼 Фото 1\n"));
+$sections = "<h2>Фотохота</h2><p>Найдите точки.</p>\r<br/>\r<br/>"
+    .'<h3>Точка 1</h3><p>53.596111, 19.562222</p><img src="/1"><img src="/2">'
+    .'<h3>Точка 2</h3><p>У входа.</p><hr><br><p><strong>Формат ответа:</strong> четыре цифры.</p>';
+expectFormat(TaskFormatter::format($sections,$url)['html'] === "<b>Фотохота</b>\nНайдите точки.\n\n"
+    ."<b>Точка 1</b>\n53.596111, 19.562222\n🖼 Фото 1–2\n\n<b>Точка 2</b>\nУ входа.\n\n<b>Формат ответа:</b> четыре цифры.");
+expectFormat(TaskFormatter::format('<p>А</p><p><b>Ориентир</b></p><p><b>Красная</b> дверь</p><p>Б</p>',$url)['html']
+    === "А\n\n<b>Ориентир</b>\n<b>Красная</b> дверь\nБ");
+expectFormat(TaskFormatter::format('<hr><h2 hidden>secret</h2>А<hr><hr>Б<hr>',$url)['html'] === "А\n\nБ");
 $long = '<b>'.str_repeat('💡 &amp; текст ',1500).'</b>';
 $parts = TaskFormatter::parts($long);
 expectFormat(count($parts) === 3 && str_contains(end($parts),'Продолжение'));
@@ -104,6 +112,7 @@ $photos = '';
 for ($i=1;$i<=11;$i++) $photos .= '<img src="/pic'.$i.'.jpg">';
 TelegramSender::deliver($delivery,'-1','task/3','Тест',$photos.'53.1234 19.5432',$url,'1/44/3');
 expectFormat(array_column($requests,0) === ['sendMessage','sendMediaGroup','sendLocation']);
+expectFormat(str_contains($requests[0][1]['text'],"В альбоме первые 5.\n\n🖼 Фото 1–11"));
 expectFormat(substr_count($requests[0][1]['text'],'53.1234') === 1);
 expectFormat(count(json_decode($requests[1][1]['media'])) === 5);
 $buttons = json_decode($requests[2][1]['reply_markup'],true)['inline_keyboard'][0];

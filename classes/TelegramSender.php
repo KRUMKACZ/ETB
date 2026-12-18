@@ -94,7 +94,7 @@ final class TelegramSender
         $text = $title."\n";
         if ($item['notes'] !== '') $text .= $item['notes']."\n";
         if (!$item['visiblePoint'] && count($item['points']) === 1) $text .= "📍 <code>".implode(', ',$item['points'][0])."</code>\n";
-        $text .= $item['html'];
+        if ($item['html'] !== '') $text .= "\n".$item['html'];
         $parts = TaskFormatter::parts($text);
         $key = hash('sha256', $chat.'/'.$key.'/'.$source);
         foreach ($parts as $i=>$part) {

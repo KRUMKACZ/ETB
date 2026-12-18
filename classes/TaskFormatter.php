@@ -105,14 +105,24 @@ final class TaskFormatter
     {
         $result = '';
         $hasText = false;
+        $section = false;
         foreach (preg_split('/\R/u', $html) as $line) {
+            // Маркер ставит walk() перед заголовками и на месте <hr>.
+            if ($line === '<section-break>') {
+                $section = true;
+                continue;
+            }
             if (preg_match('/^\h*$/uD', strip_tags($line))) {
                 // На пустой строке могут открываться или закрываться теги форматирования.
                 preg_match_all('/<[^>]+>/', $line, $tags);
                 $result .= implode('', $tags[0]);
                 continue;
             }
-            if ($hasText) $result .= "\n";
+            // Авторы часто оформляют подзаголовки через <p><strong>…</strong></p>.
+            // Обычное выделение внутри предложения оставляем на месте.
+            $label = preg_match('~^\h*<b>[^<>]{1,100}(?::</b>|</b>(?:\h*:|\h*$))~uD', $line);
+            if ($hasText) $result .= ($section || $label) ? "\n\n" : "\n";
+            $section = false;
             $result .= $line;
             $hasText = true;
         }
@@ -199,6 +209,10 @@ final class TaskFormatter
         }
         $block = in_array($name,['p','div','li','ul','ol','tr','pre','blockquote','section','article','hr','h1','h2','h3','h4','h5','h6'],true);
         if ($block) $this->line();
+        if (in_array($name,['h1','h2','h3','h4','h5','h6','hr'],true)
+            && !isset($this->active['pre']) && !isset($this->active['code'])) {
+            $this->html .= "<section-break>\n";
+        }
         if ($name === 'ol') $this->listNumbers[$depth] = 0;
         if ($name === 'li') {
             if ($node->parentNode->nodeName === 'ol') {
