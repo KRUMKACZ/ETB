@@ -48,6 +48,31 @@ expectFormat($compact['html'] === "<b>Уточнение координат</b>\
 expectFormat($compact['points'] === [['53.595789','19.566123']]);
 expectFormat(TaskFormatter::plain(TaskFormatter::format("<b>А<br></b><br><i>Б</i>",$url)['html']) === "А\nБ");
 expectFormat(TaskFormatter::format("<pre>А\n\n  Б</pre>",$url)['html'] === "<pre>А\n  Б</pre>");
+$raw = "<h2>Старая станция</h2>\r\n\r\n<img src=\"/station\"\r\n width=\"500\" alt=\"Станция\">\r\n<p>53.595123, 19.565432</p>";
+$wrapped = str_replace("\n",'<br/>',$raw);
+foreach ([$raw,$wrapped] as $source) {
+    $station = TaskFormatter::format($source,$url);
+    expectFormat($station['html'] === "<b>Старая станция</b>\n🖼 Фото 1 · Станция\n53.595123, 19.565432");
+    expectFormat($station['heading'] === 'Старая станция' && $station['visiblePoint']);
+}
+foreach ([$raw,''] as $source) {
+    $snapshot = json_encode(['Event'=>0,'Level'=>['Tasks'=>[['TaskText'=>$source,'TaskTextFormatted'=>$wrapped,'ReplaceNlToBr'=>false]]]]);
+    $parser = new jsonParser('mock');
+    $parser->jsonDecode();
+    expectFormat($parser->task === ($source ?: $wrapped) && $parser->taskLineBreaks === ($source === ''));
+}
+expectFormat(TaskFormatter::format("А\r\n  Б<br>В",$url,false)['html'] === "А Б\nВ");
+expectFormat(TaskFormatter::format('<img src="/1" alt="А"><br><img src="/2" title="Б">',$url)['html'] === '🖼 Фото 1–2 · 1. А · 2. Б');
+$hunt = '<h1 hidden>secret</h1><h2>Фот<span hidden>secret</span>охота</h2>';
+$i = 0;
+foreach (['53.596111, 19.562222'=>4,'N53.601234 E19.571234'=>4,'53,612345; 19,582345'=>3] as $point=>$count) {
+    $hunt .= "<p>$point</p>";
+    for ($n=0;$n<$count;$n++) $hunt .= '<img src="/p'.(++$i).'">'."\r<br/>  ";
+}
+$hunt .= '<p>Повтор</p><img src="/p1"><p>53.596111, 19.562222</p>';
+$result = TaskFormatter::format($hunt,$url);
+expectFormat($result['heading'] === 'Фотохота' && count($result['points']) === 3 && count($result['images']) === 11);
+expectFormat(str_contains($result['html'],"🖼 Фото 1–4\nN53.601234 E19.571234\n🖼 Фото 5–8\n53,612345; 19,582345\n🖼 Фото 9–11\nПовтор\n🖼 Фото 1\n"));
 $long = '<b>'.str_repeat('💡 &amp; текст ',1500).'</b>';
 $parts = TaskFormatter::parts($long);
 expectFormat(count($parts) === 3 && str_contains(end($parts),'Продолжение'));
@@ -72,10 +97,14 @@ TelegramSender::deliver($delivery,'-1','task/2','Тест','<b>Вход</b>',$ur
 expectFormat(count($requests) === 2 && !isset($requests[1][1]['parse_mode']));
 $reject = 0;
 $requests = [];
+TelegramSender::deliver($delivery,'-1','geo','Тест','<a href="geo:53.596111,19.567222">Открыть</a>',$url);
+expectFormat(str_contains($requests[0][1]['text'],'📍 <code>53.596111, 19.567222</code>'));
+$requests = [];
 $photos = '';
 for ($i=1;$i<=11;$i++) $photos .= '<img src="/pic'.$i.'.jpg">';
 TelegramSender::deliver($delivery,'-1','task/3','Тест',$photos.'53.1234 19.5432',$url,'1/44/3');
 expectFormat(array_column($requests,0) === ['sendMessage','sendMediaGroup','sendLocation']);
+expectFormat(substr_count($requests[0][1]['text'],'53.1234') === 1);
 expectFormat(count(json_decode($requests[1][1]['media'])) === 5);
 $buttons = json_decode($requests[2][1]['reply_markup'],true)['inline_keyboard'][0];
 expectFormat(str_contains($buttons[0]['url'],'19.5432%2C53.1234') && str_contains($buttons[1]['url'],'53.1234%2C19.5432'));

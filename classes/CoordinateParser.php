@@ -11,18 +11,19 @@ final class CoordinateParser
         return array_values($this->points);
     }
 
-    private function add(string $lat, string $lon): void
+    private function add(string $lat, string $lon): bool
     {
         $pair = [];
         foreach ([$lat,$lon] as $i=>$value) {
             $value = str_replace(',', '.', trim($value));
             if (!preg_match('/^[+-]?\d{1,3}(?:\.\d{1,15})?$/D', $value) ||
-                abs((float)$value) > ($i ? 180 : 90)) return;
+                abs((float)$value) > ($i ? 180 : 90)) return false;
             $value = ltrim($value, '+');
             $pair[] = (float)$value == 0 ? '0' : $value;
         }
         $key = sprintf('%.9F,%.9F', ...$pair);
         $this->points[$key] ??= $pair;
+        return true;
     }
 
     public function link(string $url): void
@@ -52,8 +53,9 @@ final class CoordinateParser
         }
     }
 
-    public function scan(string $text): void
+    public function scan(string $text): bool
     {
+        $visible = false;
         $text = str_replace(["\u{00a0}", "\u{202f}", '−', 'º', '′', '’', '″'], [' ',' ','-','°',"'","'",'"'], $text);
         $text = preg_replace_callback('~(?:https?://|geo:)[^\s<>"]+~iu', function ($m) {
             $this->link($m[0]);
@@ -73,8 +75,9 @@ RX;
         foreach ($matches as $m) {
             $lat = self::degrees($m[2], $m[1], $m[3]);
             $lon = self::degrees($m[5], $m[4], $m[6]);
-            if ($lat !== null && $lon !== null) $this->add($lat,$lon);
+            if ($lat !== null && $lon !== null && $this->add($lat,$lon)) $visible = true;
         }
+        return $visible;
     }
 
     private static function degrees(string $value, ?string $before, ?string $after): ?string

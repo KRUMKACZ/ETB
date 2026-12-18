@@ -6,7 +6,10 @@ final class TaskFormatter
 {
     private string $html = '';
     private bool $complex = false;
+    private string $heading = '';
+    private bool $lineBreaks = true;
     private array $images = [];
+    private array $photos = [];
     private CoordinateParser $coordinates;
     private array $active = [];
     private int $nodes = 0;
@@ -29,9 +32,15 @@ final class TaskFormatter
         return html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5,'UTF-8');
     }
 
-    public static function format(string $source, string $url): array
+    public static function format(string $source, string $url, bool $lineBreaks = true): array
     {
         $self = new self($url);
+        $self->lineBreaks = $lineBreaks;
+        // Encounter иногда вставляет <br/> между атрибутами одного тега.
+        if (strlen($source) <= 2000000 && stripos($source,'<br') !== false) {
+            $source = preg_replace_callback('~<[a-z][^<>]*(?:<br\s*/?>[^<>]*)+>~i',
+                static fn($m) => preg_replace('~<br\s*/?>~i',' ',$m[0]), $source) ?? $source;
+        }
         $dom = new DOMDocument();
         $html = '<!doctype html><html><head><meta charset="utf-8"></head><body>'.$source.'</body></html>';
         if (strlen($source) > 2000000 ||
@@ -51,14 +60,44 @@ final class TaskFormatter
             }
             $self->walk($dom,0);
         }
-        $body = self::compactLines($self->html);
-        $self->coordinates->scan(self::plain($body));
+        $body = self::compactLines($self->photoGroups($self->html));
+        $visiblePoint = $self->coordinates->scan(self::plain($body));
         $images = array_keys($self->images);
         $notes = [];
         if ($self->complex) $notes[] = '⚠️ В оригинале есть особое оформление. Проверьте задание в движке.';
         if ($images) $notes[] = '🖼 Изображений — '.count($images).(count($images)>5 ? '. В альбоме первые 5.' : '');
         if ($body === '' && !$notes) $notes[] = 'Откройте оригинал в движке.';
-        return ['html'=>$body,'notes'=>implode("\n",$notes),'images'=>$images,'points'=>$self->coordinates->points()];
+        return ['html'=>$body,'heading'=>$self->heading,'visiblePoint'=>$visiblePoint,
+            'notes'=>implode("\n",$notes),'images'=>$images,'points'=>$self->coordinates->points()];
+    }
+
+    // Маркеры создаёт только walk(), текст из DOM уже экранирован.
+    private function photoGroups(string $html): string
+    {
+        return preg_replace_callback('~<photo:\d+>(?:[\s\p{Z}]*+<photo:\d+>)*~u', function ($match) {
+            preg_match_all('/\d+/', $match[0], $numbers);
+            $ids = $labels = $ranges = [];
+            foreach ($numbers[0] as $index) {
+                [$id,$label] = $this->photos[$index];
+                $ids[$id] = $id;
+                if ($label !== '') $labels[$id] = self::escape($label);
+            }
+            $first = $last = null;
+            foreach ($ids as $id) {
+                if ($first !== null && $id !== $last + 1) {
+                    $ranges[] = $first === $last ? $first : $first.'–'.$last;
+                    $first = null;
+                }
+                $first ??= $id;
+                $last = $id;
+            }
+            $ranges[] = $first === $last ? $first : $first.'–'.$last;
+            $caption = '🖼 Фото '.implode(', ', $ranges);
+            foreach ($labels as $id=>$label) {
+                $caption .= (count($ids) === 1 ? ' · ' : " · $id. ").$label;
+            }
+            return $caption;
+        }, $html) ?? strip_tags($html,'<b><i><u><s><code><pre><a>');
     }
 
     // Пустые абзацы, отступы HTML и серии <br> не должны раздвигать текст.
@@ -115,7 +154,12 @@ final class TaskFormatter
             return;
         }
         if ($node instanceof DOMText) {
-            $this->html .= self::escape($node->data);
+            $text = $node->data;
+            if (!isset($this->active['pre']) && !isset($this->active['code'])) {
+                $text = preg_replace($this->lineBreaks ? '/\h*\R\h*/u' : '/\s+/u', $this->lineBreaks ? "\n" : ' ', $text);
+                if ($this->html === '' || str_ends_with($this->html,"\n")) $text = ltrim($text," \t");
+            }
+            $this->html .= self::escape($text);
             return;
         }
         $name = strtolower($node->nodeName);
@@ -147,7 +191,10 @@ final class TaskFormatter
             $this->images[$src] ??= count($this->images)+1;
             $id = $this->images[$src];
             $label = trim($node->getAttribute('alt') ?: $node->getAttribute('title'));
-            if ($label || $id <= 5) $this->html .= ' [Фото '.$id.($label ? ' · '.self::escape($label) : '').'] ';
+            $this->line();
+            $this->html .= '<photo:'.count($this->photos).'>';
+            $this->photos[] = [$id,$label];
+            $this->line();
             return;
         }
         $block = in_array($name,['p','div','li','ul','ol','tr','pre','blockquote','section','article','hr','h1','h2','h3','h4','h5','h6'],true);
@@ -178,7 +225,13 @@ final class TaskFormatter
             $this->active[$tag] = true;
             $this->html .= "<$tag$attr>";
         }
+        $heading = $this->heading === '' && in_array($name,['h1','h2'],true);
+        if ($heading) $start = strlen($this->html);
         foreach ($node->childNodes as $child) $this->walk($child,$depth+1);
+        if ($heading) {
+            $title = trim(preg_replace('/\s+/u',' ',self::plain(substr($this->html,$start))));
+            if (mb_strlen($title) <= 150) $this->heading = $title;
+        }
         if ($tag !== '') {
             $this->html .= "</$tag>";
             unset($this->active[$tag]);

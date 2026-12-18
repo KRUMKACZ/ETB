@@ -11,6 +11,7 @@ class jsonParser
     public $LevelId; //
     public $Event; // Состояние движка
     public $timeout; // Время на уровень
+    public bool $taskLineBreaks = true;
     public $task; // Задание
 
     public $hasAnswerBlockRule; // Блокировка движка
@@ -40,7 +41,10 @@ class jsonParser
         $this->timeout = is_numeric($level->Timeout ?? null) ? (int) $level->Timeout : 0;
         $this->hasAnswerBlockRule = $level->HasAnswerBlockRule ?? false;
         $task = $level->Tasks[0] ?? $level->Task ?? null;
-        $this->task = $task->TaskTextFormatted ?? $task->TaskText ?? null;
+        $raw = $task->TaskText ?? null;
+        $useRaw = is_string($raw) && trim($raw) !== '';
+        $this->task = $useRaw ? $raw : ($task->TaskTextFormatted ?? $raw);
+        $this->taskLineBreaks = !$useRaw || ($task->ReplaceNlToBr ?? true) !== false;
     }
 
     public function jsonHelps(EtbDelivery $delivery, $chatId, string $url = '')

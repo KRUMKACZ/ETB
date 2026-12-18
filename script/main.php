@@ -82,7 +82,6 @@ try {
         }
         $levelNumber = $jsonObj->LevelNumber;
         $sectorsCount = '—';
-        $levelNumberName = htmlspecialchars($levelNumber . '. ' . $jsonObj->LevelName, ENT_QUOTES, 'UTF-8');
         $timeoutSend = $jsonObj->timeout > 0
             ? '⏱ Автопереход через ' . round($jsonObj->timeout / 60, 2) . ' мин.'
             : 'Нет автоперехода';
@@ -94,6 +93,10 @@ try {
                 echo 'Ожидание текста задания.';
                 return;
             }
+            $prepared = TaskFormatter::format($jsonObj->task,$gameSettings['game_url'],$jsonObj->taskLineBreaks);
+            $name = trim((string)$jsonObj->LevelName);
+            if ($name === '') $name = $prepared['heading'];
+            $levelNumberName = TaskFormatter::escape($levelNumber . ($name === '' ? '' : '. '.$name));
             $header = "❗️ #АП $levelNumberName\n<b>$sectorsCount</b>\n$timeoutSend";
             foreach ((array)($level->Helps ?? []) as $hint) {
                 if (isset($hint->Number) && is_numeric($hint->RemainSeconds ?? null) && $hint->RemainSeconds > 0) {
@@ -112,7 +115,7 @@ try {
                 $delivery->confirmHeader($headerKey);
             }
             $task = TelegramSender::deliver($delivery,$chatId,"task/$levelNumber",'📜 <b>Задание:</b>',
-                $jsonObj->task,$gameSettings['game_url'],$gameSettings['revision'].'/'.$level->LevelId.'/'.$levelNumber);
+                $jsonObj->task,$gameSettings['game_url'],$gameSettings['revision'].'/'.$level->LevelId.'/'.$levelNumber,$prepared);
             if ($task === null) return;
             $delivery->confirmTask($level->LevelId, (string)$levelNumber, $task);
         }

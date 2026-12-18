@@ -30,8 +30,8 @@ try {
     $store->migrate(true);
     etbSaveSettings($store, ['login'=>'test','password'=>'demo','serverGame'=>'https://demo.invalid/',
         'nomberGame'=>'123','nomberLevel'=>'0','idСhat'=>'-100','idСhatCore'=>'-200','teamId'=>'1']);
-    $active = ['Event' => 0, 'Level' => ['LevelId' => 33, 'Number' => '2', 'Name' => 'L',
-        'Tasks' => [['TaskTextFormatted' => 'test-task']], 'Messages' => [['MessageId' => 1, 'MessageText' => 'test-author']],
+    $active = ['Event' => 0, 'Level' => ['LevelId' => 33, 'Number' => '2', 'Name' => '',
+        'Tasks' => [['TaskTextFormatted' => '<h2>Фотохота</h2>test-task']], 'Messages' => [['MessageId' => 1, 'MessageText' => 'test-author']],
         'Helps' => [['Number' => 1, 'HelpText' => 'test-hint']]]];
     $queue = [['Event' => 5], ['Event' => 19], $active, $active, $active, ['Event' => 4], ['Event' => 6], ['Event' => 17]];
     $sent = [];
@@ -40,7 +40,7 @@ try {
         include "$tmp/script/main.php";
     }
     if ($queue || !$failed || count($sent) !== 6 || $sent[0] !== 'GAME START' || $sent[5] !== 'GAME END'
-        || !str_contains($sent[2], 'test-task') || !str_contains($sent[3], 'test-author')
+        || !str_contains($sent[1], '#АП 2. Фотохота') || !str_contains($sent[2], 'test-task') || !str_contains($sent[3], 'test-author')
         || !str_contains($sent[4], 'test-hint')) {
         throw new RuntimeException('Unexpected delivery order');
     }

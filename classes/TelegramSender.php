@@ -70,7 +70,7 @@ final class TelegramSender
         $parser->jsonDecode();
         if (empty($parser->json->Level->IsPassed) && empty($parser->json->Level->Dismissed)
             && is_string($parser->task) && $offset >= 5 && $offset % 5 === 0) {
-            $images = TaskFormatter::format($parser->task,$url)['images'];
+            $images = TaskFormatter::format($parser->task,$url,$parser->taskLineBreaks)['images'];
             $context = $settings['revision'].'/'.$parser->LevelId.'/'.$parser->LevelNumber;
             $expected = json_decode(self::keyboard($url,$chat,$images,$offset,$context),true);
             if (hash_equals($expected['inline_keyboard'][1][0]['callback_data'] ?? '',$data)) {
@@ -88,12 +88,12 @@ final class TelegramSender
     }
 
     public static function deliver(EtbDelivery $delivery, string $chat, string $key, string $title,
-        string $source, string $url, string $context = ''): ?string
+        string $source, string $url, string $context = '', ?array $item = null): ?string
     {
-        $item = TaskFormatter::format($source,$url);
+        $item ??= TaskFormatter::format($source,$url);
         $text = $title."\n";
         if ($item['notes'] !== '') $text .= $item['notes']."\n";
-        if (count($item['points']) === 1) $text .= "📍 <code>".implode(', ',$item['points'][0])."</code>\n";
+        if (!$item['visiblePoint'] && count($item['points']) === 1) $text .= "📍 <code>".implode(', ',$item['points'][0])."</code>\n";
         $text .= $item['html'];
         $parts = TaskFormatter::parts($text);
         $key = hash('sha256', $chat.'/'.$key.'/'.$source);
