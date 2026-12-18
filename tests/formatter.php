@@ -41,6 +41,13 @@ $item = TaskFormatter::format($input,$url);
 expectFormat(str_contains($item['html'],"Знак &amp; <b>текст</b>\nБ") && str_contains($item['html'],'2. два'));
 expectFormat(!preg_match('/secret|answer|css|javascript/',$item['html']) && $item['notes'] !== '');
 expectFormat($item['images'] === ['https://tech.en.cx/a','https://tech.en.cx/b']);
+$hint = "<p><b>Уточнение координат</b></p>\r\n\r\n<p>Осмотрите дверь.</p>\n  \n"
+    ."<p>&nbsp;</p><p>53.595789,19.566123</p><br><br/><br />\n<p><i>Западная стена</i></p>";
+$compact = TaskFormatter::format($hint,$url);
+expectFormat($compact['html'] === "<b>Уточнение координат</b>\nОсмотрите дверь.\n53.595789,19.566123\n<i>Западная стена</i>");
+expectFormat($compact['points'] === [['53.595789','19.566123']]);
+expectFormat(TaskFormatter::plain(TaskFormatter::format("<b>А<br></b><br><i>Б</i>",$url)['html']) === "А\nБ");
+expectFormat(TaskFormatter::format("<pre>А\n\n  Б</pre>",$url)['html'] === "<pre>А\n  Б</pre>");
 $long = '<b>'.str_repeat('💡 &amp; текст ',1500).'</b>';
 $parts = TaskFormatter::parts($long);
 expectFormat(count($parts) === 3 && str_contains(end($parts),'Продолжение'));

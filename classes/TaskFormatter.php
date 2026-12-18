@@ -51,7 +51,7 @@ final class TaskFormatter
             }
             $self->walk($dom,0);
         }
-        $body = trim($self->html);
+        $body = self::compactLines($self->html);
         $self->coordinates->scan(self::plain($body));
         $images = array_keys($self->images);
         $notes = [];
@@ -59,6 +59,25 @@ final class TaskFormatter
         if ($images) $notes[] = '🖼 Изображений — '.count($images).(count($images)>5 ? '. В альбоме первые 5.' : '');
         if ($body === '' && !$notes) $notes[] = 'Откройте оригинал в движке.';
         return ['html'=>$body,'notes'=>implode("\n",$notes),'images'=>$images,'points'=>$self->coordinates->points()];
+    }
+
+    // Пустые абзацы, отступы HTML и серии <br> не должны раздвигать текст.
+    private static function compactLines(string $html): string
+    {
+        $result = '';
+        $hasText = false;
+        foreach (preg_split('/\R/u', $html) as $line) {
+            if (preg_match('/^\h*$/uD', strip_tags($line))) {
+                // На пустой строке могут открываться или закрываться теги форматирования.
+                preg_match_all('/<[^>]+>/', $line, $tags);
+                $result .= implode('', $tags[0]);
+                continue;
+            }
+            if ($hasText) $result .= "\n";
+            $result .= $line;
+            $hasText = true;
+        }
+        return trim($result);
     }
 
     private function url(string $url): ?string
@@ -185,13 +204,14 @@ final class TaskFormatter
             $width = $token[0] === '&' ? 1 : strlen(mb_convert_encoding($token,'UTF-16LE','UTF-8'))/2;
             if ($size+$width > 3800 || ($size >= 3300 && $token === "\n")) {
                 if (count($out) === 2) {
-                    $part .= $close($open)."\n\n… Продолжение в оригинале.";
+                    $part .= $close($open)."\n… Продолжение в оригинале.";
                     $open = [];
                     break;
                 }
                 $out[] = $part.$close($open);
                 $part = implode('',$open);
                 $size = 0;
+                if ($token === "\n") continue;
             }
             $part .= $token;
             $size += $width;
