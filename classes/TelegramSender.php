@@ -34,6 +34,7 @@ final class TelegramSender
     private static function locations(string $chat, array $points): void
     {
         if (!$points) return;
+        $rejected = false;
         if (count($points) === 1) {
             $buttons = [];
             foreach (CoordinateParser::maps($points[0]) as $name=>$url) $buttons[] = ['text'=>$name,'url'=>$url];
@@ -100,6 +101,7 @@ final class TelegramSender
             if ($delivery->partSent($key,$i)) continue;
             $body = ['chat_id'=>$chat,'text'=>$part,'parse_mode'=>'HTML','link_preview_options'=>'{"is_disabled":true}'];
             if (!$i && $url !== '') $body['reply_markup'] = self::keyboard($url,$chat,$item['images'],5,$context);
+            $rejected = false;
             if (!requestToTelegram($body,'sendMessage',$rejected)) {
                 if (!$rejected) return null;
                 unset($body['parse_mode']);

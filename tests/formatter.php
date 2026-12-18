@@ -30,6 +30,7 @@ foreach (['99.1234 200.5678','-91.1234 14.2345','53.1234X 19.5432','53°61′12�
     '<style>.a{color:red}</style><script>53.1234 19.2345</script>'] as $input) {
     expectFormat(!TaskFormatter::format($input,$url)['points']);
 }
+expectFormat(TaskFormatter::format("N 53 12.345 E 019 45.678",$url)['points'] === [['53.20575','19.7613']]);
 expectFormat(TaskFormatter::format("N 53° 12.345'\nE 19° 45.678'",$url)['points'] === [['53.20575','19.7613']]);
 expectFormat(TaskFormatter::format('53°12′34.5″N 19°45′12.3″W',$url)['points'] === [['53.2095833333','-19.7534166667']]);
 expectFormat(TaskFormatter::format('−53.1111, -9.123456789',$url)['points'] === [['-53.1111','-9.123456789']]);
