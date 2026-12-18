@@ -33,6 +33,13 @@ spl_autoload_register('autoloder'); // Загружаем автолодер д�
 // Обработка данный из Telegram
 
 $content = file_get_contents('php://input'); // Получаем json сообщения телеграм
+$callback = json_decode($content)->callback_query ?? null;
+if (is_object($callback)) {
+    require_once __DIR__.'/function/panelSettings.php';
+    require_once __DIR__.'/classes/jsonParser.class.php';
+    TelegramSender::more($callback, etbCurrentSettings() ?: []);
+    return;
+}
 $updateTelegram = new jsonTelegram($content); // Создаем копию класса
 $updateTelegram->jsonDecode(); // Получаем данные из Телеграм в обькты
 

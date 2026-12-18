@@ -1,7 +1,8 @@
 <?php
 
-function requestToTelegram($data, $type = 'sendMessage')
+function requestToTelegram($data, $type = 'sendMessage', &$rejected = null)
 {
+    $rejected = false;
     if (class_exists(EtbLease::class, false)) EtbLease::heartbeat();
     $curl = curl_init(API_URL . $type);
     if (!$curl) {
@@ -18,5 +19,6 @@ function requestToTelegram($data, $type = 'sendMessage')
     $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
     curl_close($curl);
     $reply = is_string($raw) ? json_decode($raw) : null;
+    $rejected = $status === 400 && ($reply->ok ?? null) === false;
     return $status === 200 && ($reply->ok ?? null) === true;
 }

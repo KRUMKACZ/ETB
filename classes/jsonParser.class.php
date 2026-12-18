@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../function/gameRules.php';
 
+require_once __DIR__.'/TelegramSender.php';
+
 class jsonParser
 {
     public $json; // Декодированный Json массив движка
@@ -12,13 +14,6 @@ class jsonParser
     public $task; // Задание
 
     public $hasAnswerBlockRule; // Блокировка движка
-
-    public $formatText; // Отформатированный текст задания
-    public $urlImage; // Ссылки на картинки из задания (массив)
-    public $countURLimage; // Ко-во картинок
-    public $coordinates; // Координаты
-    
-    private $vowels = array("<br/>", "<br>");
 
     public function __construct(string $jsonUrl)
     {
@@ -48,7 +43,7 @@ class jsonParser
         $this->task = $task->TaskTextFormatted ?? $task->TaskText ?? null;
     }
 
-    public function jsonHelps(EtbDelivery $delivery, $chatId)
+    public function jsonHelps(EtbDelivery $delivery, $chatId, string $url = '')
     {
         $hints = [];
         foreach ((array) ($this->json->Level->Helps ?? []) as $hint) {
@@ -61,18 +56,13 @@ class jsonParser
             if ($delivery->sent('hint', $number)) {
                 continue;
             }
-            $this->formatText($body);
-            if (!sendInChat($chatId, "🚑 <b>#Подсказка $number</b>\n" . $this->formatText)) {
-                break;
-            }
+            if (TelegramSender::deliver($delivery,(string)$chatId,"hint/$this->LevelNumber/$number",
+                "🚑 <b>#Подсказка $number</b>",$body,$url) === null) break;
             $delivery->confirm('hint', $number);
-            if (!empty($this->coordinates[0])) {
-                sendInChat($chatId, $this->coordinates[0]);
-            }
         }
     }
 
-    public function messagesAdmin(EtbDelivery $delivery, $chatId)
+    public function messagesAdmin(EtbDelivery $delivery, $chatId, string $url = '')
     {
         $messages = [];
         foreach ((array) ($this->json->Level->Messages ?? []) as $message) {
@@ -86,38 +76,9 @@ class jsonParser
                 continue;
             }
             $owner = htmlspecialchars($message->OwnerLogin ?? 'Автор', ENT_QUOTES, 'UTF-8');
-            $this->formatText($message->MessageText);
-            if (!sendInChat($chatId, "💬 <b>Сообщение автора</b>\n<b>$owner:</b> " . $this->formatText)) {
-                break;
-            }
+            if (TelegramSender::deliver($delivery,(string)$chatId,"message/$id",
+                "💬 <b>Сообщение автора</b>\n<b>$owner:</b>",$message->MessageText,$url) === null) break;
             $delivery->confirm('message', $id);
         }
     }
-
-    public function formatText($textForFormat)
-    {
-
-        $filtrImage = '|<img.*?src=["\\\ \']*([\S]+).*["\'].*?>|si'; // #<img.*?src=["\']*([\S]+)["\'].*? //>#si
-        // В регулярное выражение добавлено \\\
-        preg_match_all($filtrImage, $textForFormat, $this->urlImage); // Парсим ссылки на картинку из текста
-        $this->countURLimage = count($this->urlImage[1]); // Подсчтитываем кол-во картинок в тексте
-
-        $searchCoordinates = "/([0-9]{2,3}\.[0-9]{4,6})(\S?)(\s{1,3})([0-9]{2,3}\.[0-9]{4,6})/";
-        preg_match($searchCoordinates, $textForFormat, $this->coordinates); // Поиск координт в тексте
-
-        $filtrGeoTeg = '|<a.href=[\'"]geo:[\s\S]+[\'"].?>[\s\S]+</a>|siU';
-        $localText = preg_replace($filtrGeoTeg, "📌 GeoURL", $textForFormat); // Заменяем геотеги в тексте
-
-        $localText = preg_replace("|<img[\s\S]+>|iU", " 🏞 ", $localText); // Заменяем картинки в тексте
-        $localText = strip_tags($localText, '<br><b><a>'); // Удаляем все теги кроме указанных
-
-        $localText = str_replace($this->vowels, "\n", $localText);
-        if ($this->countURLimage == 1) {
-            $this->formatText = $localText . "\n" . $this->urlImage[1][0];
-        } else {
-            $this->formatText = $localText . "\n";
-        }
-
-    }
-
 }

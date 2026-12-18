@@ -21,6 +21,10 @@ function curl_get($url)
     global $queue;
     return array_shift($queue);
 }
+function requestToTelegram($data,$method='sendMessage')
+{
+    return sendInChat($data['chat_id'],$data['text']);
+}
 function sendInChat($chat, $text)
 {
     global $sent, $ok;

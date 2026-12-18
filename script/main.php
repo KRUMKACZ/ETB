@@ -94,34 +94,30 @@ try {
                 echo 'Ожидание текста задания.';
                 return;
             }
-            $jsonObj->formatText($jsonObj->task);
             $header = "❗️ #АП $levelNumberName\n<b>$sectorsCount</b>\n$timeoutSend";
+            foreach ((array)($level->Helps ?? []) as $hint) {
+                if (isset($hint->Number) && is_numeric($hint->RemainSeconds ?? null) && $hint->RemainSeconds > 0) {
+                    $seconds = (int)$hint->RemainSeconds;
+                    $header .= sprintf("\n💡 Подсказка №%d через %d мин %02d сек.",$hint->Number,intdiv($seconds,60),$seconds%60);
+                    if (mb_strlen($header)>1500) break;
+                }
+            }
             if ($jsonObj->hasAnswerBlockRule) {
                 $header .= "\n🔒 На уровне действует правило ограничения попыток.";
             }
-            $task = $jsonObj->formatText;
             // При сбое второго сообщения повторяем только текст задания.
             $headerKey = hash('sha256', $numberGame . '/' . $chatId . '/' . $levelNumber);
             if (!$delivery->headerSent($headerKey)) {
                 if (!sendInChat($chatId, $header)) return;
                 $delivery->confirmHeader($headerKey);
             }
-            if (!sendInChat($chatId, "📜 <b>Задание:</b>\n$task")) {
-                return;
-            }
+            $task = TelegramSender::deliver($delivery,$chatId,"task/$levelNumber",'📜 <b>Задание:</b>',
+                $jsonObj->task,$gameSettings['game_url'],$gameSettings['revision'].'/'.$level->LevelId.'/'.$levelNumber);
+            if ($task === null) return;
             $delivery->confirmTask($level->LevelId, (string)$levelNumber, $task);
-            if ($jsonObj->countURLimage > 1) {
-                foreach (array_slice($jsonObj->urlImage[1], 0, 5) as $imageUrl) {
-                    sendPhotoInChat($chatId, $imageUrl);
-                }
-            }
-            if (!empty($jsonObj->coordinates[0])) {
-                sendInChatCoordinates($chatId, $jsonObj->coordinates);
-                sendInChatMarkDown($chatId, $jsonObj->coordinates[0]);
-            }
         }
-        $jsonObj->messagesAdmin($delivery, $chatId);
-        $jsonObj->jsonHelps($delivery, $chatId);
+        $jsonObj->messagesAdmin($delivery, $chatId, $gameSettings['game_url']);
+        $jsonObj->jsonHelps($delivery, $chatId, $gameSettings['game_url']);
     }
     $elapsed = (hrtime(true) - $start) / 1e9;
     etbRecordStat((string)$numberGame, $elapsed);

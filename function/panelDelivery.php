@@ -6,6 +6,7 @@ final class EtbDelivery
 {
     private array $state;
     private array $seen = [];
+    private array $pending = [];
 
     public function __construct(private PDO $db, private int $revision)
     {
@@ -13,6 +14,11 @@ final class EtbDelivery
         $q->execute([$revision]);
         $this->state = $q->fetch(PDO::FETCH_ASSOC) ?: throw new RuntimeException('Настройки изменились.');
         $q->closeCursor();
+        // В схеме 8 в этом поле мог храниться только хеш заголовка.
+        $raw = $this->state['pending_header'];
+        if ($raw !== null) {
+            $this->pending = str_starts_with($raw,'{') ? json_decode($raw,true,32,JSON_THROW_ON_ERROR) : ['header'=>$raw];
+        }
         foreach ($db->query('SELECT kind,item_id FROM delivery_receipts') as $row) {
             $this->seen[$row['kind']][$row['item_id']] = true;
         }
@@ -44,13 +50,13 @@ final class EtbDelivery
 
     public function headerSent(string $key): bool
     {
-        return $this->state['pending_header'] === $key;
+        return ($this->pending['header'] ?? null) === $key;
     }
 
     public function confirmHeader(string $key): void
     {
-        $this->save('pending_header=?', [$key]);
-        $this->state['pending_header'] = $key;
+        $this->pending = ['header'=>$key];
+        $this->saveProgress();
     }
 
     public function confirmTask(int $levelId, string $number, string $task): void
@@ -69,12 +75,35 @@ final class EtbDelivery
         $this->state['legacy_hint'] = 0;
         $this->state['level_id'] = $levelId;
         $this->state['level_number'] = $number;
-        $this->state['pending_header'] = null;
+        $this->pending = [];
     }
 
     public function sent(string $kind, int $id): bool
     {
         return $id <= $this->state['legacy_'.$kind] || isset($this->seen[$kind][$id]);
+    }
+
+    private function saveProgress(): void
+    {
+        $this->save('pending_header=?', [$this->pending ? json_encode($this->pending,JSON_THROW_ON_ERROR) : null]);
+    }
+
+    public function partSent(string $key, int $index): bool
+    {
+        return isset($this->pending[$key][$index]);
+    }
+
+    public function confirmPart(string $key, int $index): void
+    {
+        $this->pending[$key][$index] = true;
+        $this->saveProgress();
+    }
+
+    public function finishParts(string $key): void
+    {
+        if (!isset($this->pending[$key])) return;
+        unset($this->pending[$key]);
+        $this->saveProgress();
     }
 
     public function confirm(string $kind, int $id): void

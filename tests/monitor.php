@@ -15,7 +15,8 @@ try {
         mkdir($tmp . '/' . $dir, 0700, true);
     }
     foreach (['function/panelLocks.php','function/panelDelivery.php','function/panelSettings.php','function/panelMonitor.php', 'function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
-        'config/db_config.example.php', 'function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php', 'function/gameRules.php',
+        'config/db_config.example.php', 'function/panelGuard.php', 'script/main.php', 'classes/jsonParser.class.php',
+        'classes/TelegramSender.php','classes/CoordinateParser.php','classes/TaskFormatter.php', 'function/gameRules.php',
         'function/functionParser.php', 'function/statusGame.php', 'function/sectorsCount.php'] as $relative) {
         copy("$source/$relative", "$tmp/$relative");
     }

@@ -28,6 +28,7 @@ jobs:
           php -d error_reporting=-1 tests/delivery.php
           php -d error_reporting=-1 tests/settings.php
           php -d error_reporting=-1 tests/game_rules.php
+          php -d error_reporting=-1 tests/formatter.php
           php -d error_reporting=-1 tests/php84.php
           php -d error_reporting=-1 tests/monitor.php
           php -d error_reporting=-1 tests/mirror.php
