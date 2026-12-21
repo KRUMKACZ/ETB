@@ -97,5 +97,6 @@ $_POST = [];
 ob_start();
 require "$root/script/statistics.php";
 $empty = json_decode(ob_get_clean(), true, 512, JSON_THROW_ON_ERROR);
+verify(http_response_code() === 400);
 verify($empty['resultCount'] === 0 && $empty['duration'] === null);
 echo "PHP " . PHP_VERSION . " compatibility OK: $count\n";

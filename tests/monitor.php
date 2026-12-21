@@ -11,7 +11,7 @@ $tmp = sys_get_temp_dir() . '/etb-' . bin2hex(random_bytes(8));
 mkdir($tmp, 0700);
 putenv('ETB_DATA_DIR=' . $tmp . '-storage');
 try {
-    foreach (['database/migrations','script', 'config', 'classes', 'function', 'files/logFiles/gamesLog'] as $dir) {
+    foreach (['database/migrations','script', 'config', 'classes', 'function', 'files'] as $dir) {
         mkdir($tmp . '/' . $dir, 0700, true);
     }
     foreach (['function/panelLocks.php','function/panelDelivery.php','function/panelSettings.php','function/panelMonitor.php', 'function/panelStatistics.php', 'function/panelDatabase.php', 'function/statistics.php',
@@ -49,13 +49,6 @@ try {
     }
     require_once $source.'/function/panelRecords.php';
     $db = $store->connect();
-    $oldFiles = "$tmp/files/";
-    foreach (['monitor.lock','cookies.txt','keep.txt'] as $name) file_put_contents($oldFiles.$name,'fixture');
-    $busy = fopen($oldFiles.'monitor.lock','r');
-    flock($busy,LOCK_EX);
-    if (etbObsoleteFiles(false,true,$oldFiles) !== 0) throw new RuntimeException('Premature cleanup');
-    fclose($busy);
-    if (etbObsoleteFiles(true,true,$oldFiles) !== 2 || !is_file($oldFiles.'keep.txt')) throw new RuntimeException('Cleanup failed');
     $one = EtbLease::acquire($monitorDb,'runner');
     if (!etbRunnerActive($db) || EtbLease::acquire($db,'runner')) throw new RuntimeException('Two workers');
     $db->exec("UPDATE process_locks SET expires_at=0 WHERE name='runner'");

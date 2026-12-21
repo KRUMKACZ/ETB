@@ -3,6 +3,7 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
+require_once __DIR__ . '/../bin/legacyImport.php';
 require_once __DIR__ . '/../function/panelDatabase.php';
 require_once __DIR__ . '/../function/panelAudit.php';
 require_once __DIR__ . '/../function/panelStatistics.php';
@@ -14,8 +15,13 @@ try {
         case 'init':
         case 'migrate':
             $store->migrate($action === 'init');
-            echo json_encode(etbImportStatistics($store->connect()), JSON_THROW_ON_ERROR), PHP_EOL;
-            // fall through
+            $store->check();
+            break;
+        case 'import-settings':
+            $store->check();
+            etbImportSettings($store);
+            echo "Settings imported\n";
+            break;
         case 'import-auth':
             $store->check();
             echo json_encode(etbImportAudit($store->connect()), JSON_THROW_ON_ERROR), PHP_EOL;
@@ -39,7 +45,7 @@ try {
         case 'status':
             break;
         default:
-            throw new InvalidArgumentException('Usage: php bin/database.php init|migrate|check|backup|import-auth|import-stats|clean-auth|status');
+            throw new InvalidArgumentException('Usage: php bin/database.php init|migrate|check|backup|import-settings|import-auth|import-stats|clean-auth|status');
     }
     echo $store->environment, ' ', $store->file, PHP_EOL;
     $db = $store->connect();

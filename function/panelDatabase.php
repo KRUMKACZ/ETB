@@ -142,6 +142,7 @@ final class EtbDatabase
         $db->query('SELECT game_number,task FROM task_log LIMIT 0');
         $db->query('SELECT ciphertext,cookie_count,verified_at FROM encounter_session LIMIT 0');
         $db->query('SELECT client,attempted_at FROM login_attempts LIMIT 0');
+        $db->query('SELECT id_hash,payload,expires_at FROM panel_sessions LIMIT 0');
         $db->query('SELECT name,owner,expires_at FROM process_locks LIMIT 0');
         $db->query('SELECT import_key FROM auth_logs LIMIT 0');
         foreach (['settings','admin','auth_logs','games','game_sessions','levels','game_state',

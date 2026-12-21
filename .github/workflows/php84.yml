@@ -3,7 +3,7 @@ on:
   push:
     branches: [develop-AI]
   pull_request:
-    branches: [develop, master]
+    branches: [develop-AI, develop, master]
 permissions:
   contents: read
 jobs:
@@ -38,6 +38,7 @@ jobs:
           ETB_DATA_DIR="$isolated" php bin/users.php reset admin >/dev/null
           ETB_DATA_DIR="$isolated" php bin/database.php check
           php -d error_reporting=-1 tests/database.php
+          php -d error_reporting=-1 tests/panel_sessions.php
           php -d error_reporting=-1 tests/audit.php
           php -d error_reporting=-1 tests/statistics_db.php
           bot=$(mktemp -d)
@@ -87,6 +88,7 @@ jobs:
           rm "$site/arrays/credentials.txt"
           php "$site/bin/database.php" import-auth
           php "$site/bin/database.php" import-stats
+          mv "$site/files" "$site-legacy"
           tls=$(mktemp -d)
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout "$tls/key" -out "$tls/cert" 2>/dev/null
           python3 tests/cookie_server.py "$tls/cert" "$tls/key" &

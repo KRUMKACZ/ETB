@@ -110,19 +110,6 @@ function etbSaveSettings(EtbDatabase $store, array $input, bool $import = false)
     }
 }
 
-function etbImportSettings(EtbDatabase $store): void
-{
-    $path = dirname($store->file) . '/legacy-data.txt';
-    if (is_link($path) || !is_file($path) || filesize($path) > 32768) throw new InvalidArgumentException();
-    $lines = file($path, FILE_IGNORE_NEW_LINES);
-    if (!$lines || count($lines) !== 9) throw new InvalidArgumentException();
-    etbSaveSettings($store, [
-        'login'=>$lines[0], 'password'=>$lines[1], 'serverGame'=>$lines[3],
-        'idСhat'=>$lines[4], 'idСhatCore'=>$lines[5], 'nomberGame'=>$lines[7],
-        'teamId'=>$lines[8], 'nomberLevel'=>'0',
-    ], true);
-}
-
 function etbSetCodeMode(int $revision, string $mode): bool
 {
     if (!in_array($mode, ['on','bonus','off'], true)) return false;
