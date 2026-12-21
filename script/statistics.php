@@ -5,7 +5,8 @@ header('Content-Type: application/json; charset=utf-8');
 $game = $_POST['arrayLog'] ?? '';
 if (!is_string($game) || !preg_match('/^[1-9][0-9]{0,17}$/D', $game)) {
     http_response_code(400);
-    exit('{}');
+    echo json_encode(etbStatistics([]) + ['duration' => null], JSON_THROW_ON_ERROR);
+    return;
 }
 try {
     $db = etbStatsDb();

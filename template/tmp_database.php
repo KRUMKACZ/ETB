@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelAudit.php';
 require_once __DIR__ . '/../function/panelSettings.php';
 require_once __DIR__ . '/../function/panelGuard.php';
 require_once __DIR__ . '/../function/panelDatabase.php';

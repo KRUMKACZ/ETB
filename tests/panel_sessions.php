@@ -12,6 +12,16 @@ try {
     $store = new EtbDatabase();
     $store->migrate(true);
     $db = $store->connect();
+    // Воспроизводим переход с 4.7.2 и проверяем автоматическую копию схемы 8.
+    $db->exec("DROP TABLE panel_sessions; DELETE FROM schema_migrations WHERE version=9;
+        PRAGMA user_version=8; UPDATE delivery_state SET level_number='17' WHERE id=1");
+    $store->migrate(false);
+    $store->check();
+    $copies = glob($root . '/backups/*.sqlite');
+    sessionCheck(count($copies) === 1);
+    $backup = new PDO('sqlite:' . $copies[0]);
+    sessionCheck((int)$backup->query('PRAGMA user_version')->fetchColumn() === 8);
+    sessionCheck((int)$db->query('SELECT level_number FROM delivery_state WHERE id=1')->fetchColumn() === 17);
     $session = new EtbPanelSessions($db);
     $id = bin2hex(random_bytes(16));
     $data = "binary\0payload";
@@ -32,7 +42,7 @@ try {
     sessionCheck($session->read($id) === '' && $session->gc(7200) === 1);
     echo "SQLite panel sessions OK\n";
 } finally {
-    unset($other, $session, $db);
+    unset($backup, $other, $session, $db);
     foreach (glob($root . '/*') as $dir) {
         foreach (glob($dir . '/*') as $path) unlink($path);
         rmdir($dir);
