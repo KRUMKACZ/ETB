@@ -1,11 +1,10 @@
 <?php
-class cesar 
+class cesar
 {
 
     public $alphCesar;
-    public $alphRu = array('А','Б','В','Г','Д','Е','Ё','Ж','З','И','Й','К','Л','М','Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ъ','Ы','Ь','Э','Ю','Я');
-    public $chatId; 
-
+    public $alphRu = array('А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й', 'К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф', 'Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 'Э', 'Ю', 'Я');
+    public $chatId;
 
     public function __construct($chatId)
     {
@@ -14,11 +13,12 @@ class cesar
     }
 
 ///////////////////////////////////////////////////////////////////////////
-// Отправка данных
+    // Отправка данных
 
-    function sendCesar($cesarResult) {
+    public function sendCesar($cesarResult)
+    {
         $data = array(
-            'text' =>  "<pre>$cesarResult</pre>",
+            'text' => "<pre>$cesarResult</pre>",
             'chat_id' => $this->chatId,
             'parse_mode' => 'HTML',
         );
@@ -28,22 +28,20 @@ class cesar
 // Отправка данных
 ///////////////////////////////////////////////////////////////////////////
 
-
 ///////////////////////////////////////////////////////////////////////////
-// Шифр Цезаря для английского языка   
+// Шифр Цезаря для английского языка
 
     public function cesar($cesarText)
     {
         $cesarResult = array();
-        for ($K = 0; $K < 26; $K++ ) {
+        for ($K = 0; $K < 26; $K++) {
             $X = strtoupper($cesarText);
             $N = 26;
-            $b="";
+            $b = "";
             $n = strlen($X);
 
-            for($i = 0; $i < $n; $i++)
-                for($j = 0; $j < $N; $j++)
-                {
+            for ($i = 0; $i < $n; $i++) {
+                for ($j = 0; $j < $N; $j++) {
                     if ($X[$i] == " ") {
                         $b = $b . "  ";
                         break;
@@ -51,52 +49,52 @@ class cesar
                         $b = $b . $this->alphCesar[($j + $K) % $N];
                     }
                 }
-                $cesarResult[] = $K.': '.$b."\r\n";
             }
-            $cesarResult = implode($cesarResult);
 
-            $this->sendCesar($cesarResult);
+            $cesarResult[] = $K . ': ' . $b . "\r\n";
         }
+        $cesarResult = implode($cesarResult);
 
-// Шифр Цезаря для английского языка 
+        $this->sendCesar($cesarResult);
+    }
+
+// Шифр Цезаря для английского языка
 ///////////////////////////////////////////////////////////////////////////
 
-
 ///////////////////////////////////////////////////////////////////////////
-// Шифр Цезаря для русского языка  
+// Шифр Цезаря для русского языка
 
-        public function cesaRus($cesarText)
-        {
+    public function cesaRus($cesarText)
+    {
 
-            $cesarResult = array();
-            for ($K = 0; $K < 33; $K++ ) {
-                $X=mb_strtoupper($cesarText);
-                $chars = preg_split('//u', $X, NULL, PREG_SPLIT_NO_EMPTY);
-                $N = 33; // Кол-во символов в общем массиве
-                $b = "";
-                $n = mb_strlen($X); // Кол-во символов во входной строке
+        $cesarResult = array();
+        for ($K = 0; $K < 33; $K++) {
+            $X = mb_strtoupper($cesarText);
+            $chars = preg_split('//u', $X, -1, PREG_SPLIT_NO_EMPTY);
+            $N = 33; // Кол-во символов в общем массиве
+            $b = "";
+            $n = mb_strlen($X); // Кол-во символов во входной строке
 
-                for($i = 0; $i < $n; $i++)
-                    for($j = 0; $j < $N; $j++)
-                    {
-                        if ($chars[$i] == " ") {
-                            $b = $b . "  ";
-                            break;
-                        } elseif ($chars[$i] == $this->alphRu[$j]) {
-                            $b = $b . $this->alphRu[($j + $K) % $N];
-                        }
+            for ($i = 0; $i < $n; $i++) {
+                for ($j = 0; $j < $N; $j++) {
+                    if ($chars[$i] == " ") {
+                        $b = $b . "  ";
+                        break;
+                    } elseif ($chars[$i] == $this->alphRu[$j]) {
+                        $b = $b . $this->alphRu[($j + $K) % $N];
                     }
-                    $cesarResult[] = $K.': '.$b."\r\n";
                 }
-
-                $cesarResult = implode($cesarResult);
-
-                $this->sendCesar($cesarResult);
             }
 
-// Шифр Цезаря для русского языка  
-///////////////////////////////////////////////////////////////////////////
-
+            $cesarResult[] = $K . ': ' . $b . "\r\n";
         }
 
-        ?>
+        $cesarResult = implode($cesarResult);
+
+        $this->sendCesar($cesarResult);
+    }
+
+// Шифр Цезаря для русского языка
+    ///////////////////////////////////////////////////////////////////////////
+
+}

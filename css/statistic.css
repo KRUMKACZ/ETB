@@ -1,6 +1,6 @@
 .select {
-    background-color: #FFFFFF;
-    border: 1px solid #CCCCCC;
+    background-color: #ffffff;
+    border: 1px solid #cccccc;
     color: #000;
     border-radius: 2px;
     cursor: pointer;
@@ -10,7 +10,7 @@
     position: relative;
     text-align: left;
     vertical-align: middle;
-    width: 360px;
+    width: 380px;
     margin-bottom: 23px;
 }
 
@@ -29,17 +29,12 @@
     outline: none;
 }
 
-input:focus {
-    border: 1px solid yellow;
-    outline: none;
-}
-
 .send_buttom {
-    background-color: yellow;
+    background-color: #5d646e;
     border: 0px;
     font-size: 18px;
     font-weight: bold;
     color: black;
-    width: 359px;
+    width: 380px;
     height: 40px;
 }

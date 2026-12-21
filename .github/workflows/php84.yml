@@ -1,0 +1,111 @@
+name: PHP 8.4
+on:
+  push:
+    branches: [develop-AI]
+  pull_request:
+    branches: [develop-AI, develop, master]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    container: php:8.4-cli
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          php -v
+          php bin/check-php.php --runtime-only
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 && extension_loaded("mbstring") && extension_loaded("curl") ? 0 : 1);'
+          find . -name '*.php' -type f -print0 | xargs -0 -n1 php -d error_reporting=-1 -l
+          if grep -RIlE --include='*.php' '(^|[^a-zA-Z_-])data[.]txt|fileDataArray|arrayFileData' .; then exit 1; fi
+          if grep -RIlE --include='*.php' 'dataKeyBot|arrays/keys[.]php|keyBot' .; then exit 1; fi
+          if grep -RIlE --include='*.php' --exclude='panelLegacyState.php' '(level|hints|messageId|pendingHeader|statusGameEvent|issueLevels|config)[.]txt|fWriteDb|fReadFile|writeLogFile' classes script function template bin codesend.php; then exit 1; fi
+          if grep -RIlE --include='*.js' --include='*.php' '(autorise_parser|script/curl|sendHintInChat|requestToTelegramSendPhoto|sendAdressCoordinates|locator)[.]php' classes script function template js; then exit 1; fi
+          if grep -RIlE --include='*.php' --include='*.js' 'web-crawler|script/proxy[.]php|autorise_cook[.]php|timerCookes[.]js' template js script function classes; then exit 1; fi
+          php -d error_reporting=-1 tests/delivery.php
+          php -d error_reporting=-1 tests/settings.php
+          php -d error_reporting=-1 tests/game_rules.php
+          php -d error_reporting=-1 tests/formatter.php
+          php -d error_reporting=-1 tests/php84.php
+          php -d error_reporting=-1 tests/monitor.php
+          php -d error_reporting=-1 tests/mirror.php
+          php -d error_reporting=-1 tests/auth.php
+          isolated=$(mktemp -d)
+          ETB_DATA_DIR="$isolated" php bin/users.php reset admin >/dev/null
+          ETB_DATA_DIR="$isolated" php bin/users.php reset admin >/dev/null
+          ETB_DATA_DIR="$isolated" php bin/database.php check
+          php -d error_reporting=-1 tests/database.php
+          php -d error_reporting=-1 tests/panel_sessions.php
+          php -d error_reporting=-1 tests/audit.php
+          php -d error_reporting=-1 tests/statistics_db.php
+          bot=$(mktemp -d)
+          mkdir -p "$bot/config" "$bot/files" "$bot/script"
+          cp -r classes function codesend.php "$bot/"
+          cp script/autorise.php "$bot/script/"
+          cp config/brauserConfig.example.php "$bot/config/brauserConfig.php"
+          echo '<?php define("NAME_BOT", "demobot");' > "$bot/config/telegramConfig.php"
+          echo '<?php function requestToTelegram($data, $method = "sendMessage") {echo json_encode($data); return true;}' > "$bot/function/requestToTelegram.php"
+          cp -r database "$bot/"
+          cp config/db_config.example.php "$bot/config/"
+          export ETB_DATA_DIR="$bot-storage"
+          php -r 'require "function/panelSettings.php"; $s=new EtbDatabase(); $s->migrate(true); etbSaveSettings($s,["login"=>"demo","password"=>"test","serverGame"=>"https://demo.invalid/","nomberGame"=>"1","nomberLevel"=>"0","idСhat"=>"-101","idСhatCore"=>"-102","teamId"=>"2"]);'
+          php -d display_errors=1 -S 127.0.0.1:17808 -t "$bot" > "$bot/server.log" 2>&1 &
+          botserver=$!
+          trap 'kill "$botserver"' EXIT
+          sleep 1
+          php tests/telegram.php
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check responsive layout and form in Chrome
+        run: |
+          php -v
+          site=$(mktemp -d)
+          cp -r css js image libraries template database bin "$site/"
+          mkdir -p "$site/arrays" "$site/files/logFiles" "$site/function"
+          for i in {1..27}; do
+            printf '{"date":"2020-12-12T10:00:00+00:00","result":200,"user":"legacy%s","browser":"Firefox"}\n' "$i" >> "$site/files/logFiles/auth_log.txt"
+          done
+          cp function/panel*.php "$site/function/"
+          mkdir -p "$site/config"
+          cp config/db_config.example.php "$site/config/"
+          export ETB_DATA_DIR="$site-missing-db"
+          cp index.php login.php logout.php "$site/"
+          printf 'demo:local-fixture-only\n' > "$site/arrays/credentials.txt"
+          mkdir -p "$site/script" "$site/files/logFiles/gamesLog" "$site/files/logFiles/timeGameLog"
+          cp function/statistics.php "$site/function/"
+          cp script/setting-form.php script/statistics.php script/monitor.php "$site/script/"
+          printf '0.19\n0.2\n1.5\n2\n' > "$site/files/logFiles/gamesLog/logGames_731.txt"
+          printf '2026-01-01 10:00:00\n2026-01-01 10:01:00\n' > "$site/files/logFiles/timeGameLog/timeGameLog_731.txt"
+          php "$site/bin/users.php" import
+          rm "$site/arrays/credentials.txt"
+          php "$site/bin/database.php" import-auth
+          php "$site/bin/database.php" import-stats
+          mv "$site/files" "$site-legacy"
+          tls=$(mktemp -d)
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout "$tls/key" -out "$tls/cert" 2>/dev/null
+          python3 tests/cookie_server.py "$tls/cert" "$tls/key" &
+          engine=$!
+          trap 'kill "$engine"' EXIT
+          curl --retry 4 --retry-connrefused --cacert "$tls/cert" https://localhost:18443/ >/dev/null
+          php -d curl.cainfo="$tls/cert" tests/cookie_session.php "$tls"
+          cp script/createCook.php "$site/script/"
+          cp function/cookieSession.php function/mirror.php "$site/function/"
+          cp tests/cookie_result.fixture "$site/result.php"
+          cp tests/panel.fixture "$site/panel.html"
+          php -S 127.0.0.1:17809 -t "$site" > "$RUNNER_TEMP/etb-php.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" "$engine"' EXIT
+          curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:17809/panel.html >/dev/null
+          python3 tests/auth_http.py
+          google-chrome --headless --disable-gpu --virtual-time-budget=10000 --dump-dom http://127.0.0.1:17809/panel.html > "$RUNNER_TEMP/panel-check.html"
+          grep 'tmp_database.php' "$RUNNER_TEMP/etb-php.log" || true
+          grep '<output' "$RUNNER_TEMP/panel-check.html"
+          grep -q '>ETB_OK</output>' "$RUNNER_TEMP/panel-check.html"

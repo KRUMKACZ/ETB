@@ -1,401 +1,129 @@
 <?php
-set_time_limit(0);
-$start = microtime(1);
-
-
-///////////////////////////////////////////////////////////////////////////
-// Подключаем функции, классы и файлы с настройками
-
-include_once('autorise.php');
-include_once('../config/telegramConfig.php');
-include_once '../config/brauserConfig.php';
-
-include_once('../function/functionParser.php');
-include_once('../function/requestToTelegram.php');
-include_once('../function/sectorsCount.php');
-include_once('../function/statusGame.php');
-
-function autoloder ($class) {
-	$file = "../classes/{$class}.class.php";
-	if (file_exists($file)) {require_once $file;}
+require_once __DIR__ . '/../function/panelGuard.php';
+require_once __DIR__ . '/../function/panelMonitor.php';
+if (PHP_SAPI !== 'cli' && !defined('ETB_BROWSER_TICK')) {
+    http_response_code(405);
+    return;
 }
-spl_autoload_register('autoloder'); // Загружаем автолодер для классов
+if (PHP_SAPI === 'cli') set_time_limit(0);
+    $start = hrtime(true);
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Подключаем функции, классы и файлы с настройками
+    require_once __DIR__ . '/autorise.php';
+    require_once __DIR__ . '/../config/telegramConfig.php';
+    require_once __DIR__ . '/../config/brauserConfig.php';
 
-$fileData = '../files/data.txt';
-$linkFileHelp = '../files/hints.txt';
-$linkFileLevel = '../files/level.txt';
-$linkFileMessageId = '../files/messageId.txt';
+    require_once __DIR__ . '/../function/functionParser.php';
+    require_once __DIR__ . '/../function/requestToTelegram.php';
+    require_once __DIR__ . '/../function/sectorsCount.php';
+    require_once __DIR__ . '/../function/statusGame.php';
+require_once __DIR__ . '/../classes/jsonParser.class.php';
 
-// Подключаем функции, классы и файлы с настройками
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Создаем управляющий класс
-
-$jsonObj = new jsonParser($fileData); // Создаем новый экземпляр класса
-$jsonObj->jsonDecode(); // Вызываем метод парсинга Json движка
-
-$levelName = $jsonObj->LevelName; // Имя уровня
-$levelNumber = $jsonObj->LevelNumber; // Номер уровня
-$event = $jsonObj->Event; // Состояние движка
-$chatId = $jsonObj->fileDataArray[4]; // ID чата для отправки задайний и пр. данных
-$numberGame = $jsonObj->fileDataArray[7]; // Номер игры для логирования
-$hasAnswerBlock = $jsonObj->hasAnswerBlockRule; // Проверка движка на блокировку ответов
-$taskNoFormat = $jsonObj->task; // Неотформатированный текст задания
-
-//echo $taskNoFormat;
-// Создаем управляющий класс
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Автопереход 
-
-$levelNumberName = $levelNumber . ".  " . $levelName; // Имя и номер уровня
-
-$timeout = $jsonObj->timeout; // Время до автоперехода
-if ($timeout == 0) {
-	$timeoutSend = 'Нет автоперехода';
-} else {
-	$timeoutMin = $timeout / 60; // Время до автоперехода
-	if ($timeoutMin > 60) {
-		$h = gmdate("H", $timeout);
-		$m = gmdate("i", $timeout);
-		$timeoutH = "$h час. $m мин.";
-		$timeoutSend = "⏱ Автопереход через " . $timeoutH;
-	} else {
-		$timeoutSend = "⏱ Автопереход через " . $timeoutMin . " мин.";
-	}
+$monitorDb = etbMonitorDb();
+if (!$monitorDb) {
+    echo 'Обновите схему SQLite до версии 8.';
+    return;
 }
-
-// Автопереход 
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Сообщение автора
-
-$readFileMessageId = new fReadFile($linkFileMessageId); // Создаем новый обьект
-$readFileMessageId->read(); // Вызываем метод считывания файла
-$messageIdFile = $readFileMessageId->fReadResult; // Получаем содержимое файла (id сообщение автора)
-
-$jsonObj->messagesAdmin(); // Инициализируем новый метод получения сообщения автора
-$messageId = $jsonObj->messageId; // ID сообщения в системе
-$messageText = $jsonObj->messageText; // Текст сообщения автота
-$ownerLogin = $jsonObj->ownerLogin; // Логин автора сообщения
-
-if ($messageId !== NULL and $messageId > $messageIdFile) {
-	$fileWrite = new fWriteDb($linkFileMessageId);
-	$fileWrite->write($messageId); // Перезапись ID сообщения автора
-
-	$messagesAdmin = "💬️ <b>Сообщение автора</b>\n<b>" . $ownerLogin . ":</b> " . $messageText;
-	sendInChat($chatId, $messagesAdmin);
-	exit();
-}
-
-// Сообщение автора
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Получаем кол-во секторов
-
-if ($jsonObj->json->Level != NULL) {
-$sectorsCount = sectorsCount($jsonObj->json); // Получаем кол-во секторов
-}
-
-// Получаем кол-во секторов
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Читаем файлы
-
-$readFileLevel = new fReadFile($linkFileLevel); // Создаем новый обьект
-$readFileLevel->read(); // Вызываем метод считывания файла с номером уровня
-
-// Читаем файлы
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Логирование выдачи заданий
-
-			function teleToLogIssueLevels($log) {
-			$myFile = '../files/issueLevels.txt';
-			$fh = fopen($myFile, 'a') or die('can\'t open file');
-			if ((is_array($log)) or (is_object($log)) or $log) {
-				$updateArray = print_r($log, TRUE);
-				fwrite($fh, $updateArray . "\n");
-			} else {
-				fwrite($fh, $log . "Лог пуст!" . "\n");
-			}
-			fclose($fh);
-			}
-
-// Логирование выдачи заданий
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Проверка состояния игры и выполнения заданых функций
-
-if ($event > 0) {
-	$event = statusGame($event); // Состояние игры
-} else {
-
-	$event = 'Игра в активном состоянии';
-
-	if (!empty($levelNumber)) 
-	{
-
-		if ($levelNumber != $readFileLevel->fReadResult) // Лог изменения номера уровня! 
-		{
-
-			teleToLogIssueLevels("Выдача задания. Уровень " . $levelNumber);
-
-///////////////////////////////////////////////////////////////////////////
-// Перезапись номера уровня в БД
-
-			$fileWriteLevel = new fWriteDb($linkFileLevel);
-			$fileWriteLevel->write($levelNumber); // Перезапись номера уровня в БД
-
-// Перезапись номера уровня в БД
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Получение задания / очистка от тегов / поиск картинок
-
-			$jsonObj->formatText($taskNoFormat); // Инициализируем новый метод получения сообщения автора
-			$task = $jsonObj->formatText; // Отформатированное задание
-			$urlImage = $jsonObj->urlImage; // Массив ссылок на картинки
-			$countURLimage = $jsonObj->countURLimage; // Кол-во картинок
-			$coordinates = $jsonObj->coordinates; // Получение координат из задания
-
-// Получение задания / очистка от тегов / поиск картинок
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Отправка номера уровня с проверкой на блокировку кодов
-
-			if ($hasAnswerBlock == true) {
-				$AnswerBlock = "🔒 <b>Внимание!</b> На уровне ограничение ввода кодов!";
-				$levelText = "❗️ #АП $levelNumberName \n<b>$sectorsCount</b> \n$timeoutSend \n$AnswerBlock"; // Отправка Апа и Кол-ва уровней
-			} else {
-				$levelText = "❗️ #АП $levelNumberName \n<b>$sectorsCount</b> \n$timeoutSend"; // Отправка Апа и Кол-ва уровней
-			}
-			sendInChat($chatId, $levelText);
-
-// Отправка номера уровня с проверкой на блокировку кодов
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Отправка заданий в чат
-
-			$textTask = "📜 <b>Задание:</b> \n $task"; // Отправка задания в чат
-			sendInChat($chatId, $textTask);
-
-
-			function teleToLog($log) {
-				$myFile = '../files/log.txt';
-				$fh = fopen($myFile, 'a') or die('can\'t open file');
-				if ((is_array($log)) or (is_object($log)) or $log) {
-					$updateArray = print_r($log, TRUE);
-					fwrite($fh, $updateArray . "\n");
-				} else {
-					fwrite($fh, $log . "Лог пуст!" . "\n");
-				}
-				fclose($fh);
-			}
-			teleToLog("#АП $levelNumberName \n" . $textTask);
-
-// Отправка заданий в чат
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Отправка каритнок в чат
-
-			if ($countURLimage > 1) // Проверка кол-ва картинок
-			{
-				$i=0; 
-					foreach ($urlImage[1] as $imageUrl) // Выбор ссылок на картинки из массива
-					{
-						sendPhotoInChat($chatId, $imageUrl);
-						$i++;
-						if ($i == 5) break; // Отправка N картинок в чат (установить нужное значение)
-					}
-				}
-
-// Отправка каритнок в чат
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Отправка координат
-
-			if ($coordinates[0]) 
-			{
-				sendInChat($chatId, $coordinates[0]); // Отправка координат в чат
-			} 
-
-// Отправка координат
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Перезапись статуса подсказок после получения нового задания
-
-			$fileWrite = new fWriteDb($linkFileHelp);
-			$fileWrite->write('0'); // Перезапись статуса подсказок после получения нового задания
-			exit();
-
-// Перезапись статуса подсказок после получения нового задания
-///////////////////////////////////////////////////////////////////////////
-
-		}
-		
-	} else {
-		teleToLogIssueLevels("Ложное срабатывание не пройдет! " . $levelNumber);
-	}
-
-	$jsonObj->jsonHelps($linkFileHelp, $chatId); // Проверка подсказок
-}
-
-
-// Проверка состояния игры и выполнения заданых функций
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
-// Логирование 
-$timeLog = microtime(1) - $start;
-
-$myFile = "../files/logFiles/gamesLog/logGames_$numberGame.txt";
-$writeLog = new writeLogFile($myFile);
-$writeLog->write($timeLog); // Перезапись статуса подсказок после получения нового задания
-
-// Логирование 
-///////////////////////////////////////////////////////////////////////////
-
-
-?>
-
-<div class="row content_one">
-	<div class="col-xs-2">
-		Уровень движка:
-	</div>
-	<div class="col-xs-1">
-		<?php 
-		echo $levelNumber;
-		?>
-	</div>
-	<div class="col-xs-2">
-		Статус игры:
-	</div>
-	<div class="col-xs-5">
-		<div id="ajax"></div>
-		<?php 
-		echo '<div class="event">'.$event.'</div>';
-		?>
-	</div>	
-</div>
-
-<div class="row content_three">
-	<div class="col-xs-3">
-		Текущий:
-	</div>
-	<div class="col-xs-5">
-		<?php 
-		echo $levelNumberName;
-		?>
-
-	</div>
-</div>
-
-<div class="row content_three_point_one">
-	<div class="col-xs-3">
-		Автопереход через:
-	</div>
-	<div class="col-xs-5">
-		<?php 
-		echo $timeoutSend;
-		?>
-	</div>
-</div>
-
-<div class="row content_three_point_one">
-	<div class="col-xs-3">
-		Кол-во секторов:
-	</div>
-	<div class="col-xs-5">
-		<?php 
-		echo $sectorsCount;
-		?>
-	</div>
-</div>
-
-<div class="row content_five">
-	<div class="col-xs-3">
-		<?php echo 'Сейчас: '. date('Y-m-d H:i:s A') ."\n"; ?>
-	</div>
-</div>
-
-<!--
-/////////////////////////////////////////////////////////////////////////////////////
-// Логирование  
-/*
-   function teleToLog($log) {
-        $myFile = '../files/log.txt';
-        $fh = fopen($myFile, 'a') or die('can\'t open file');
-        if ((is_array($log)) or (is_object($log)) or $log) {
-            $updateArray = print_r($log, TRUE);
-            fwrite($fh, $updateArray . "\n");
-        } else {
-            fwrite($fh, $log . "Лог пуст!" . "\n");
-        }
-        fclose($fh);
+if (PHP_SAPI !== 'cli' && etbRunnerActive($monitorDb)) return;
+$tickLock = EtbLease::acquire($monitorDb, 'monitor');
+if (!$tickLock) return;
+try {
+    $gameSettings = etbSettings($monitorDb);
+    if (!$gameSettings) {
+        echo 'Обновите схему SQLite и сохраните настройки игры.';
+        return;
     }
-    teleToLog($timeLog);
-    */
- // Логирование   
- /////////////////////////////////////////////////////////////////////////////////////
-
-
-/////////////////////////////////////////////////////////////////////////////////////
-// Логирование  
-/*
-   function teleToLog($log) {
-        $myFile = './files/log.txt';
-        $fh = fopen($myFile, 'a') or die('can\'t open file');
-        if ((is_array($log)) or (is_object($log)) or $log) {
-            $updateArray = print_r($log, TRUE);
-            fwrite($fh, $updateArray . "\n");
-        } else {
-            fwrite($fh, $log . "Лог пуст!" . "\n");
-        }
-        fclose($fh);
+    $numberGame = (string)$gameSettings['game_number'];
+    if (etbPaused($monitorDb, $numberGame)) return;
+    $delivery = etbPrepareGame($monitorDb, $gameSettings);
+    $jsonObj = new jsonParser($gameSettings['json_url']);
+    if ((etbSettings($monitorDb)['revision'] ?? null) !== $gameSettings['revision']) return;
+    $jsonObj->jsonDecode();
+    $state = $jsonObj->Event;
+    $chatId = (string)$gameSettings['game_chat_id'];
+    if (!is_int($state) || !$chatId || !$numberGame) {
+        echo 'Нет корректного ответа Encounter или настроек игры.';
+        return;
     }
-    teleToLog($json);
-*/
- // Логирование   
- /////////////////////////////////////////////////////////////////////////////////////
-
-
-/////////////////////////////////////////////////////////////////////////////////////
-// Дебагер
-/*
-		 function debug($data) 
-		{
-			echo '<pre>' . print_r($data, 1) . '</pre>';
-		}
-		debug($jsonObj); // Дебагер
-*/
-// Дебагер
-/////////////////////////////////////////////////////////////////////////////////////
--->
+    $previous = $delivery->event();
+    $event = $state === 0 ? 'Игра в активном состоянии' : statusGame($state);
+    try {
+        $activeLevel = $state === 0 ? ($jsonObj->json->Level ?? null) : null;
+        etbMonitorSnapshot($monitorDb, $numberGame, [
+            'state'=>$state, 'event'=>strip_tags((string)$event),
+            'level'=>$activeLevel->Number ?? null, 'title'=>$activeLevel->Name ?? null,
+            'timeout'=>$activeLevel ? ($jsonObj->timeout ?? null) : null,
+            'remaining'=>$activeLevel->SectorsLeftToClose ?? null,
+            'required'=>$activeLevel->RequiredSectorsCount ?? null,
+            'latency'=>round((hrtime(true)-$start)/1e6)
+        ], PHP_SAPI === 'cli' ? 'runner' : 'browser');
+    } catch (Throwable $e) {
+        error_log('ETB: не удалось обновить состояние мониторинга.');
+    }
+    if (etbFinished($state)) {
+        if (!etbFinished($previous) && sendInChat($chatId, 'GAME END')) {
+            $delivery->notify($state);
+        }
+    } elseif ($state === 5) {
+        if ($previous !== 5) {
+            $delivery->notify(5);
+        }
+    } elseif ($state === 0) {
+        $level = $jsonObj->json->Level ?? null;
+        if (!is_int($level->LevelId ?? null) || $level->LevelId <= 0 || !is_scalar($level->Number ?? null) || trim((string)$level->Number) === ''
+            || !empty($level->IsPassed) || !empty($level->Dismissed)) {
+            echo 'Ожидание актуального уровня.';
+            return;
+        }
+        if ($previous !== 0 && ((!etbFinished($previous) && $previous !== 5)
+            || sendInChat($chatId, 'GAME START'))) {
+            $delivery->notify(0);
+        }
+        $levelNumber = $jsonObj->LevelNumber;
+        $sectorsCount = '—';
+        $timeoutSend = $jsonObj->timeout > 0
+            ? '⏱ Автопереход через ' . round($jsonObj->timeout / 60, 2) . ' мин.'
+            : 'Нет автоперехода';
+        if (is_array($level->Sectors ?? null) && isset($level->RequiredSectorsCount, $level->SectorsLeftToClose)) {
+            $sectorsCount = sectorsCount($jsonObj->json);
+        }
+        if ($delivery->needsTask((string)$levelNumber)) {
+            if (!is_string($jsonObj->task)) {
+                echo 'Ожидание текста задания.';
+                return;
+            }
+            $prepared = TaskFormatter::format($jsonObj->task,$gameSettings['game_url'],$jsonObj->taskLineBreaks);
+            $name = trim((string)$jsonObj->LevelName);
+            if ($name === '') $name = $prepared['heading'];
+            $levelNumberName = TaskFormatter::escape($levelNumber . ($name === '' ? '' : '. '.$name));
+            $header = "❗️ #АП $levelNumberName\n<b>$sectorsCount</b>\n$timeoutSend";
+            foreach ((array)($level->Helps ?? []) as $hint) {
+                if (isset($hint->Number) && is_numeric($hint->RemainSeconds ?? null) && $hint->RemainSeconds > 0) {
+                    $seconds = (int)$hint->RemainSeconds;
+                    $header .= sprintf("\n💡 Подсказка №%d через %d мин %02d сек.",$hint->Number,intdiv($seconds,60),$seconds%60);
+                    if (mb_strlen($header)>1500) break;
+                }
+            }
+            if ($jsonObj->hasAnswerBlockRule) {
+                $header .= "\n🔒 На уровне действует правило ограничения попыток.";
+            }
+            // При сбое второго сообщения повторяем только текст задания.
+            $headerKey = hash('sha256', $numberGame . '/' . $chatId . '/' . $levelNumber);
+            if (!$delivery->headerSent($headerKey)) {
+                if (!sendInChat($chatId, $header)) return;
+                $delivery->confirmHeader($headerKey);
+            }
+            $task = TelegramSender::deliver($delivery,$chatId,"task/$levelNumber",'📜 <b>Задание:</b>',
+                $jsonObj->task,$gameSettings['game_url'],$gameSettings['revision'].'/'.$level->LevelId.'/'.$levelNumber,$prepared);
+            if ($task === null) return;
+            $delivery->confirmTask($level->LevelId, (string)$levelNumber, $task);
+        }
+        $jsonObj->messagesAdmin($delivery, $chatId, $gameSettings['game_url']);
+        $jsonObj->jsonHelps($delivery, $chatId, $gameSettings['game_url']);
+    }
+    $elapsed = (hrtime(true) - $start) / 1e9;
+    etbRecordStat((string)$numberGame, $elapsed);
+} finally {
+    $tickLock->release();
+}

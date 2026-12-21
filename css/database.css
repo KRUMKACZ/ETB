@@ -1,0 +1,62 @@
+.et-db {color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.et-db .db-heading,.et-db .db-line,.et-db .db-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.et-db .db-heading,.et-db .db-line {justify-content:space-between}
+.et-db .db-heading h2,.et-db form {margin:0}
+.et-db small {border-radius:20px;padding:4px 11px;background:#203c3a;color:var(--mint)}
+.et-db p,.et-db .db-line span,.et-db .db-summary,.et-db .db-profile {color:var(--soft);font-size:14px}
+.et-db p {margin:12px 0}
+.et-db p.is-bad {color:#ffa8a8}
+.et-db .db-summary {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.et-db .db-summary div,.et-db .db-profile {background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.et-db .db-summary strong {display:block;color:var(--ink);font-size:clamp(18px,2vw,26px);font-weight:600}
+.et-db .db-summary div:nth-child(3) strong,.et-db summary,.et-db .db-profile b {color:var(--mint)}
+.et-db .db-controls,.et-db .db-profile,.et-db details {margin-top:16px}
+.et-db summary {cursor:pointer;font-size:14px}
+.et-db .db-line {padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.et-db .db-line b {font-weight:550;min-width:0}
+.et-db button {color:var(--ink);background:#212e35;border:1px solid #35464e;border-radius:9px;padding:9px 14px;font-size:14px;min-height:40px}
+.et-db button:hover,.et-db button:focus-visible {border-color:var(--mint)}
+.et-db .db-controls form:first-child button {background:var(--mint);color:#112720;font-weight:600}
+.et-db .db-line button {padding:5px 10px;min-height:34px;color:var(--mint)}
+.et-db .db-controls input[value="clean-auth"] ~ button {background:#3a282d!important;color:#ffb5b5!important;border-color:#694148}
+@media(max-width:850px){.et-db .db-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.et-db .db-controls form,.et-db .db-controls button{width:100%}.et-db .db-summary div{padding:10px}.et-db .db-line{gap:6px}.et-db .db-line span{font-size:13px}}
+
+.et-db .db-record {border-top:1px solid var(--line);margin:0;padding:12px 0}
+.et-db .db-record summary {color:var(--ink);font-variant-numeric:tabular-nums}
+.et-db .db-record[open]>summary {color:var(--mint)}
+.et-db .db-controls label {color:var(--soft);font-size:13px;min-width:0}
+.et-db input:not([type=hidden]),.et-db select {display:block;min-width:0;max-width:100%;background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:8px 11px}
+#et-live .db-heading span {display:inline;width:auto;background:none;font-size:inherit}
+#et-live .db-controls button {background:var(--mint);color:#112720}
+#et-live .db-controls button:disabled {opacity:.65}
+@media(max-width:520px){.et-db .db-controls label,.et-db input:not([type=hidden]),.et-db select {width:100%}}
+.et-db .db-summary div {min-width:0;font-size:13px;color:var(--soft)}
+.et-db .db-summary strong {margin-top:5px}
+.et-db .db-task {margin:12px 0;padding:16px;border-radius:10px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.et-db .db-maintenance summary {font-size:16px;font-weight:600}
+.et-db .db-controls input[value="clean-state"] ~ button {background:#3a282d!important;color:#ffb5b5!important}
+.et-db .db-controls select {flex:1}
+.et-db .db-controls>button {color:#112720;background:var(--mint);font-weight:600}
+@media(max-width:520px){.et-db .db-controls select{flex:auto}}
+.db-archive .db-intro {padding-bottom:0;background:none;border:none;box-shadow:none}
+.db-archive .db-intro h2 {margin:0}
+.db-archive .db-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-radius:12px;padding:5px;background:var(--bg);margin-bottom:20px}
+.db-archive .db-tabs button,.db-archive .db-tabs span {display:flex;justify-content:center;align-items:center;width:100%;height:100%;padding:10px 6px;font:inherit;font-size:14px;box-sizing:border-box;border-radius:9px}
+.db-archive .db-tabs button {background:none;color:var(--soft);border-color:transparent}
+.db-archive .db-tabs button:is(:hover,:focus-visible) {color:var(--mint);border-color:var(--mint)}
+.db-archive .db-tabs span {background:#21423f;color:var(--mint);font-weight:600}
+.db-archive .db-meta,.db-archive time,.db-archive .db-pages {color:var(--soft);font-size:13px}
+.db-archive .db-meta {margin:20px 0 12px}
+.db-archive time {display:inline-block;margin-left:12px}
+.db-archive .db-task {margin:14px 0 0;border-left:3px solid var(--mint);font-size:15px}
+.db-archive .db-ok,.db-archive .is-good {color:var(--mint)}
+.db-archive .db-failed {color:#ffb6a0}
+.db-archive .db-pages {justify-content:center}
+.db-archive .db-empty {text-align:center;padding:22px 12px;border:1px dashed var(--line);border-radius:12px}
+.db-archive .db-browser {scroll-margin-top:16px}
+@media(max-width:600px){
+    .db-archive .db-tabs {grid-template-columns:1fr}
+    .db-archive time {display:block;margin:4px 0 0 16px}
+    .db-archive .db-controls select {width:100%;flex:auto}
+}

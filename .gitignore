@@ -1,0 +1,30 @@
+# Локальные настройки и отладка
+.idea/
+/commands.txt
+/debaget.js
+/libraries/bootstrap-icons-1.11.3/
+
+# Рабочие конфигурации. Шаблоны *.example.php остаются в Git.
+/config/brauserConfig.php
+/config/telegramConfig.php
+/config/db_config.php
+
+# Локальные ключи и учётные данные. Сохраняем исходник ответов бота.
+/arrays/*
+!/arrays/answersBot.php
+!/arrays/*.example.*
+
+# Состояние игры, cookies, блокировки и журналы
+/files/**
+!/files/**/
+!/files/**/.gitignore
+
+
+# SQLite
+*.sqlite*
+*.db
+*.db-*
+/backups/
+
+/encounter.key
+/legacy-data.txt

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../function/panelCookies.php';
 class invite
 {
     public $url;
@@ -12,12 +13,15 @@ class invite
 
     public function invitePost($loginInvite) {
         $curl = curl_init();
+        if (!etbLoadCookies($curl,$this->url)) {
+            requestToTelegram(['chat_id'=>$this->chatId, 'text'=>'Создайте сессию Encounter в панели.']);
+            return;
+        }
         curl_setopt_array($curl, array(
             CURLOPT_URL => $this->url,
             CURLOPT_HTTPHEADER => HEADER_BRAUSER,
             CURLOPT_POSTFIELDS => "NewMember=$loginInvite&ctl06_content_ctl00_btnInvite.x=42&ctl06_content_ctl00_btnInvite.y=12",
             CURLOPT_TIMEOUT => 2,
-            CURLOPT_COOKIEFILE => realpath($_SERVER['DOCUMENT_ROOT'].'/files/cookies.txt'),
             CURLOPT_RETURNTRANSFER => 1,
         ));
         $result = curl_exec($curl);
@@ -33,12 +37,15 @@ class invite
 
         public function inviteId($inviteId) {
         $curl = curl_init();
+        if (!etbLoadCookies($curl,$this->url)) {
+            requestToTelegram(['chat_id'=>$this->chatId, 'text'=>'Создайте сессию Encounter в панели.']);
+            return;
+        }
         curl_setopt_array($curl, array(
             CURLOPT_URL => $this->url,
             CURLOPT_HTTPHEADER => HEADER_BRAUSER,
             CURLOPT_POSTFIELDS => "cbxCheck_$inviteId=on&ctl06_content_ctl00_btnUpdateMember.x=40&ctl06_content_ctl00_btnUpdateMember.y=11",
             CURLOPT_TIMEOUT => 2,
-            CURLOPT_COOKIEFILE => realpath($_SERVER['DOCUMENT_ROOT'].'/files/cookies.txt'),
             CURLOPT_RETURNTRANSFER => 1,
         ));
         $result = curl_exec($curl);

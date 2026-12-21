@@ -1,0 +1,232 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ETB browser checks</title>
+<output id="report">Waiting</output>
+<iframe title="ETB" height="900" src="/login.php" style="border:0"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+let signedIn = false;
+frame.onload = async () => {
+    const report = document.getElementById('report');
+    const doc = frame.contentDocument;
+    const get = selector => doc.querySelector(selector);
+    function check(ok, name) {
+        if (!ok) throw Error(name);
+    }
+    try {
+        if (!signedIn) {
+            signedIn = true;
+            check(get('#username') && get('#password'), 'login form');
+            for (const width of [320, 390, 768, 1366]) {
+                frame.width = width;
+                void frame.offsetWidth;
+                check(doc.documentElement.scrollWidth <= width, 'login overflow ' + width);
+                const box = get('.login').getBoundingClientRect();
+                check(box.width > 0 && box.right <= width && box.left >= 0, 'card ' + width);
+            }
+            get('#reveal').click();
+            check(get('#password').type === 'text', 'login reveal');
+            get('#reveal').click();
+            check(get('#password').type === 'password', 'login hide');
+            get('#username').value = 'demo';
+            get('#password').value = 'local-fixture-only';
+            // Дождаться ответа сервера до следующей навигации тестового iframe.
+            const login = await fetch('/login.php', {method: 'POST', body: new FormData(get('form'))});
+            check(login.ok && login.url.endsWith('/index.php'), 'login HTTP ' + login.status);
+            frame.src = '/index.php';
+            return;
+        }
+        check(get('#copyright'), 'Unexpected navigation ' + doc.location.pathname);
+        check(get('#copyright').textContent.includes(new Date().getFullYear()), 'copyright');
+        check(get('#nav a[href="/script/mirror.php"]').target === '_blank', 'mirror');
+        check(get('#settingForm').elements.length >= 9, 'settings');
+        for (const width of [320, 390, 690, 768, 861, 1024, 1366, 1920]) {
+            frame.width = width;
+            void frame.offsetWidth;
+            check(doc.documentElement.scrollWidth <= width, 'overflow ' + width);
+            const mobile = width <= 860;
+            check(Boolean(get('#navToggle').offsetWidth) === mobile, 'toggle ' + width);
+            if (mobile) get('#navToggle').click();
+            check(get('#nav').offsetWidth > 0, 'menu ' + width);
+            if (mobile) get('#navToggle').click();
+            for (const el of doc.querySelectorAll('input:not([type=hidden]), #sendAjax, #copyright')) {
+                const b = el.getBoundingClientRect();
+                check(b.width > 0 && b.left >= 0 && b.right <= width + .5, 'bounds ' + width);
+            }
+        }
+        const form = get('#settingForm');
+        const url = get('#urlGame');
+        for (const path of ['GameDetails.aspx?gid=731&test=5', 'gameengines/encounter/play/731?json=1']) {
+            url.value = 'https://demo.en.cx/' + path;
+            url.dispatchEvent(new Event('change'));
+            check(get('#numberGame').value === '731' && url.value === 'https://demo.en.cx/', 'URL');
+        }
+        get('#login').value = 'demo';
+        get('#password').value = 'demo';
+        get('#idСhat').value = '-101';
+        get('#idСhatCore').value = '-102';
+        check(!get('#keyBot'), 'no legacy key');
+        get('.et-reveal').click();
+        check(get('#password').type === 'text', 'reveal');
+        const originalFetch = frame.contentWindow.fetch;
+        frame.contentWindow.fetch = async (_, options) => {
+            check(options.body.get('nomberGame') === '731' && options.body.get('idСhatCore'), 'payload');
+            return {ok:true, json:async () => ({msg:'SUCCESS'})};
+        };
+        form.requestSubmit();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        check(get('#formMessage').textContent.includes('сохранены'), 'save');
+        check(get('#password').type === 'password', 'hide');
+        get('#versions').click();
+        get('[data-home]').click();
+        check(get('#login').value === 'demo' && !get('#home').hidden, 'preserve');
+        form.reset();
+        check(!get('#login').value, 'reset');
+        frame.contentWindow.fetch = originalFetch;
+        const waitFor = async selector => {
+            for (let i = 0; i < 120; i++) {
+                if (get(selector)) return;
+                await new Promise(resolve => setTimeout(resolve, 25));
+            }
+            throw Error(selector);
+        };
+        function bounds(section) {
+            for (const width of [320, 390, 691, 861, 1366]) {
+                frame.width = width;
+                void frame.offsetWidth;
+                const box = get('#content-ajax');
+                check(box.scrollWidth <= box.clientWidth && doc.documentElement.scrollWidth <= width, section + width);
+            }
+        }
+        get('a[href="/template/tmp_users.php"]').click();
+        await waitFor('.et-users #user-0');
+        bounds('users');
+        get('#user-0').value = 'operator';
+        get('#secret-0').value = 'fixture-operator-2026';
+        get('#user-0').form.requestSubmit();
+        await waitFor('.et-users .is-good');
+        check(get('#user-2').value === 'operator' && !get('#secret-2').value, 'add user');
+        get('#user-2').value = 'operator-renamed';
+        get('#user-2').form.requestSubmit();
+        await waitFor('.et-users .is-good');
+        check(get('#user-2').value === 'operator-renamed', 'rename user');
+        frame.contentWindow.confirm = () => true;
+        get('.et-remove-user').requestSubmit();
+        await waitFor('.et-users .is-good');
+        check(!get('#user-2') && get('#user-1'), 'delete user');
+        get('a[href="/template/tmp_ngrok.php"]').click();
+        await waitFor('#coords');
+        check(get('#coords').value === 'ngrok http --host-header=ETB 80', 'command');
+        check(get('#ngrokUrl').form.action.endsWith('/script/ngrok.php'), 'webhook');
+        check(get('#coordsButton').onclick, 'copy handler');
+        bounds('ngrok');
+        for (const state of ['success', 'warning', 'error']) {
+            frame.contentWindow.fetch = async (_, options) => {
+                check(options.body.get('csrf') && options.body.get('ngrok') === 'https://demo.example/', 'hook body');
+                return {json: async () => ({state, title: 'Telegram', message: 'https://demo.example/codesend.php'})};
+            };
+            get('#ngrokUrl').value = 'https://demo.example/';
+            get('#ngrokUrl').form.requestSubmit();
+            await waitFor('.et-hook[data-state="' + state + '"]');
+            check(!get('.et-hook').hidden && get('#ngrokUrl').value, 'hook feedback');
+            bounds('webhook ' + state);
+            get('.et-hook button').click();
+            check(get('.et-hook').hidden, 'dismiss');
+        }
+        frame.contentWindow.fetch = originalFetch;
+        get('a[href="/template/tmp_statistic.php"]').click();
+        await waitFor('#gameLog');
+        check(get('#statisticForm').onsubmit, 'statistics handler');
+        get('#gameLog').value = '731';
+        get('#statisticForm').requestSubmit();
+        await waitFor('#et-bins .et-bin');
+        check(get('#et-count').textContent === '4' && get('#et-duration').textContent === '1 мин 0 с', 'metrics');
+        check(doc.querySelectorAll('#et-bins .et-bin').length === 12, 'distribution');
+        bounds('statistics');
+        get('a[href="/script/createCook.php"]').click();
+        await waitFor('.et-session h2.is-bad');
+        check(get('.et-cookie-action') && !get('#content-ajax iframe'), 'cookie error');
+        bounds('cookie failure');
+        get('.et-cookie-action').requestSubmit();
+        await waitFor('.et-session h2.is-bad');
+        const result = await fetch('/result.php');
+        get('#content-ajax').innerHTML = await result.text();
+        check(get('.et-session h2.is-good') && get('.et-http code').textContent === '302 → 200', 'cookie result');
+        const preview = get('.et-profile');
+        check(preview && preview.textContent.includes('Test Player'), 'profile');
+        check(!/outerMenu|hiddenData|action=logout|<script|Выход/i.test(preview.innerHTML), 'preview filtering');
+        check(preview.querySelector('p').textContent === 'ID 12345 · Player Test · 5 / Рядовой', 'profile details');
+        bounds('cookie success');
+        get('#content-ajax').innerHTML = await (await fetch('/result.php?bad=1')).text();
+        check(get('.et-profile .et-denied') && !get('.et-profile').textContent.includes('outerMenu'), 'login error');
+        bounds('login failure');
+        get('#nav a[href="/template/define/aut_logs.php"]').click();
+        await waitFor('.et-attempt');
+        bounds('audit');
+        get('.et-audit a[href$="filter=bad"]').click();
+        await waitFor('.et-audit a[aria-current][href$="filter=bad"]');
+        check(doc.querySelectorAll('.et-attempt').length === 2, 'audit filter');
+        bounds('audit filtered');
+        get('#nav a[href="/template/tmp_database.php"]').click();
+        const operation = name => '.et-db-action input[name="action"][value="' + name + '"]';
+        await waitFor(operation('check'));
+        for (const name of ['check', 'backup', 'optimize']) {
+            get(operation(name)).form.querySelector('button').click();
+            await waitFor('#content-ajax [role="status"]');
+            const result = get('#content-ajax [role="status"]');
+            check(result.classList.contains('is-good') && get(operation('check')), 'SQLite ' + name + ' ' + result.textContent);
+            if (name === 'check') bounds('database');
+        }
+        check(get('.db-empty') && doc.querySelectorAll('.db-tabs > *').length === 3, 'empty archive');
+        for (const table of ['admin','auth_logs','task_log']) {
+            get('.db-tabs input[name="table"][value="'+table+'"]').form.requestSubmit();
+            await waitFor('.db-browser[data-table="'+table+'"]');
+            check(!get('.et-db input[value="save"]') && !get('.et-db .db-summary'), 'read only');
+            check(!get('.et-db').textContent.includes('local-fixture-only'), 'credentials hidden');
+            if (table === 'admin') check(get('.db-line').textContent.includes('demo'), 'admin login');
+            if (table === 'auth_logs') {
+                check(doc.querySelectorAll('.db-record').length === 15, 'audit page');
+                get('.db-pages button').click();
+                await waitFor('.db-pages input[value="1"]');
+                check(get('.db-pages span').textContent.includes('Страница 2'), 'next page');
+            }
+            bounds('db ' + table);
+        }
+        get('#nav a[href="/template/define/aut_logs.php"]').click();
+        await waitFor('.et-attempt');
+        check(get('.et-audit h2').textContent.includes('SQLite'), 'SQLite audit source');
+        get('a[href="/template/tmp_statistic.php"]').click();
+        await waitFor('#gameLog');
+        get('#gameLog').value = '731';
+        check(get('#gameLog').selectedOptions[0].textContent.includes('SQLite'), 'database source');
+        get('#statisticForm').requestSubmit();
+        await waitFor('#et-bins .et-bin');
+        check(get('#et-count').textContent === '4', 'database count');
+        const payload = new FormData(form);
+        for (const [k,v] of Object.entries({login:'demo',password:'only-in-db',nomberGame:'731',idСhat:'-101',idСhatCore:'-102'})) payload.set(k,v);
+        const saved = await fetch(form.action, {method:'POST', body:payload});
+        check((await saved.json()).msg === 'SUCCESS', 'SQLite form save');
+        const page = await (await fetch('/index.php')).text();
+        check(!page.includes('only-in-db') && page.includes('value="731"'), 'SQLite prefill');
+        get('#startGame').click();
+        await waitFor('#et-toggle:enabled');
+        check(get('#et-live [data-field="game"]').textContent.includes('731'), 'live game');
+        check(get('#et-toggle').textContent.includes('браузере'), 'passive monitor');
+        bounds('live monitor');
+        get('#versions').click();
+        await waitFor('.et-history');
+        const groups = doc.querySelectorAll('.et-history details');
+        check(groups.length === 4 && groups[3].open, 'version groups');
+        check(get('#versions b').textContent === get('.et-history header b').textContent &&
+            get('#versions b').textContent === groups[3].querySelector('li:last-child b').textContent, 'current version');
+        for (const group of groups) {
+            if (!group.open) group.querySelector('summary').click();
+            check(group.open && group.querySelector('li'), 'release details');
+        }
+        bounds('history');
+        report.textContent = 'ETB_OK';
+    } catch (e) {
+        report.textContent = 'ETB_FAIL ' + e.message + ' ' + e.stack.split('\n').slice(-1)[0];
+    }
+};
+</script>

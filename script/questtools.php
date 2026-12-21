@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/../function/panelGuard.php';
+?>
 <!doctype html>
 <html>
 <head>
@@ -11,15 +14,18 @@
 
 <?php 
 
-$idGame = ($_POST['idGame']);
-$domenGame = ($_POST['domenGame']);
-$search = ($_POST['search']);
-$logic = ($_POST['logic']);
-$speed = ($_POST['speed']);
-$olimp = ($_POST['olimp']);
-$remove = ($_POST['remove']);
-$exclude = ($_POST['exclude']);
+$idGame = is_string($_POST['idGame'] ?? null) ? $_POST['idGame'] : '';
+$domenGame = is_string($_POST['domenGame'] ?? null) ? $_POST['domenGame'] : '';
+$search = is_string($_POST['search'] ?? null) ? $_POST['search'] : '';
+$logic = is_string($_POST['logic'] ?? null) ? $_POST['logic'] : '';
+$speed = is_string($_POST['speed'] ?? null) ? $_POST['speed'] : '';
+$olimp = is_string($_POST['olimp'] ?? null) ? $_POST['olimp'] : '';
+$remove = is_string($_POST['remove'] ?? null) ? $_POST['remove'] : '';
+$exclude = is_string($_POST['exclude'] ?? null) ? $_POST['exclude'] : '';
 
+if ($idGame === '' || $domenGame === '') {
+    return;
+}
 $questtoolsUrl = 'http://questtools.herokuapp.com/gamestat/' . $idGame . '?domain=' . $domenGame;
 $urlGet = $questtoolsUrl . '&Search=' . $search . '&Logic=' . $logic . '&Speeds=' . $speed . '&Olimp=' . $olimp . '&RemovedLevels=' . $remove . '&exclude=' . $exclude;
 

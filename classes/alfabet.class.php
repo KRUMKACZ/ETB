@@ -35,25 +35,14 @@ class alfabet
 
     public function numAlf($alfText)
     {
-    $chars = preg_split('/ /', $alfText, NULL, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
+    $chars = preg_split('/ /', $alfText, -1, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
     $count = count($chars); // Кол-во символов в массиве
     $resultRus = array();
     $resultEn = array();
 
-    for ($i = 0; $i < $count; $i++ ) {
-        if ($chars[$i] <= 33) {
-                $resultRus[] = $this->alph[$chars[$i]]; // добавить номер буквы с переносом . " = ". $chars[$i] . "\r\n"
-            } 
-            if ($chars[$i] > 33) {
-                $resultRus[] = "-";
-            }
-
-            if ($chars[$i] <= 26) {
-                $resultEn[] = $this->alphEn[$chars[$i]]; // добавить номер буквы с переносом . " = ". $chars[$i] . "\r\n"
-            } 
-            if ($chars[$i] > 26) {
-                $resultEn[] = "-";
-            }
+        foreach ($chars as $number) {
+            $resultRus[] = $this->alph[$number] ?? '-';
+            $resultEn[] = $this->alphEn[$number] ?? '-';
         }
 
         $resultRus = implode($resultRus);
@@ -72,13 +61,16 @@ class alfabet
     public function alfEn($alfText)
     {
         $registerTop = mb_strtoupper($alfText); // Переводи в верхний регистр
-        $chars = preg_split('//', $registerTop, NULL, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
+        $chars = preg_split('//u', $registerTop, -1, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
         $count = count($chars); // Кол-во символов в массиве
         $resultEn = array();
 
         for ($i = 0; $i < $count; $i++ ) {
             if ($chars[$i] != " ") {
-                $key = array_search($chars[$i], $this->alphEn);
+                $key = array_search($chars[$i], $this->alphEn, true);
+                if ($key === false) {
+                    continue;
+                }
                 $resultEn[] = $chars[$i]. " (en) " . $this->alph[$key] . " - " . $key . "\r\n"; // добавить номер буквы с переносом . " - ". $chars[$i] . "\r\n"
                 continue;
             } elseif ($chars[$i] == " ") {
@@ -101,17 +93,17 @@ class alfabet
 
     public function alfRu($alfText) {
         $registerTop = mb_strtoupper($alfText); // Переводи в верхний регистр
-        $chars = preg_split('//u', $registerTop, NULL, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
+        $chars = preg_split('//u', $registerTop, -1, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
         $count = count($chars); // Кол-во символов в массиве
         $resultRu = array();
 
         for ($i = 0; $i < $count; $i++ ) {
             if ($chars[$i] != " ") {
-                $key = array_search($chars[$i], $this->alph);
-                if ($this->alphEn[$key] == '') {
-                    $this->alphEn[$key] = " ";
+                $key = array_search($chars[$i], $this->alph, true);
+                if ($key === false) {
+                    continue;
                 }
-                $resultRu[] = $chars[$i]. " (Ru) " . $this->alphEn[$key] . " - " . $key . "\r\n"; // добавить номер буквы с переносом . " - ". $chars[$i] . "\r\n"
+                $resultRu[] = $chars[$i] . " (Ru) " . ($this->alphEn[$key] ?? " ") . " - " . $key . "\r\n";
                 continue;
             } elseif ($chars[$i] == " ") {
                 $resultRu[] = "\r\n";

@@ -1,0 +1,7 @@
+Options +FollowSymLinks
+RewriteEngine on
+# Защищаем конфигурацию, файлы состояния и журналы в Apache.
+RewriteRule ^(?:arrays|config|database|files|tests|bin|\.git)(?:/|$) - [F,NC,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule .* script/mirror.php [L]
