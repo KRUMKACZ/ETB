@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../bin/legacyImport.php';
 require_once __DIR__ . '/../function/panelAudit.php';
 
 function auditAssert(bool $ok): void
@@ -25,10 +26,10 @@ try {
     auditAssert($db->query('SELECT min(created_at) FROM auth_logs')->fetchColumn() === '2026-12-12 09:00:00');
     for ($i=0; $i<26; ++$i) etbLogLogin(200, 'demo');
     etbLogLogin(429, 'never-store');
-    [$counts,$rows,$page,$pages,,$source] = etbAuditPage($file,'ok',99);
+    [$counts,$rows,$page,$pages,,$source] = etbAuditPage('ok',99);
     auditAssert($source === 'SQLite' && $counts === ['all'=>31,'ok'=>27,'bad'=>4]);
     auditAssert($pages === 2 && $page === 2 && count($rows) === 2);
-    auditAssert(count(etbAuditPage($file,'bad',1)[1]) === 4);
+    auditAssert(count(etbAuditPage('bad',1)[1]) === 4);
     echo "SQLite audit OK\n";
 } finally {
     unset($db);

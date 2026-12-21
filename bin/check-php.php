@@ -35,7 +35,7 @@ if (!in_array('--runtime-only', $argv, true)) {
     } catch (Throwable) {
         $healthy = false;
     }
-    etbCheck('SQLite integrity and schema 8', $healthy);
+    etbCheck('SQLite integrity and schema 9', $healthy);
     try {
         $db = (new EtbDatabase())->connect();
         $ready = (bool)$db->query('SELECT session_key FROM admin LIMIT 1')->fetchColumn();
@@ -43,9 +43,6 @@ if (!in_array('--runtime-only', $argv, true)) {
         $ready = false;
     }
     etbCheck('SQLite panel users', $ready);
-    foreach (['files', 'files/logFiles', 'files/logFiles/gamesLog'] as $path) {
-        etbCheck('write ' . $path, is_dir("$root/$path") && is_writable("$root/$path"));
-    }
     require_once __DIR__ . '/../function/panelCookies.php';
     $game = etbCurrentSettings();
     etbCheck('SQLite Encounter session', $game && etbLoadCookies(curl_init(),$game['engine_url']));

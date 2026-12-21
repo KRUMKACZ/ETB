@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../bin/legacyImport.php';
 require_once __DIR__ . '/../function/panelStatistics.php';
 $dir = sys_get_temp_dir() . '/etb-metrics-' . bin2hex(random_bytes(8));
 putenv('ETB_DATA_DIR=' . $dir);

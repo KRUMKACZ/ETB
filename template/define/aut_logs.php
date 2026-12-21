@@ -5,7 +5,7 @@ header('Cache-Control: no-store');
 $labels = ['all' => 'Все попытки', 'ok' => 'Успешные', 'bad' => 'Неудачные'];
 $filter = in_array($_GET['filter'] ?? '', ['ok', 'bad'], true) ? $_GET['filter'] : 'all';
 $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1;
-[$counts, $rows, $page, $pages, $unreadable, $source] = etbAuditPage(ETB_AUDIT_FILE, $filter, $page);
+[$counts, $rows, $page, $pages, $unreadable, $source] = etbAuditPage($filter, $page);
 $esc = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <section class="et-tool et-audit">

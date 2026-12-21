@@ -1,5 +1,6 @@
 <?php
 if (PHP_SAPI !== 'cli') exit;
+require_once __DIR__ . '/../bin/legacyImport.php';
 require_once __DIR__ . '/../function/panelSettings.php';
 $dir = sys_get_temp_dir().'/etb-settings-'.bin2hex(random_bytes(6));
 putenv('ETB_DATA_DIR='.$dir);

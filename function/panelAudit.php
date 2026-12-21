@@ -1,7 +1,5 @@
 <?php
 require_once __DIR__ . '/panelDatabase.php';
-const ETB_AUDIT_FILE = __DIR__ . '/../files/logFiles/auth_log.txt';
-
 const ETB_LOGIN_RESULTS = [
     200 => 'Вход выполнен', 401 => 'Неверный логин или пароль', 403 => 'Форма устарела',
     429 => 'Лимит попыток', 503 => 'Ошибка сервера', 0 => 'Вход отклонён',
@@ -39,68 +37,11 @@ function etbLogLogin(int $result, string $username = ''): void
             etbAuditInsert($db, $entry);
             return;
         }
-    } catch (Throwable $e) {
-        error_log('ETB: SQLite недоступна, попытка входа направлена в файл.');
+    } catch (Throwable) {
+        // Отказ журнала не должен прерывать авторизацию.
     }
-    $path = ETB_AUDIT_FILE;
-    // После очистки файла новые резервные события не совпадут с архивом.
-    $entry['audit_id'] = bin2hex(random_bytes(16));
-    $line = json_encode($entry, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE) . "\n";
-    if (@file_put_contents($path, $line, FILE_APPEND | LOCK_EX) !== strlen($line)) {
-        error_log('ETB: журнал авторизации недоступен.');
-    }
+    error_log('ETB: не удалось записать попытку входа в SQLite.');
 }
-
-function etbReadLogin(string $line): ?array
-{
-    // Старые строки могут содержать пароль. Не возвращаем исходную строку даже при ошибке разбора.
-    if (preg_match('/^(true|false)\s*\|\s*Date(?: and Time)?:\s*([0-9.\/: -]+)\|\s*Login:\s*([^|\r\n]*)/i', $line, $m)) {
-        $ok = strtolower($m[1]) === 'true';
-        return ['date' => trim($m[2]), 'result' => $ok ? 200 : 0, 'user' => $ok ? trim($m[3]) : ''];
-    }
-    $entry = json_decode($line, true);
-    if (!is_int($entry['result'] ?? null) || !isset(ETB_LOGIN_RESULTS[$entry['result']])
-        || !is_string($entry['date'] ?? null)) {
-        return null;
-    }
-    return array_filter($entry, static fn($v) => is_string($v) || is_int($v));
-}
-
-// Два прохода позволяют не загружать весь журнал в память.
-function etbFileAuditPage(string $file, string $filter, int $page): array
-{
-    $limit = 25;
-    $counts = ['all' => 0, 'ok' => 0, 'bad' => 0];
-    $rows = [];
-    $handle = @fopen($file, 'rb');
-    if (!$handle) {
-        return [$counts, [], 1, 1, file_exists($file)];
-    }
-    try {
-        $last = 0;
-        while (($line = fgets($handle)) !== false) {
-            $entry = etbReadLogin($line);
-            if (!$entry) continue;
-            $counts['all']++;
-            $counts[$entry['result'] === 200 ? 'ok' : 'bad']++;
-            $last = ftell($handle);
-        }
-        $pages = max(1, (int) ceil($counts[$filter] / $limit));
-        $page = max(1, min($pages, $page));
-        $end = $counts[$filter] - ($page - 1) * $limit;
-        $index = 0;
-        rewind($handle);
-        while ($index < $end && ftell($handle) < $last && ($line = fgets($handle)) !== false) {
-            $entry = etbReadLogin($line);
-            if (!$entry || ($filter !== 'all' && ($entry['result'] === 200) !== ($filter === 'ok'))) continue;
-            if (++$index > $end - $limit) $rows[] = $entry;
-        }
-        return [$counts, array_reverse($rows), $page, $pages, false];
-    } finally {
-        fclose($handle);
-    }
-}
-
 
 // Не создаём базу при входе и не прерываем авторизацию из-за ошибки хранилища.
 function etbAuditConnection(): ?PDO
@@ -155,35 +96,7 @@ function etbAuditInsert(PDO $db, array $entry, ?array &$occurrences = null, bool
     return $stmt->rowCount();
 }
 
-function etbImportAudit(PDO $db, string $file = ETB_AUDIT_FILE): array
-{
-    $stats = ['added' => 0, 'duplicate' => 0, 'invalid' => 0];
-    if (!file_exists($file)) return $stats;
-    $handle = fopen($file, 'rb');
-    if (!$handle) throw new RuntimeException('Cannot open audit file');
-    try {
-        if (!flock($handle, LOCK_SH | LOCK_NB)) throw new RuntimeException('Audit file busy');
-        $db->beginTransaction();
-        $seen = [];
-        while (($line = fgets($handle)) !== false) {
-            if (trim($line) === '' || ($file === ETB_AUDIT_FILE && preg_match('/^(true|false)\s*\|/i', $line))) continue;
-            $entry = etbReadLogin($line);
-            if (!$entry || str_contains($entry['date'], "\0") || !etbAuditTime($entry['date'])) {
-                ++$stats['invalid'];
-                continue;
-            }
-            ++$stats[etbAuditInsert($db, $entry, $seen) ? 'added' : 'duplicate'];
-        }
-        if (!feof($handle)) throw new RuntimeException('Cannot read audit file');
-        $db->commit();
-        return $stats;
-    } finally {
-        if ($db->inTransaction()) $db->rollBack();
-        fclose($handle);
-    }
-}
-
-function etbAuditPage(string $file, string $filter, int $page): array
+function etbAuditPage(string $filter, int $page): array
 {
     try {
         $db = etbAuditConnection();
@@ -209,40 +122,5 @@ function etbAuditPage(string $file, string $filter, int $page): array
     } catch (Throwable $e) {
         error_log('ETB: не удалось прочитать журнал SQLite.');
     }
-    return [...etbFileAuditPage($file, $filter, $page), 'Файл'];
-}
-
-
-// Удаляется только штатный файл. При любой ошибке сверки оставляем его на месте.
-function etbCleanAudit(EtbDatabase $store): bool
-{
-    $file = ETB_AUDIT_FILE;
-    if (!is_file($file) || is_link($file)) return false;
-    $before = hash_file('sha256', $file);
-    $db = $store->connect();
-    $stats = etbImportAudit($db);
-    if ($stats['invalid'] || !$before) return false;
-    $backup = $store->backup();
-    $copy = new PDO('sqlite:' . $backup);
-    $copy->exec('PRAGMA query_only=ON');
-    $handle = fopen($file, 'rb');
-    if (!$handle) return false;
-    try {
-        if (!flock($handle, LOCK_EX | LOCK_NB)) return false;
-        $hash = hash_init('sha256');
-        $seen = [];
-        $verified = 0;
-        while (($line = fgets($handle)) !== false) {
-            hash_update($hash, $line);
-            if (trim($line) === '' || ($file === ETB_AUDIT_FILE && preg_match('/^(true|false)\s*\|/i', $line))) continue;
-            $entry = etbReadLogin($line);
-            if (!$entry || etbAuditInsert($copy, $entry, $seen, true) !== 1) return false;
-            ++$verified;
-        }
-        if (!feof($handle) || $verified !== $stats['added'] + $stats['duplicate']
-            || hash_final($hash) !== $before || is_link($file)) return false;
-        return unlink($file);
-    } finally {
-        fclose($handle);
-    }
+    return [['all'=>0,'ok'=>0,'bad'=>0], [], 1, 1, true, 'SQLite'];
 }
