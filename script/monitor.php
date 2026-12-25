@@ -32,7 +32,8 @@ if ($action === 'tick' && !etbRunnerActive($db) && !etbPaused($db,$game)) {
     define('ETB_BROWSER_TICK',true);
     ob_start();
     try {
-        (static function () { require __DIR__ . '/main.php'; })();
+        require_once __DIR__ . '/main.php';
+        $failed = !etbMonitorTick($db);
     } finally {
         ob_end_clean();
     }
@@ -42,7 +43,7 @@ $stmt->execute([$game]);
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 $stmt = $db->prepare('SELECT started_at,stopped_at,finished FROM game_clock WHERE game_number=?');
 $stmt->execute([$game]);
-echo json_encode(['game'=>$game,'runner'=>etbRunnerActive($db),'paused'=>etbPaused($db,$game),
+echo json_encode(['game'=>$game,'failed'=>$failed ?? false,'runner'=>etbRunnerActive($db),'paused'=>etbPaused($db,$game),
     'clock'=>$stmt->fetch(PDO::FETCH_ASSOC) ?: null, 'now'=>time(),
     'seen'=>$row ? (int)$row['observed_at'] : null, 'source'=>$row['source'] ?? null,
     'data'=>$row ? json_decode($row['payload'],true) : null], JSON_THROW_ON_ERROR);

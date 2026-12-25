@@ -2,32 +2,31 @@
 require_once __DIR__ . '/panelDatabase.php';
 require_once __DIR__ . '/statistics.php';
 
-function etbStatsDb(): ?PDO
+function etbStatsDb(int $minVersion = 3): ?PDO
 {
     try {
         $store = new EtbDatabase();
         if (!@is_file($store->file)) return null;
         $db = $store->connect(false, 300);
-        if ((int)$db->query('PRAGMA user_version')->fetchColumn() >= 3) return $db;
+        if ((int)$db->query('PRAGMA user_version')->fetchColumn() >= $minVersion) return $db;
     } catch (Throwable $e) {
         error_log('ETB: SQLite недоступна для статистики.');
     }
     return null;
 }
 
-function etbRecordStat(string $game, ?float $seconds = null): void
+function etbRecordStat(string $game, ?float $seconds = null, ?PDO $db = null): void
 {
     if ($seconds !== null && (!is_finite($seconds) || $seconds < 0)) return;
     if (!preg_match('/^[1-9][0-9]{0,17}$/D', $game)) return;
     $mark = $seconds === null;
-    $time = date('Y-m-d H:i:s');
-    $db = etbStatsDb();
+    $db ??= etbStatsDb();
     if ($db) {
         try {
             $stmt = $db->prepare($mark
                 ? 'INSERT INTO monitoring_marks(game_number,local_time) VALUES(?,?)'
                 : 'INSERT INTO statistics(game_number,execution_ms) VALUES(?,?)');
-            $stmt->execute([$game, $mark ? $time : $seconds * 1000]);
+            $stmt->execute([$game, $mark ? date('Y-m-d H:i:s') : $seconds * 1000]);
             return;
         } catch (Throwable) {
             // Отказ статистики не должен прерывать мониторинг.

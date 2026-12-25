@@ -5,7 +5,7 @@ declare(strict_types=1);
 final class EtbDelivery
 {
     private array $state;
-    private array $seen = [];
+    private ?PDOStatement $receipt = null;
     private array $pending = [];
 
     public function __construct(private PDO $db, private int $revision)
@@ -18,9 +18,6 @@ final class EtbDelivery
         $raw = $this->state['pending_header'];
         if ($raw !== null) {
             $this->pending = str_starts_with($raw,'{') ? json_decode($raw,true,32,JSON_THROW_ON_ERROR) : ['header'=>$raw];
-        }
-        foreach ($db->query('SELECT kind,item_id FROM delivery_receipts') as $row) {
-            $this->seen[$row['kind']][$row['item_id']] = true;
         }
     }
 
@@ -71,7 +68,6 @@ final class EtbDelivery
         } finally {
             if ($this->db->inTransaction()) $this->db->rollBack();
         }
-        unset($this->seen['hint']);
         $this->state['legacy_hint'] = 0;
         $this->state['level_id'] = $levelId;
         $this->state['level_number'] = $number;
@@ -80,7 +76,13 @@ final class EtbDelivery
 
     public function sent(string $kind, int $id): bool
     {
-        return $id <= $this->state['legacy_'.$kind] || isset($this->seen[$kind][$id]);
+        if ($id <= $this->state['legacy_'.$kind]) return true;
+        // Используем составной первичный ключ вместо чтения всех сообщений игры на каждом опросе.
+        $this->receipt ??= $this->db->prepare('SELECT 1 FROM delivery_receipts WHERE kind=? AND item_id=?');
+        $this->receipt->execute([$kind,$id]);
+        $found = (bool)$this->receipt->fetchColumn();
+        $this->receipt->closeCursor();
+        return $found;
     }
 
     private function saveProgress(): void
@@ -136,6 +138,5 @@ final class EtbDelivery
             SELECT ?,? FROM settings WHERE id=1 AND revision=?');
         $q->execute([$kind,$id,$this->revision]);
         if ($q->rowCount() !== 1) throw new RuntimeException('Настройки изменились.');
-        $this->seen[$kind][$id] = true;
     }
 }

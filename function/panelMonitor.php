@@ -6,8 +6,22 @@ require_once __DIR__ . '/panelStatistics.php';
 
 function etbMonitorDb(): ?PDO
 {
-    $db = etbStatsDb();
-    return $db && (int)$db->query('PRAGMA user_version')->fetchColumn() >= 8 ? $db : null;
+    return etbStatsDb(8);
+}
+
+// Интервал между началами циклов. Не догоняем пропущенные опросы серией запросов.
+function etbDelayUs(int $elapsedUs, int $errors): int
+{
+    $pause = min(15000000, 1500000 * (1 << min(4, max(0, $errors))));
+    return $errors > 0 ? $pause : max(100000, $pause - $elapsedUs);
+}
+
+function etbMonitorCurrent(PDO $db, int $revision): bool
+{
+    $q = $db->prepare('SELECT 1 FROM settings s WHERE s.id=1 AND s.revision=?
+        AND NOT EXISTS (SELECT 1 FROM monitor_pause p WHERE p.game_number=s.game_number)');
+    $q->execute([$revision]);
+    return (bool)$q->fetchColumn();
 }
 
 function etbPrepareGame(PDO $db, array $settings): EtbDelivery

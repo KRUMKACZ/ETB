@@ -59,7 +59,7 @@ try {
     $store->check();
     echo "SQLite statistics OK\n";
 } finally {
-    unset($db);
+    unset($expected,$insert,$db);
     foreach (glob($dir . '/*') as $sub) {
         foreach (glob($sub . '/*') as $file) unlink($file);
         rmdir($sub);

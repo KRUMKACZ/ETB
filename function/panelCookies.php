@@ -49,21 +49,34 @@ function etbStoreCookies(EtbDatabase $store, PDO $db, array $settings, array $ro
     }
 }
 
+function etbCookieSnapshot(PDO $db, string $url, ?int $revision): ?array
+{
+    $row = $db->query('SELECT s.engine_url,s.engine_login,s.revision,c.ciphertext
+        FROM settings s JOIN encounter_session c ON c.id=s.id WHERE s.id=1')->fetch(PDO::FETCH_ASSOC);
+    if (!$row || !str_starts_with($url,$row['engine_url']) || ($revision !== null && $row['revision'] !== $revision)) return null;
+    return $row;
+}
+
+function etbApplyCookies(CurlHandle $client, EtbDatabase $store, array $row): bool
+{
+    $blob = $row['ciphertext'];
+    if (strlen($blob) <= 28) return false;
+    $plain = openssl_decrypt(substr($blob,28), 'aes-256-gcm', etbCookieKey($store),
+        OPENSSL_RAW_DATA,substr($blob,0,12),substr($blob,12,16),$row['engine_url']."\n".$row['engine_login']);
+    if (!$plain) return false;
+    etbEncounterTls($client);
+    // curl_reset сохраняет cookie engine. Убираем в том числе Set-Cookie предыдущего ответа.
+    if (!curl_setopt($client, CURLOPT_COOKIELIST, 'ALL')) return false;
+    etbCookieLines($client,explode("\n",$plain));
+    return (bool)curl_getinfo($client, CURLINFO_COOKIELIST);
+}
+
 function etbLoadCookies(CurlHandle $client, string $url, ?int $revision = null): bool
 {
     try {
         $store = new EtbDatabase();
-        $row = $store->connect()->query('SELECT s.engine_url,s.engine_login,s.revision,c.ciphertext
-            FROM settings s JOIN encounter_session c ON c.id=s.id WHERE s.id=1')->fetch(PDO::FETCH_ASSOC);
-        if (!$row || !str_starts_with($url,$row['engine_url']) || ($revision !== null && $row['revision'] !== $revision)) return false;
-        $blob = $row['ciphertext'];
-        if (strlen($blob) <= 28) return false;
-        $plain = openssl_decrypt(substr($blob,28), 'aes-256-gcm', etbCookieKey($store),
-            OPENSSL_RAW_DATA,substr($blob,0,12),substr($blob,12,16),$row['engine_url']."\n".$row['engine_login']);
-        if (!$plain) return false;
-        etbEncounterTls($client);
-        etbCookieLines($client,explode("\n",$plain));
-        return (bool)curl_getinfo($client, CURLINFO_COOKIELIST);
+        $row = etbCookieSnapshot($store->connect(),$url,$revision);
+        return $row && etbApplyCookies($client,$store,$row);
     } catch (Throwable) {
         error_log('ETB: не удалось прочитать сессию Encounter из SQLite.');
         return false;

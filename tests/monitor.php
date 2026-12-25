@@ -36,8 +36,14 @@ try {
     $queue = [['Event' => 5], ['Event' => 19], $active, $active, $active, ['Event' => 4], ['Event' => 6], ['Event' => 17]];
     $sent = [];
     $failed = false;
+    require_once "$tmp/script/main.php";
+    $monitorDb = etbMonitorDb();
+    if (etbDelayUs(250000,0) !== 1250000 || etbDelayUs(1700000,0) !== 100000
+        || etbDelayUs(2000000,1) !== 3000000 || etbDelayUs(1,10) !== 15000000) {
+        throw new RuntimeException('Unexpected polling delay');
+    }
     for ($tick = 0; $tick < 7; $tick++) {
-        include "$tmp/script/main.php";
+        etbMonitorTick($monitorDb);
     }
     if ($queue || !$failed || count($sent) !== 6 || $sent[0] !== 'GAME START' || $sent[5] !== 'GAME END'
         || !str_contains($sent[1], '#АП 2. Фотохота') || !str_contains($sent[2], 'test-task') || !str_contains($sent[3], 'test-author')
@@ -58,7 +64,7 @@ try {
     $two->release();
     $held = EtbLease::acquire($db,'monitor');
     $queue = [$active];
-    include "$tmp/script/main.php";
+    etbMonitorTick($monitorDb);
     if (!$queue) throw new RuntimeException('Concurrent tick');
     $held->release();
     $queue = [];
@@ -66,11 +72,32 @@ try {
         $active['Level']['Number'] = $number;
         $active['Level']['LevelId'] = 100+$index;
         $queue[] = $active;
-        include "$tmp/script/main.php";
+        etbMonitorTick($monitorDb);
     }
     $levels = $db->query('SELECT level_number FROM task_log ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
     if ($levels !== ['2','7','2','9']) throw new RuntimeException('Incorrect level comparison');
     if ($db->query('SELECT count(*) FROM process_locks')->fetchColumn()) throw new RuntimeException('Stale lock');
+    $db->exec('INSERT INTO monitor_pause VALUES(123)');
+    $version = $db->query('PRAGMA data_version')->fetchColumn();
+    $queue = [$active];
+    etbMonitorTick($monitorDb);
+    if (!$queue || $db->query('PRAGMA data_version')->fetchColumn() !== $version) throw new RuntimeException('Paused tick did work');
+    $db->exec('DELETE FROM monitor_pause');
+    $queue = [null];
+    if (etbMonitorTick($monitorDb)) throw new RuntimeException('Missing response');
+    $active['Level']['Number'] = 10;
+    $queue = [$active];
+    $duringGet = static fn() => $db->exec('INSERT INTO monitor_pause VALUES(123)');
+    $before = count($sent);
+    etbMonitorTick($monitorDb);
+    $db->exec('DELETE FROM monitor_pause');
+    $queue = [$active];
+    $duringGet = static fn() => $db->exec('UPDATE settings SET revision=revision+1');
+    etbMonitorTick($monitorDb);
+    if (count($sent) !== $before) throw new RuntimeException('Stale response');
+    $duringGet = null;
+    $queue = [$active];
+    if (!etbMonitorTick($monitorDb) || count($sent) === $before) throw new RuntimeException('Resume failed');
     echo "Monitor OK: locks, random level order, retry, transition, author, hint, end\n";
 
 } finally {
@@ -89,7 +116,8 @@ try {
 
 function curl_get($url)
 {
-    global $queue;
+    global $queue, $duringGet;
+    if ($duringGet) $duringGet();
     return json_encode(array_shift($queue));
 }
 

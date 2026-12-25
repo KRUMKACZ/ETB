@@ -20,9 +20,10 @@
     const toggle = root.querySelector('#et-toggle');
     const put = (key, val) => { root.querySelector('[data-field="'+key+'"]').textContent = val ?? '—'; };
     const date = t => t ? new Date(t*1000).toLocaleString('ru-RU') : '—';
-    let game, local = false, mode, timer;
+    let game, local = false, mode, timer, errors = 0;
     async function refresh(command = 'read') {
         if (!root.isConnected) return;
+        const started = performance.now();
         clearTimeout(timer);
         toggle.disabled = true;
         try {
@@ -32,6 +33,7 @@
             });
             if (!response.ok) throw Error();
             const r = await response.json();
+            errors = r.failed ? Math.min(4, errors + 1) : 0;
             if (r.error) { put('status',r.error); local=false; return; }
             if (game !== r.game || r.runner || r.paused) local=false;
             game = r.game;
@@ -60,10 +62,13 @@
                 'Для опроса в браузере оставьте этот раздел открытым.');
             toggle.disabled = false;
         } catch {
+            errors = Math.min(4, errors + 1);
             put('status','Нет связи с панелью. Повторяем запрос…');
             put('timer',null);
         } finally {
-            if (root.isConnected) timer = setTimeout(()=>refresh(local ? 'tick' : 'read'),1500);
+            const delay = errors ? Math.min(15000, 1500 * 2 ** errors)
+                : local && command === 'tick' ? Math.max(100, 1500 - (performance.now() - started)) : 1500;
+            if (root.isConnected) timer = setTimeout(()=>refresh(local ? 'tick' : 'read'), delay);
         }
     }
     toggle.onclick = () => refresh(mode);

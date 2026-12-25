@@ -1,2 +1,2 @@
 <?php
-const ETB_VERSION = '4.8.2';
+const ETB_VERSION = '4.9.0';

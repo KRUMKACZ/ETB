@@ -16,11 +16,11 @@ class jsonParser
 
     public $hasAnswerBlockRule; // Блокировка движка
 
-    public function __construct(string $jsonUrl)
+    public function __construct(string $jsonUrl, ?PDO $db = null, ?int $revision = null)
     {
         // Только GET. На переходе запрашиваем новый уровень один раз за цикл.
         for ($attempt = 0; $attempt < 2; $attempt++) {
-            $raw = curl_get($jsonUrl);
+            $raw = curl_get($jsonUrl, $db, $revision);
             $this->json = is_string($raw) ? json_decode($raw) : null;
             if (!etbTransition($this->json->Event ?? null)) {
                 break;
