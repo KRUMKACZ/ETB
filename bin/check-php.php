@@ -35,7 +35,7 @@ if (!in_array('--runtime-only', $argv, true)) {
     } catch (Throwable) {
         $healthy = false;
     }
-    etbCheck('SQLite integrity and schema 9', $healthy);
+    etbCheck('SQLite integrity and schema 10', $healthy);
     try {
         $db = (new EtbDatabase())->connect();
         $ready = (bool)$db->query('SELECT session_key FROM admin LIMIT 1')->fetchColumn();

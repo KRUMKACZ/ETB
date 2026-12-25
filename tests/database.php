@@ -36,7 +36,7 @@ try {
     }
     echo "SQLite database OK\n";
 } finally {
-    unset($copy, $db);
+    unset($e, $copy, $db);
     foreach (glob($dir . '/*') as $sub) {
         foreach (glob($sub . '/*') as $file) unlink($file);
         rmdir($sub);

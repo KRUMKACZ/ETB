@@ -98,7 +98,70 @@ try {
     $duringGet = null;
     $queue = [$active];
     if (!etbMonitorTick($monitorDb) || count($sent) === $before) throw new RuntimeException('Resume failed');
-    echo "Monitor OK: locks, random level order, retry, transition, author, hint, end\n";
+    // Правка текущего задания, без нового #АП и сброса выданных подсказок.
+    $sent = $methods = [];
+    $poll = static function (string $html) use (&$active,&$queue,$monitorDb) {
+        $active['Level']['Tasks'] = [['TaskText'=>$html,'TaskTextFormatted'=>$html === '' ? '' : 'ignored']];
+        $queue = [$active];
+        etbMonitorTick($monitorDb);
+    };
+    $base = '<p>Станция</p><img src="/1.jpg"><a href="geo:53.596111,19.562222">Карта</a>';
+    $poll($base);
+    if ($methods !== ['sendMessage','sendPhoto','sendLocation'] || !str_contains($sent[0],'Задание изменено')) {
+        throw new RuntimeException('Missing edited task');
+    }
+    $methods = [];
+    $poll($base);
+    $active['Level']['TimeoutSecondsRemain'] = 47;
+    $poll("<br>\r\n".$base);
+    if ($methods) throw new RuntimeException('Duplicate or markup-only edit');
+    $copy = str_replace('Станция','Мост',$base);
+    $poll($copy);
+    if ($methods !== ['sendMessage'] || !str_contains(end($sent),'Мост')) throw new RuntimeException('Unchanged media repeated');
+    $methods = [];
+    $photo = str_replace('1.jpg','2.jpg',$copy);
+    $failPhoto = true;
+    $poll($photo);
+    $poll($photo);
+    $poll($photo);
+    if ($methods !== ['sendMessage','sendPhoto','sendPhoto']) throw new RuntimeException('Photo retry');
+    $methods = [];
+    $map = str_replace('19.562222','19.574444',$photo);
+    $poll($map);
+    if ($methods !== ['sendMessage','sendLocation'] || $longitude !== '19.574444') throw new RuntimeException('Changed geo link');
+    $methods = [];
+    $poll($base);
+    if ($methods !== ['sendMessage','sendPhoto','sendLocation']) throw new RuntimeException('Restored version');
+    if ((int)$db->query('SELECT count(*) FROM task_log WHERE changes IS NOT NULL')->fetchColumn() !== 5) {
+        throw new RuntimeException('Archive of edits');
+    }
+    $methods = [];
+    $db->exec('UPDATE delivery_state SET task_hash=NULL,task_parts=NULL');
+    $poll($base);
+    $poll($base);
+    if ($methods) throw new RuntimeException('Migration re-sent level');
+    $active['Level']['Helps'][] = ['Number'=>2,'HelpText'=>'new-hint'];
+    $active['Level']['Messages'][] = ['MessageId'=>2,'MessageText'=>'new-author'];
+    $poll($base);
+    if ($methods !== ['sendMessage','sendMessage'] || !str_contains(end($sent),'new-hint')) throw new RuntimeException('New events');
+    $methods = [];
+    $failPhoto = true;
+    $poll($photo);
+    $poll($base);
+    $poll($base);
+    if ($methods !== ['sendMessage','sendPhoto','sendMessage','sendPhoto']) throw new RuntimeException('Edit during retry');
+    $methods = [];
+    $failText = true;
+    $poll($copy);
+    $poll($copy);
+    $poll($copy);
+    if ($methods !== ['sendMessage','sendMessage']) throw new RuntimeException('Edited text retry');
+    $methods = [];
+    $poll('');
+    $poll($copy);
+    if ($methods) throw new RuntimeException('Empty snapshot changed task');
+    unset($poll);
+    echo "Monitor OK: locks, random level order, retry, transition, author, hint, end, edits\n";
 
 } finally {
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tmp, FilesystemIterator::SKIP_DOTS),
@@ -123,7 +186,18 @@ function curl_get($url)
 
 function requestToTelegram($data, $type = 'sendMessage')
 {
-    global $sent, $failed;
+    global $sent, $failed, $methods, $failPhoto, $longitude, $failText;
+    $methods[] = $type;
+    if ($type === 'sendLocation') $longitude = (string)$data['longitude'];
+    if ($type === 'sendPhoto' && $failPhoto) {
+        $failPhoto = false;
+        return false;
+    }
+    if (!isset($data['text'])) return true;
+    if ($failText) {
+        $failText = false;
+        return false;
+    }
     if (!$failed && str_contains($data['text'], 'test-task')) {
         $failed = true;
         return false;

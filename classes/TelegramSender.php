@@ -120,7 +120,7 @@ final class TelegramSender
     }
 
     public static function deliver(EtbDelivery $delivery, string $chat, string $key, string $title,
-        string $source, string $url, string $context = '', ?array $item = null): ?string
+        string $source, string $url, string $context = '', ?array $item = null, array $changes = []): ?string
     {
         $item ??= TaskFormatter::format($source,$url);
         $text = $title."\n";
@@ -128,7 +128,7 @@ final class TelegramSender
         if (!$item['visiblePoint'] && count($item['points']) === 1) $text .= "📍 <code>".implode(', ',$item['points'][0])."</code>\n";
         if ($item['html'] !== '') $text .= "\n".$item['html'];
         $parts = TaskFormatter::parts($text);
-        $key = hash('sha256', $chat.'/'.$key.'/'.$source);
+        $key = $changes ? 'editProgress' : hash('sha256', $chat.'/'.$key.'/'.$source);
         if ($delivery->retryAt($key) > time()) return null;
         foreach ($parts as $i=>$part) {
             if ($delivery->partSent($key,$i)) continue;
@@ -143,7 +143,11 @@ final class TelegramSender
                 $body['text'] = TaskFormatter::plain($part);
                 if (!requestToTelegram($body)) return null;
             }
-            if (count($parts)>1 || $item['images'] || $item['points']) $delivery->confirmPart($key,$i);
+            if ($changes || count($parts)>1 || $item['images'] || $item['points']) $delivery->confirmPart($key,$i);
+        }
+        if ($changes) {
+            if (!isset($changes['images'])) $item['images'] = [];
+            if (!isset($changes['points'])) $item['points'] = [];
         }
         if (!self::attachments($delivery,$key,$chat,$item)) return null;
         if ($context === '') $delivery->finishParts($key);

@@ -56,22 +56,69 @@ final class EtbDelivery
         $this->saveProgress();
     }
 
-    public function confirmTask(int $levelId, string $number, string $task): void
+    public function sameSource(string $hash): bool
     {
+        return $this->state['task_hash'] === $hash && !isset($this->pending['edit']);
+    }
+
+    // Не разбираем HTML на каждом опросе. После изменения исходника сравниваем
+    // результат форматирования, включая URL фотографий и точки из ссылок.
+    public static function taskParts(array $item): array
+    {
+        return [
+            'html'=>hash('sha256',$item['html']),
+            'images'=>hash('sha256',json_encode($item['images'],JSON_THROW_ON_ERROR)),
+            'points'=>hash('sha256',json_encode($item['points'],JSON_THROW_ON_ERROR)),
+        ];
+    }
+
+    public function changes(string $hash, array $parts): array
+    {
+        $old = json_decode($this->state['task_parts'] ?? '[]', true, 8, JSON_THROW_ON_ERROR);
+        $changed = $old ? array_diff_assoc($parts,$old) : [];
+        $edit = $this->pending['edit'] ?? null;
+        if ($edit && $edit !== $parts) {
+            // Пришла следующая правка во время дозагрузки. Сравниваем и с уже
+            // показанной версией, чтобы заметить в том числе возврат к исходной.
+            if ($this->partSent('editProgress',0)) $changed += array_diff_assoc($parts,$edit);
+            unset($this->pending['edit'], $this->pending['editProgress']);
+        }
+        if ($changed) {
+            $this->pending['edit'] = $parts;
+            return array_intersect_key(['html'=>'текст','images'=>'фото','points'=>'координаты'],$changed);
+        }
+        // Первая сверка после миграции или техническое изменение разметки.
+        $encoded = json_encode($parts,JSON_THROW_ON_ERROR);
+        $this->save('task_hash=?,task_parts=?,pending_header=?',[$hash,$encoded,
+            $this->pending ? json_encode($this->pending,JSON_THROW_ON_ERROR) : null]);
+        $this->state['task_hash'] = $hash;
+        $this->state['task_parts'] = $encoded;
+        return [];
+    }
+
+    public function confirmTask(int $levelId, string $number, string $task, string $hash, array $parts, ?string $changes = null): void
+    {
+        $pending = $changes === null ? [] : $this->pending;
+        unset($pending['edit'], $pending['editProgress']);
+        $encoded = json_encode($parts,JSON_THROW_ON_ERROR);
         $this->db->beginTransaction();
         try {
-            $this->save('level_id=?,level_number=?,pending_header=NULL,legacy_hint=0', [$levelId,$number]);
-            $this->db->exec("DELETE FROM delivery_receipts WHERE kind='hint'");
-            $this->db->prepare('INSERT INTO task_log(engine_url,game_number,level_id,level_number,task)
-                SELECT engine_url,game_number,?,?,? FROM settings WHERE id=1')->execute([$levelId,$number,$task]);
+            $this->save('level_id=?,level_number=?,task_hash=?,task_parts=?,pending_header=?'
+                .($changes === null ? ',legacy_hint=0' : ''),
+                [$levelId,$number,$hash,$encoded,$pending ? json_encode($pending,JSON_THROW_ON_ERROR) : null]);
+            if ($changes === null) $this->db->exec("DELETE FROM delivery_receipts WHERE kind='hint'");
+            $this->db->prepare('INSERT INTO task_log(engine_url,game_number,level_id,level_number,task,changes)
+                SELECT engine_url,game_number,?,?,?,? FROM settings WHERE id=1')->execute([$levelId,$number,$task,$changes]);
             $this->db->commit();
         } finally {
             if ($this->db->inTransaction()) $this->db->rollBack();
         }
-        $this->state['legacy_hint'] = 0;
+        if ($changes === null) $this->state['legacy_hint'] = 0;
         $this->state['level_id'] = $levelId;
         $this->state['level_number'] = $number;
-        $this->pending = [];
+        $this->state['task_hash'] = $hash;
+        $this->state['task_parts'] = $encoded;
+        $this->pending = $pending;
     }
 
     public function sent(string $kind, int $id): bool

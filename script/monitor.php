@@ -11,7 +11,7 @@ $db = etbMonitorDb();
 $game = $db ? (string)(etbSettings($db)['game_number'] ?? '') : '';
 $action = $_POST['mode'] ?? 'read';
 if (!$db || !$game) {
-    echo json_encode(['error'=>!$db ? 'Проверьте подключение и обновите схему базы до версии 8.' : 'Сохраните номер игры в настройках.']);
+    echo json_encode(['error'=>!$db ? 'Проверьте подключение и обновите схему базы до версии 10.' : 'Сохраните номер игры в настройках.']);
     exit;
 }
 if ($action !== 'read' && ($_POST['game'] ?? '') !== $game) {

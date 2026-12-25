@@ -15,7 +15,7 @@ function etbSession(): void
     ]);
     try {
         $db = (new EtbDatabase())->connect();
-        if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 9) {
+        if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 10) {
             throw new RuntimeException('Migration required');
         }
         $handler = new EtbPanelSessions($db);
@@ -28,9 +28,9 @@ function etbSession(): void
             throw new RuntimeException('Session unavailable');
         }
     } catch (Throwable) {
-        error_log('ETB: сессия панели недоступна. Проверьте SQLite и схему 9.');
+        error_log('ETB: сессия панели недоступна. Проверьте SQLite и схему 10.');
         http_response_code(503);
-        exit('Проверьте доступность SQLite и обновите схему до версии 9 через bin/database.php migrate.');
+        exit('Проверьте доступность SQLite и обновите схему до версии 10 через bin/database.php migrate.');
     }
     header('Cache-Control: no-store');
     if (isset($_SESSION['lastSeen']) && time() - $_SESSION['lastSeen'] > 7200) {

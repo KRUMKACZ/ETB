@@ -6,7 +6,7 @@ require_once __DIR__ . '/panelStatistics.php';
 
 function etbMonitorDb(): ?PDO
 {
-    return etbStatsDb(8);
+    return etbStatsDb(10);
 }
 
 // Интервал между началами циклов. Не догоняем пропущенные опросы серией запросов.
@@ -34,7 +34,7 @@ function etbPrepareGame(PDO $db, array $settings): EtbDelivery
             if ($q->rowCount() !== 1) throw new RuntimeException('Настройки изменились.');
             $db->exec('DELETE FROM delivery_receipts');
             $db->prepare('UPDATE delivery_state SET level_number=?,level_id=NULL,notified_event=NULL,
-                pending_header=NULL,legacy_hint=0,legacy_message=0 WHERE id=1')->execute([$settings['initial_level']]);
+                pending_header=NULL,task_hash=NULL,task_parts=NULL,legacy_hint=0,legacy_message=0 WHERE id=1')->execute([$settings['initial_level']]);
             $db->commit();
         } finally {
             if ($db->inTransaction()) $db->rollBack();

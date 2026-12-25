@@ -10,11 +10,15 @@ $root = sys_get_temp_dir() . '/etb-panel-' . bin2hex(random_bytes(6));
 putenv('ETB_DATA_DIR=' . $root);
 try {
     $store = new EtbDatabase();
-    $store->migrate(true);
-    $db = $store->connect();
-    // Воспроизводим переход с 4.7.2 и проверяем автоматическую копию схемы 8.
-    $db->exec("DROP TABLE panel_sessions; DELETE FROM schema_migrations WHERE version=9;
-        PRAGMA user_version=8; UPDATE delivery_state SET level_number='17' WHERE id=1");
+    // Воспроизводим переход со схемы 8, включая обе последующие миграции.
+    $db = $store->connect(true);
+    $db->exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,name TEXT,checksum TEXT)');
+    foreach (glob(__DIR__.'/../database/migrations/00[1-8]_*.sql') as $path) {
+        $sql = str_replace("\r\n","\n",file_get_contents($path));
+        $db->exec($sql);
+        $db->prepare('INSERT INTO schema_migrations VALUES(?,?,?)')->execute([(int)basename($path),basename($path),hash('sha256',$sql)]);
+    }
+    $db->exec("PRAGMA user_version=8; UPDATE delivery_state SET level_number='17' WHERE id=1");
     $store->migrate(false);
     $store->check();
     $copies = glob($root . '/backups/*.sqlite');

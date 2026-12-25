@@ -71,7 +71,10 @@ function etbMonitorTick(PDO $monitorDb): bool
                 $delivery->notify(0);
             }
             $levelNumber = $jsonObj->LevelNumber;
-            if ($delivery->needsTask((string)$levelNumber)) {
+            $newLevel = $delivery->needsTask((string)$levelNumber);
+            $source = $jsonObj->task;
+            $hash = is_string($source) ? hash('xxh3', ($jsonObj->taskLineBreaks ? '1' : '0').$source) : null;
+            if ($newLevel) {
                 if (!is_string($jsonObj->task)) {
                     echo 'Ожидание текста задания.';
                     return true;
@@ -107,7 +110,21 @@ function etbMonitorTick(PDO $monitorDb): bool
                 $task = TelegramSender::deliver($delivery,$chatId,"task/$levelNumber",'📜 <b>Задание:</b>',
                     $jsonObj->task,$gameSettings['game_url'],$gameSettings['revision'].'/'.$level->LevelId.'/'.$levelNumber,$prepared);
                 if ($task === null) return true;
-                $delivery->confirmTask($level->LevelId, (string)$levelNumber, $task);
+                $delivery->confirmTask($level->LevelId, (string)$levelNumber, $task, $hash, EtbDelivery::taskParts($prepared));
+            } elseif ($hash !== null && !$delivery->sameSource($hash) && trim($source) !== '') {
+                $prepared = TaskFormatter::format($source,$gameSettings['game_url'],$jsonObj->taskLineBreaks);
+                $parts = EtbDelivery::taskParts($prepared);
+                $changes = $delivery->changes($hash,$parts);
+                if ($changes) {
+                    $label = implode(', ', $changes);
+                    $title = '📝 <b>Задание изменено · Уровень '.TaskFormatter::escape((string)$levelNumber).'</b>';
+                    $context = $gameSettings['revision'].'/'.$level->LevelId.'/'.$levelNumber;
+                    $task = TelegramSender::deliver($delivery,$chatId,"edit/$levelNumber",$title."\nИзменения — ".$label,
+                        $source,$gameSettings['game_url'],$context,$prepared,$changes);
+                    if ($task !== null) {
+                        $delivery->confirmTask($level->LevelId,(string)$levelNumber,$task,$hash,$parts,$label);
+                    }
+                }
             }
             $jsonObj->messagesAdmin($delivery, $chatId, $gameSettings['game_url']);
             $jsonObj->jsonHelps($delivery, $chatId, $gameSettings['game_url']);

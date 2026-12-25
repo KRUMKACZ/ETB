@@ -137,9 +137,9 @@ final class EtbDatabase
         }
         $db->query('SELECT game_number,initial_level,revision,reset_pending FROM settings LIMIT 0');
         $db->query('SELECT id,username,password_hash,session_key FROM admin LIMIT 0');
-        $db->query('SELECT level_id,level_number,notified_event,pending_header FROM delivery_state LIMIT 0');
+        $db->query('SELECT level_id,level_number,notified_event,pending_header,task_hash,task_parts FROM delivery_state LIMIT 0');
         $db->query('SELECT kind,item_id FROM delivery_receipts LIMIT 0');
-        $db->query('SELECT game_number,task FROM task_log LIMIT 0');
+        $db->query('SELECT game_number,task,changes FROM task_log LIMIT 0');
         $db->query('SELECT ciphertext,cookie_count,verified_at FROM encounter_session LIMIT 0');
         $db->query('SELECT client,attempted_at FROM login_attempts LIMIT 0');
         $db->query('SELECT id_hash,payload,expires_at FROM panel_sessions LIMIT 0');

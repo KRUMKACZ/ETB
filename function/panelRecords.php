@@ -16,7 +16,7 @@ function etbArchiveGames(PDO $db): array
 function etbRecordList(PDO $db, string $table, int $archive, int $page): array
 {
     [$columns,$source,$order] = match ($table) {
-        'task_log' => ['level_number,task,delivered_at',
+        'task_log' => ['level_number,task,changes,delivered_at',
             'task_log WHERE (engine_url,game_number) = (SELECT engine_url,game_number FROM task_log WHERE id=?)','id ASC'],
         'admin' => ['username,last_login_at','admin','username COLLATE NOCASE,id'],
         'auth_logs' => ['created_at,result,username,ip,country,browser,os,transport','auth_logs','created_at DESC,id DESC'],

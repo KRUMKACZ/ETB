@@ -32,7 +32,7 @@ if (empty($ready)) return;
         <?php foreach ($records as $i=>$row): ?>
             <?php if ($table === 'task_log'): ?>
                 <details class="db-record" <?= !$i ? 'open' : '' ?>>
-                    <summary>Уровень <?= $escape($row['level_number']) ?> <time><?= $escape($row['delivered_at']) ?></time></summary>
+                    <summary>Уровень <?= $escape($row['level_number']) ?><?php if ($row['changes']): ?> · Изменено (<?= $escape($row['changes']) ?>)<?php endif; ?> <time><?= $escape($row['delivered_at']) ?></time></summary>
                     <div class="db-task"><?= $escape(html_entity_decode(strip_tags(preg_replace('~<br\s*/?>~i',"\n",$row['task'])),ENT_QUOTES | ENT_HTML5,'UTF-8')) ?></div>
                 </details>
             <?php elseif ($table === 'admin'): ?>

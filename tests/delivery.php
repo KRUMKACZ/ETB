@@ -39,7 +39,7 @@ try {
     verifyDelivery(!$progress->needsTask('2') && $progress->event() === 5 && $progress->headerSent($key));
     verifyDelivery($progress->sent('hint',1) && $progress->sent('message',11) && !$progress->sent('message',12));
     verifyDelivery($progress->needsTask('1') && $progress->needsTask('9'));
-    $progress->confirmTask(33,'1','demo');
+    $progress->confirmTask(33,'1','demo','hash',['html'=>'demo']);
     verifyDelivery(!$progress->needsTask('1') && $progress->needsTask('7'));
     $progress->confirm('message',12);
     $progress->confirm('hint',2);
@@ -51,10 +51,11 @@ try {
     verifyDelivery($db->query('SELECT task FROM task_log')->fetchColumn()==='demo');
     $db->exec('UPDATE settings SET revision=2,game_number=124,reset_pending=1');
     try {
-        $progress->confirmTask(34,'3','stale');
+        $progress->confirmTask(34,'3','stale','hash2',['html'=>'stale']);
         throw new LogicException('Stale game accepted');
     } catch (RuntimeException) {}
     $progress = etbPrepareGame($db,etbSettings($db));
+    verifyDelivery(!$progress->sameSource('hash'));
     verifyDelivery(!$progress->sent('message',12) && !$progress->sent('hint',2) && $progress->event()===null);
     verifyDelivery($db->query('SELECT count(*) FROM task_log')->fetchColumn()===1);
     echo "SQLite delivery OK\n";
