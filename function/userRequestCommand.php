@@ -46,7 +46,6 @@ function userRequestCommand($text, $chatId, int $revision = 0)
 
     Шифр Бодо: /bodo .o ..o .. ooo .o ooo .. ooo
     Шифр Цезаря: /cesar abc или /cesar абв
-    Коорды по адресу: /loc Город Улица № дома
     Алфавитный конвертер: /alf 10 или /alf абв или /alf abc
     Анаграмматор: /anag апельсин
     Конвертер цифр в элементы: /elem 27 20 49

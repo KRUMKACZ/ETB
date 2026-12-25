@@ -3,7 +3,7 @@ if (PHP_SAPI !== 'cli') {
     return;
 }
 require_once __DIR__ . '/../classes/jsonParser.class.php';
-require_once __DIR__ . '/../function/sendUserBonusCode.php';
+require_once __DIR__ . '/../function/sendUserCode.php';
 set_error_handler(function ($severity, $message) {
     throw new RuntimeException($message);
 });
@@ -88,7 +88,7 @@ check(count($requests) === 1 && $requests[0]['LevelAction.Answer'] === 'a&b');
 check(strpos($sent[0], 'неизвестен') !== false && strpos($sent[0], 'a&amp;b') !== false);
 $action->BonusAction->Answer = 'БОНУС X';
 $response = json_encode($model);
-sendUserBonusCode(etbCode('/БоНус X', null), -100, '2', 33);
+sendUserCode(etbCode('/БоНус X', null), -100, '2', 33, true);
 check(count($requests) === 2 && $requests[1]['BonusAction.Answer'] === 'бонус x');
 check(strpos($sent[1], '✅') === 0);
 check(etbVerdict($model, 33, true, 'бонус y') === null);

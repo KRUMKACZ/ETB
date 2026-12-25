@@ -27,6 +27,14 @@ try {
     $store->check();
     $settings = etbSettings($db);
     verifyDelivery($settings['code_mode'] === 'bonus');
+    require_once __DIR__.'/../function/telegramUpdates.php';
+    verifyDelivery(!etbClaimCode($db,32,-1,1,'on'));
+    verifyDelivery(!etbClaimCode($db,32,-1,2,'bonus'));
+    verifyDelivery(etbClaimCode($db,32,-1,1,'bonus'));
+    verifyDelivery(!etbClaimCode($store->connect(),32,-1,1,'bonus'));
+    etbFinishCode($db,32);
+    verifyDelivery($db->query('SELECT status FROM telegram_updates WHERE update_id=32')->fetchColumn()==='processed');
+    verifyDelivery(!etbClaimCode($db,32,-1,1,'bonus') && etbClaimCode($db,33,-1,1,'bonus'));
     $progress = etbPrepareGame($db,$settings);
     verifyDelivery(!$progress->needsTask('2') && $progress->event() === 5 && $progress->headerSent($key));
     verifyDelivery($progress->sent('hint',1) && $progress->sent('message',11) && !$progress->sent('message',12));

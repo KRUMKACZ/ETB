@@ -22,24 +22,24 @@ final class TelegramSender
         return json_encode(['inline_keyboard'=>$rows],JSON_THROW_ON_ERROR);
     }
 
-    public static function photos(string $chat, array $images, int $offset = 0): bool
+    public static function photos(string $chat, array $images, int $offset = 0, &$rejected = null, &$retryAt = null): bool
     {
         $batch = array_slice($images,$offset,5);
         if (!$batch) return true;
-        if (count($batch) === 1) return requestToTelegram(['chat_id'=>$chat,'photo'=>$batch[0]],'sendPhoto');
+        if (count($batch) === 1) return requestToTelegram(['chat_id'=>$chat,'photo'=>$batch[0]],'sendPhoto',$rejected,$retryAt);
         $media = array_map(static fn($url)=>['type'=>'photo','media'=>$url],$batch);
-        return requestToTelegram(['chat_id'=>$chat,'media'=>json_encode($media,JSON_THROW_ON_ERROR)],'sendMediaGroup');
+        return requestToTelegram(['chat_id'=>$chat,'media'=>json_encode($media,JSON_THROW_ON_ERROR)],'sendMediaGroup',$rejected,$retryAt);
     }
 
-    private static function locations(string $chat, array $points): void
+    private static function locations(string $chat, array $points, bool $textOnly, &$retryAt): bool
     {
-        if (!$points) return;
         $rejected = false;
-        if (count($points) === 1) {
+        if (!$textOnly && count($points) === 1) {
             $buttons = [];
             foreach (CoordinateParser::maps($points[0]) as $name=>$url) $buttons[] = ['text'=>$name,'url'=>$url];
             if (requestToTelegram(['chat_id'=>$chat,'latitude'=>$points[0][0],'longitude'=>$points[0][1],
-                'reply_markup'=>json_encode(['inline_keyboard'=>[$buttons]])],'sendLocation',$rejected) || !$rejected) return;
+                'reply_markup'=>json_encode(['inline_keyboard'=>[$buttons]])],'sendLocation',$rejected,$retryAt)) return true;
+            if (!$rejected) return false;
         }
         $lines = ['📍 <b>Координаты</b>'];
         foreach (array_slice($points,0,10) as $i=>$point) {
@@ -50,8 +50,8 @@ final class TelegramSender
             $lines[] = ($i+1).'. <code>'.implode(', ',$point)."</code>\n".implode(' · ',$links);
         }
         if (count($points)>10) $lines[] = 'Остальные точки смотрите в оригинале.';
-        requestToTelegram(['chat_id'=>$chat,'text'=>implode("\n",$lines),'parse_mode'=>'HTML',
-            'link_preview_options'=>'{"is_disabled":true}']);
+        return requestToTelegram(['chat_id'=>$chat,'text'=>implode("\n",$lines),'parse_mode'=>'HTML',
+            'link_preview_options'=>'{"is_disabled":true}'],'sendMessage',$rejected,$retryAt);
     }
 
     // Ключ кнопки зависит от игры, уровня и набора фото. Чужой URL из callback не принимаем.
@@ -87,6 +87,38 @@ final class TelegramSender
         requestToTelegram($ack+['text'=>'Уровень сменился или фотографии недоступны.'],'answerCallbackQuery');
     }
 
+    // Индексы 0–2 заняты частями текста. Ошибки вложений хранятся отдельно от подтверждений.
+    private const PHOTOS = 3;
+    private const MAP = 4;
+    private const MAX_ATTEMPTS = 3;
+
+    private static function attachments(EtbDelivery $delivery, string $key, string $chat, array $item): bool
+    {
+        $complete = true;
+        foreach ([self::PHOTOS=>'images', self::MAP=>'points'] as $part=>$field) {
+            $failures = $delivery->failures($key,$part);
+            if (!$item[$field] || $delivery->partSent($key,$part) || $failures >= self::MAX_ATTEMPTS) continue;
+            $rejected = false;
+            $retryAt = 0;
+            $ok = $part === self::PHOTOS
+                ? self::photos($chat,$item[$field],0,$rejected,$retryAt)
+                : self::locations($chat,$item[$field],$failures === self::MAX_ATTEMPTS-1,$retryAt);
+            if ($ok) {
+                $delivery->confirmPart($key,$part);
+            } elseif ($retryAt > time()) {
+                $delivery->defer($key,$retryAt);
+                return false;
+            } elseif ($delivery->failPart($key,$part) < self::MAX_ATTEMPTS) {
+                $complete = false;
+            } else {
+                // У текста уже есть кнопка оригинала. Не задерживаем остальные игровые события.
+                $label = $part === self::PHOTOS ? 'Фотографии' : 'Карты';
+                error_log("ETB: $label недоступны после трёх попыток. Откройте оригинал в Encounter.");
+            }
+        }
+        return $complete;
+    }
+
     public static function deliver(EtbDelivery $delivery, string $chat, string $key, string $title,
         string $source, string $url, string $context = '', ?array $item = null): ?string
     {
@@ -97,12 +129,15 @@ final class TelegramSender
         if ($item['html'] !== '') $text .= "\n".$item['html'];
         $parts = TaskFormatter::parts($text);
         $key = hash('sha256', $chat.'/'.$key.'/'.$source);
+        if ($delivery->retryAt($key) > time()) return null;
         foreach ($parts as $i=>$part) {
             if ($delivery->partSent($key,$i)) continue;
             $body = ['chat_id'=>$chat,'text'=>$part,'parse_mode'=>'HTML','link_preview_options'=>'{"is_disabled":true}'];
             if (!$i && $url !== '') $body['reply_markup'] = self::keyboard($url,$chat,$item['images'],5,$context);
             $rejected = false;
-            if (!requestToTelegram($body,'sendMessage',$rejected)) {
+            $retryAt = 0;
+            if (!requestToTelegram($body,'sendMessage',$rejected,$retryAt)) {
+                if ($retryAt > time()) $delivery->defer($key,$retryAt);
                 if (!$rejected) return null;
                 unset($body['parse_mode']);
                 $body['text'] = TaskFormatter::plain($part);
@@ -110,13 +145,7 @@ final class TelegramSender
             }
             if (count($parts)>1 || $item['images'] || $item['points']) $delivery->confirmPart($key,$i);
         }
-        if ($item['images'] && !$delivery->partSent($key,3)) {
-            if (!self::photos($chat,$item['images'])) {
-                error_log('ETB: фото недоступны, оригинал доступен по кнопке задания.');
-            }
-            $delivery->confirmPart($key,3);
-        }
-        self::locations($chat,$item['points']);
+        if (!self::attachments($delivery,$key,$chat,$item)) return null;
         if ($context === '') $delivery->finishParts($key);
         return $item['html'];
     }

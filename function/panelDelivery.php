@@ -99,6 +99,30 @@ final class EtbDelivery
         $this->saveProgress();
     }
 
+    public function retryAt(string $key): int
+    {
+        return $this->pending[$key]['retry_at'] ?? 0;
+    }
+
+    public function defer(string $key, int $until): void
+    {
+        $this->pending[$key]['retry_at'] = $until;
+        $this->saveProgress();
+    }
+
+    public function failures(string $key, int $part): int
+    {
+        return $this->pending[$key]['failures'][$part] ?? 0;
+    }
+
+    public function failPart(string $key, int $part): int
+    {
+        $count = $this->failures($key, $part) + 1;
+        $this->pending[$key]['failures'][$part] = $count;
+        $this->saveProgress();
+        return $count;
+    }
+
     public function finishParts(string $key): void
     {
         if (!isset($this->pending[$key])) return;

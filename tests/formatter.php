@@ -8,9 +8,14 @@ function expectFormat(bool $ok): void
 {
     if (!$ok) throw new RuntimeException('Formatter assertion at '.debug_backtrace()[0]['line']);
 }
-function requestToTelegram($data,$method='sendMessage',&$rejected=null): bool
+function requestToTelegram($data,$method='sendMessage',&$rejected=null,&$retryAt=null): bool
 {
-    global $requests,$fail,$reject;
+    global $requests,$fail,$reject,$limited;
+    if ($limited ?? false) {
+        $requests[] = [$method,$data];
+        $retryAt = time()+30;
+        return false;
+    }
     $requests[] = [$method,$data];
     $rejected = $reject === count($requests);
     return !$rejected && $fail !== count($requests);
@@ -135,4 +140,31 @@ expectFormat(array_column($requests,0) === ['answerCallbackQuery']);
 $requests = [];
 TelegramSender::deliver($delivery,'-1','hint/3/1','Тест','53.1234 19.5432 и 52.1111 17.2222 и 53.1234 19.5432',$url);
 expectFormat(count($requests) === 2 && substr_count($requests[1][1]['text'],'Google Maps') === 2);
+// Повторы с новым экземпляром EtbDelivery моделируют очередной цикл runner.
+$media = '<img src="/1"><img src="/2">53.1234 19.5432';
+$attempt = static fn($id) => TelegramSender::deliver(new EtbDelivery($db,1),'-1',$id,'Тест',$media,$url);
+$requests = [];
+$fail = 2;
+expectFormat($attempt('album') === null && $attempt('album') !== null);
+expectFormat(array_column($requests,0) === ['sendMessage','sendMediaGroup','sendLocation','sendMediaGroup']);
+$requests = [];
+$fail = 3;
+expectFormat($attempt('map') === null && $attempt('map') !== null);
+expectFormat(array_column($requests,0) === ['sendMessage','sendMediaGroup','sendLocation','sendLocation']);
+$requests = [];
+$fail = 0;
+$reject = 3;
+expectFormat($attempt('map400') !== null && str_contains($requests[3][1]['text'],'Google Maps'));
+$reject = 0;
+$requests = [];
+foreach ([2,4,5] as $fail) {
+    expectFormat(($attempt('broken') !== null) === ($fail === 5));
+}
+expectFormat(array_column($requests,0) === ['sendMessage','sendMediaGroup','sendLocation','sendMediaGroup','sendMediaGroup']);
+$fail = 0;
+$requests = [];
+$limited = true;
+expectFormat($attempt('limited') === null);
+$limited = false;
+expectFormat($attempt('limited') === null && count($requests) === 1);
 echo "Formatter OK\n";

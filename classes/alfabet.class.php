@@ -11,32 +11,14 @@ class alfabet
 
     public function __construct($chatId)
     {
-        $this->chatId = $chatId; // Записываем путь к файлу в переменную
+        $this->chatId = $chatId;
     }
 
-///////////////////////////////////////////////////////////////////////////
-// Отправка данных
-
-    public function alfSend($result) {
-            $data = array(
-                'text' =>  "<pre>$result</pre>",
-                'chat_id' => $this->chatId,
-                'parse_mode' => 'HTML',
-            );
-            requestToTelegram($data);
-        }
-
-// Отправка данных
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
 // Преобразуем цифры в буквы
 
     public function numAlf($alfText)
     {
     $chars = preg_split('/ /', $alfText, -1, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
-    $count = count($chars); // Кол-во символов в массиве
     $resultRus = array();
     $resultEn = array();
 
@@ -49,11 +31,9 @@ class alfabet
         $resultEn = implode($resultEn);
         $result = "Ru: " . $resultRus . "\r\n" . "En: " . $resultEn;
         
-        $this->alfSend($result);
+        sendPreformatted($this->chatId, $result);
     }
 // Преобразуем цифры в буквы
-///////////////////////////////////////////////////////////////////////////
-
 
  ///////////////////////////////////////////////////////////////////////////
 // Преобразуем английский язык в цифры
@@ -80,15 +60,12 @@ class alfabet
         }
         $result = implode($resultEn);
 
-        $this->alfSend($result);
+        sendPreformatted($this->chatId, $result);
 
     }
 
 // Преобразуем английский язык в цифры
-///////////////////////////////////////////////////////////////////////////
 
-
-///////////////////////////////////////////////////////////////////////////
 // Преобразуем русский язык в цифры
 
     public function alfRu($alfText) {
@@ -112,7 +89,7 @@ class alfabet
         }
         $result = implode($resultRu);
 
-        $this->alfSend($result);
+        sendPreformatted($this->chatId, $result);
 
     }
 

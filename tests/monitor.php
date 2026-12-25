@@ -79,7 +79,7 @@ try {
         $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
     }
     rmdir($tmp);
-    unset($monitorDb,$delivery,$tickLock);
+    unset($monitorDb,$delivery,$tickLock,$db,$one,$two,$held);
     foreach (glob($tmp.'-storage/*') as $sub) {
         foreach (glob($sub.'/*') as $file) unlink($file);
         rmdir($sub);

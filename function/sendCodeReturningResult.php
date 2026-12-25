@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/panelCookies.php';
 
-function sendCodeReturningResult($postCode, $url, $agent = null)
+function sendCodeReturningResult($postCode, $url)
 {
     $curl = curl_init();
     if (!etbLoadCookies($curl,$url)) return false;

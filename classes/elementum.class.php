@@ -138,32 +138,14 @@ public $elementum = array(
 
     public function __construct($chatId)
     {
-        $this->chatId = $chatId; // Записываем путь к файлу в переменную
+        $this->chatId = $chatId;
     }
 
-///////////////////////////////////////////////////////////////////////////
-// Отправка данных
-
-    public function elementumSend($result) {
-            $data = array(
-                'text' =>  "<pre>$result</pre>",
-                'chat_id' => $this->chatId,
-                'parse_mode' => 'HTML',
-            );
-            requestToTelegram($data);
-        }
-
-// Отправка данных
-///////////////////////////////////////////////////////////////////////////
-
-
-///////////////////////////////////////////////////////////////////////////
 // Преобразуем цифры в элементы
 
     public function numElementum($elementumText)
     {
     $chars = preg_split('/ /', $elementumText, -1, PREG_SPLIT_NO_EMPTY); // Разбиваем слова на отдельные символы
-    $count = count($chars); // Кол-во символов в массиве
     $result = array();
     
     foreach ($chars as $number) {
@@ -172,11 +154,9 @@ public $elementum = array(
 
         $result = implode("\n\r", $result);
         
-        $this->elementumSend($result);
+        sendPreformatted($this->chatId, $result);
     }
 // Преобразуем цифры в элементы
-///////////////////////////////////////////////////////////////////////////
-
 
 }
 

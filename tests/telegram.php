@@ -61,4 +61,9 @@ foreach (['on','bonus','off'] as $mode) {
     expectBot(telegramPost('/codesendon', -999, 'group') === '');
     expectBot(etbCurrentSettings()['code_mode'] === $mode);
 }
+expectBot(telegramPost('/codesendon', -101, 'group') !== '');
+foreach (['/loc Минск','/inv 27','/loc@demobot Город','/inv@demobot 27'] as $removed) {
+    expectBot(telegramPost($removed, -101, 'group') === '');
+}
+expectBot(telegramPost('/bodo ..o',-101,'group') === '..o');
 echo "Telegram commands and webhook OK\n";

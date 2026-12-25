@@ -9,26 +9,9 @@ class cesar
     public function __construct($chatId)
     {
         $this->alphCesar = range('A', 'Z'); // Английский алфавит
-        $this->chatId = $chatId; // Записываем путь к файлу в переменную
+        $this->chatId = $chatId;
     }
 
-///////////////////////////////////////////////////////////////////////////
-    // Отправка данных
-
-    public function sendCesar($cesarResult)
-    {
-        $data = array(
-            'text' => "<pre>$cesarResult</pre>",
-            'chat_id' => $this->chatId,
-            'parse_mode' => 'HTML',
-        );
-        requestToTelegram($data);
-    }
-
-// Отправка данных
-///////////////////////////////////////////////////////////////////////////
-
-///////////////////////////////////////////////////////////////////////////
 // Шифр Цезаря для английского языка
 
     public function cesar($cesarText)
@@ -55,13 +38,11 @@ class cesar
         }
         $cesarResult = implode($cesarResult);
 
-        $this->sendCesar($cesarResult);
+        sendPreformatted($this->chatId, $cesarResult);
     }
 
 // Шифр Цезаря для английского языка
-///////////////////////////////////////////////////////////////////////////
 
-///////////////////////////////////////////////////////////////////////////
 // Шифр Цезаря для русского языка
 
     public function cesaRus($cesarText)
@@ -91,7 +72,7 @@ class cesar
 
         $cesarResult = implode($cesarResult);
 
-        $this->sendCesar($cesarResult);
+        sendPreformatted($this->chatId, $cesarResult);
     }
 
 // Шифр Цезаря для русского языка
